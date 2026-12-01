@@ -2,6 +2,7 @@ namespace Game.UI;
 
 using Godot;
 using System;
+using Game.Core;
 
 public partial class MainMenuController : Control
 {
@@ -30,6 +31,7 @@ public partial class MainMenuController : Control
     private void OnPlayButtonPressed()
     {
         GD.Print("[Hệ thống UI]: Người chơi bấm PLAY -> Chuyển tiếp sang IntroStory...");
+        DayManager.ResetGame();
         
         Error error = GetTree().ChangeSceneToFile(_introScenePath);
         

@@ -2,6 +2,7 @@ namespace Game.UI;
 
 using Godot;
 using System;
+using Game.Core;
 
 public partial class DayTransitionController : Control
 {
@@ -23,6 +24,8 @@ public partial class DayTransitionController : Control
         // Ẩn chữ ban đầu để chuẩn bị làm hiệu ứng Fade In
         if (_dayLabel != null)
         {
+            int currentDay = DayManager.CurrentDay;
+            _dayLabel.Text = $"DAY {currentDay}";
             _dayLabel.Modulate = new Color(1, 1, 1, 0);
         }
 

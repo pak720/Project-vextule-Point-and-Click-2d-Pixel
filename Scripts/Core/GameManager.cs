@@ -45,10 +45,15 @@ public partial class GameManager : Node2D
     // Lưu trạng thái con dấu người chơi đã đóng lên hộ chiếu (null = chưa đóng dấu, true = Approved, false = Denied)
     public bool? PlayerStampDecision { get; private set; } = null;
     
+    [ExportGroup("Chuyển Scene Kết thúc Ngày")]
+    [Export] private string _dayResultScenePath = "res://Scenes/UI/DayResult.tscn";
+    [Export] private float _endOfDayFadeDuration = 0.7f;
+
     // Biến quản lý luồng NPC
     private Queue<string> _characterFoldersQueue = new Queue<string>();
     private Timer _nextNpcTimer;
     private bool _hasReturnedCurrentNpc = false;
+    private bool _isDayEnding = false;
 
     public override void _EnterTree()
     {
@@ -83,13 +88,16 @@ public partial class GameManager : Node2D
         _nextNpcTimer.Timeout += OnNextNpcTimerTimeout;
         AddChild(_nextNpcTimer);
 
-        // 3. Nạp danh sách NPC vào hàng đợi
+        // 3. Khởi tạo bộ đếm điểm & tín dụng cho ngày hiện tại
+        DayManager.StartCurrentDay();
+
+        // 4. Nạp danh sách NPC vào hàng đợi
         foreach (var folder in _npcFolders)
         {
             _characterFoldersQueue.Enqueue(folder);
         }
 
-        // 4. Bắt đầu luồng bằng cách gọi NPC đầu tiên
+        // 5. Bắt đầu luồng bằng cách gọi NPC đầu tiên
         AdvanceToNextNPC();
     }
     
@@ -115,8 +123,41 @@ public partial class GameManager : Node2D
         else
         {
             GD.Print("[GameManager]: Đã hết NPC trong danh sách (End of Day).");
-            // Tại đây có thể thêm logic kết thúc ngày (Fade-out màn hình, hiện bảng tổng kết điểm...)
+            FinishDayAndShowResult();
         }
+    }
+
+    private void FinishDayAndShowResult()
+    {
+        if (_isDayEnding)
+            return;
+        _isDayEnding = true;
+
+        DayManager.FinalizeDay();
+
+        // Tạo lớp phủ đen mờ dần trước khi chuyển sang màn hình tổng kết ngày
+        var fadeLayer = new CanvasLayer { Layer = 100 };
+        var fadeRect = new ColorRect
+        {
+            Color = new Color(0.05f, 0.04f, 0.04f, 0.0f),
+            MouseFilter = Control.MouseFilterEnum.Stop
+        };
+        fadeRect.SetAnchorsPreset(Control.LayoutPreset.FullRect);
+        fadeLayer.AddChild(fadeRect);
+        AddChild(fadeLayer);
+
+        Tween tween = CreateTween();
+        tween.TweenProperty(fadeRect, "color:a", 1.0f, _endOfDayFadeDuration)
+             .SetTrans(Tween.TransitionType.Cubic)
+             .SetEase(Tween.EaseType.In);
+        tween.Finished += () =>
+        {
+            Error error = GetTree().ChangeSceneToFile(_dayResultScenePath);
+            if (error != Error.Ok)
+            {
+                GD.PrintErr($"[GameManager]: Không thể chuyển sang màn hình tổng kết ngày '{_dayResultScenePath}'! Mã lỗi: {error}");
+            }
+        };
     }
 
     /// <summary>
@@ -341,7 +382,10 @@ public partial class GameManager : Node2D
         bool isApproved = PlayerStampDecision ?? false;
         GD.Print($"[GameManager]: Thực hiện ReturnDocumentsToNPC với PlayerStampDecision = {PlayerStampDecision}");
         
-        if (isApproved == IsCurrentNPCValid)
+        bool wasCorrect = isApproved == IsCurrentNPCValid;
+        DayManager.RecordNpcProcessed(wasCorrect);
+
+        if (wasCorrect)
         {
             GD.Print("🎉 [PHÁN QUYẾT CHÍNH XÁC]: Bạn đã xử lý đúng quy định biên giới!");
         }
