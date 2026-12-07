@@ -22,6 +22,7 @@
 [ext_resource type="Texture2D" uid="uid://b0n0scgqsavf1" path="res://Assets/Sprites/Characters/lila_moonwhisper.png" id="17_qaqk3"]
 [ext_resource type="PackedScene" path="res://Scenes/Components/RuleBook.tscn" id="18_ruleb"]
 [ext_resource type="PackedScene" path="res://Scenes/Components/CitationPrinter.tscn" id="19_citpr"]
+[ext_resource type="PackedScene" path="res://Scenes/Components/ShiftClock.tscn" id="20_clock"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_xpcuk"]
 size = Vector2(377, 67)
@@ -64,6 +65,9 @@ texture = ExtResource("5_5klrq")
 texture_filter = 1
 position = Vector2(704, 475)
 texture = ExtResource("2_tdndw")
+
+[node name="ShiftClock" parent="." instance=ExtResource("20_clock")]
+position = Vector2(1240, 175)
 
 [node name="UI_Layer" type="CanvasLayer" parent="." unique_id=1119207772]
 

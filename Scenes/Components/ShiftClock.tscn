@@ -1,0 +1,36 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://Scripts/Entities/ShiftClock.cs" id="1_script"]
+[ext_resource type="Texture2D" path="res://Assets/Sprites/UI/Clock/clock_mount_and_body.png" id="2_mount"]
+[ext_resource type="Texture2D" path="res://Assets/Sprites/UI/Clock/clock_hour_hand.png" id="3_hour"]
+[ext_resource type="Texture2D" path="res://Assets/Sprites/UI/Clock/clock_minute_hand.png" id="4_minute"]
+[ext_resource type="Texture2D" path="res://Assets/Sprites/UI/Clock/clock_center_cap.png" id="5_cap"]
+[ext_resource type="Texture2D" path="res://Assets/Sprites/UI/Clock/clock_glass_overlay.png" id="6_glass"]
+
+[node name="ShiftClock" type="Node2D" node_paths=PackedStringArray("_mountSprite", "_hourHand", "_minuteHand", "_centerCap", "_glassOverlay")]
+script = ExtResource("1_script")
+_mountSprite = NodePath("MountAndBody")
+_hourHand = NodePath("HourHand")
+_minuteHand = NodePath("MinuteHand")
+_centerCap = NodePath("CenterCap")
+_glassOverlay = NodePath("GlassOverlay")
+
+[node name="MountAndBody" type="Sprite2D" parent="."]
+texture_filter = 1
+texture = ExtResource("2_mount")
+
+[node name="HourHand" type="Sprite2D" parent="."]
+texture_filter = 1
+texture = ExtResource("3_hour")
+
+[node name="MinuteHand" type="Sprite2D" parent="."]
+texture_filter = 1
+texture = ExtResource("4_minute")
+
+[node name="CenterCap" type="Sprite2D" parent="."]
+texture_filter = 1
+texture = ExtResource("5_cap")
+
+[node name="GlassOverlay" type="Sprite2D" parent="."]
+texture_filter = 1
+texture = ExtResource("6_glass")
