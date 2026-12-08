@@ -18,7 +18,8 @@ public partial class GameManager : Node2D
         "res://Data/Characters/Arthur Pendelton 1",
         "res://Data/Characters/Aleksei Volkov 3",
         "res://Data/Characters/Elena Vasquez 2",
-        "res://Data/Characters/Lila Moonwhisper 6"
+        "res://Data/Characters/Lila Moonwhisper 6",
+        "res://Data/Characters/Seraphina Swiftpaw 10"
     };
     
     [ExportGroup("Ngày hiện tại trong Game (Để kiểm tra hạn giấy tờ)")]
@@ -179,6 +180,10 @@ public partial class GameManager : Node2D
         CurrentAsylumPaper = null;
         PlayerStampDecision = null;
         _hasReturnedCurrentNpc = false;
+
+        if (_passportDocument != null) _passportDocument.Visible = false;
+        if (_trainTicketDocument != null) _trainTicketDocument.Visible = false;
+        if (_asylumPaperDocument != null) _asylumPaperDocument.Visible = false;
         
         string globalPath = ProjectSettings.GlobalizePath(folderPath);
         if (!DirAccess.DirExistsAbsolute(folderPath) && !Directory.Exists(globalPath))
@@ -224,10 +229,25 @@ public partial class GameManager : Node2D
                 }
                 
                 // Đồng bộ ảnh NPC đứng quầy dựa trên Avatar của Passport
-                if (_npcVisual != null && !string.IsNullOrEmpty(CurrentPassport.AvatarFile))
+                if (!string.IsNullOrEmpty(CurrentPassport.AvatarFile))
                 {
                     string npcImagePath = CurrentPassport.AvatarFile.Replace("_avatar.png", ".png");
-                    _npcVisual.Texture = GD.Load<Texture2D>(npcImagePath);
+                    if (ResourceLoader.Exists(npcImagePath))
+                    {
+                        Texture2D npcTexture = GD.Load<Texture2D>(npcImagePath);
+                        if (_npcBoothController != null)
+                        {
+                            _npcBoothController.SetCharacterTexture(npcTexture);
+                        }
+                        else if (_npcVisual != null)
+                        {
+                            _npcVisual.Texture = npcTexture;
+                        }
+                    }
+                    else
+                    {
+                        GD.PrintErr($"[GameManager]: Không tìm thấy ảnh NPC đứng quầy tại '{npcImagePath}'!");
+                    }
                 }
             }
             else if (fileName == "train_ticket.json")
@@ -331,7 +351,42 @@ public partial class GameManager : Node2D
                 }
             }
         }
+
+        // Kiểm tra cờ is_valid / error_note khai báo trong hồ sơ JSON (ví dụ: thiếu giấy tờ bắt buộc)
+        foreach (var kvp in LoadedDocuments)
+        {
+            JsonElement docRoot = kvp.Value;
+            if (docRoot.TryGetProperty("is_valid", out JsonElement validProp) && IsMarkedInvalid(validProp))
+            {
+                string note = null;
+                if (docRoot.TryGetProperty("error_note", out JsonElement noteProp) && noteProp.ValueKind == JsonValueKind.String)
+                {
+                    note = noteProp.GetString();
+                }
+
+                string errorMsg = !string.IsNullOrWhiteSpace(note)
+                    ? note
+                    : $"Giấy tờ '{kvp.Key}' không hợp lệ theo quy định biên giới.";
+
+                if (!DiscrepancyErrors.Contains(errorMsg))
+                {
+                    AddDiscrepancy(errorMsg);
+                }
+            }
+        }
+
         PrintValidationSummary();
+    }
+
+    private static bool IsMarkedInvalid(JsonElement validProp)
+    {
+        if (validProp.ValueKind == JsonValueKind.False)
+            return true;
+
+        if (validProp.ValueKind == JsonValueKind.String)
+            return string.Equals(validProp.GetString()?.Trim(), "false", StringComparison.OrdinalIgnoreCase);
+
+        return false;
     }
     
     private void AddDiscrepancy(string errorMsg)

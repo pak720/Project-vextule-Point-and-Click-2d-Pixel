@@ -28,12 +28,14 @@ public partial class NPCBooth : Sprite2D
 
     private bool _isWalking = false;
     private Vector2 _originalScale;
+    private float _referenceVisualHeight = 0.0f;
+    private float _referenceAspectScaleRatio = 1.0f;
     private Tween _activeMoveTween;
     private Tween _activeBobbingTween;
 
     public override void _Ready()
     {
-        _originalScale = Scale;
+        EnsureScaleBaselineInitialized();
         Position = _startPosition;
         FlipH = false;
 
@@ -45,6 +47,40 @@ public partial class NPCBooth : Sprite2D
             
         if (_asylumPaperDocument == null)
             _asylumPaperDocument = GetNodeOrNull<AsylumPaper2D>("../DocumentDeskArea/AsylumPaper2D");
+    }
+
+    private void EnsureScaleBaselineInitialized()
+    {
+        if (_referenceVisualHeight > 0.0f)
+            return;
+
+        _originalScale = Scale;
+        if (Scale.Y > 0.0001f)
+        {
+            _referenceAspectScaleRatio = Scale.X / Scale.Y;
+        }
+        if (Texture != null && Texture.GetHeight() > 0)
+        {
+            _referenceVisualHeight = Texture.GetHeight() * Scale.Y;
+        }
+    }
+
+    /// <summary>
+    /// Thay đổi ảnh NPC đứng quầy và tự động chuẩn hóa kích thước theo chiều cao quầy chuẩn
+    /// để các nhân vật có độ phân giải ảnh khác nhau (như Seraphina, Lila) không bị hụt chân hoặc lệch khung.
+    /// </summary>
+    public void SetCharacterTexture(Texture2D texture)
+    {
+        EnsureScaleBaselineInitialized();
+        Texture = texture;
+
+        if (texture != null && texture.GetHeight() > 0 && _referenceVisualHeight > 0.0f)
+        {
+            float normalizedScaleY = _referenceVisualHeight / texture.GetHeight();
+            float normalizedScaleX = normalizedScaleY * _referenceAspectScaleRatio;
+            _originalScale = new Vector2(normalizedScaleX, normalizedScaleY);
+            Scale = _originalScale;
+        }
     }
 
     public void StartWalkingWithBobbing()
@@ -85,34 +121,56 @@ public partial class NPCBooth : Sprite2D
     private void OnNPCArrivedAtBooth()
     {
         // 1. CHỈ HIỆN HỘ CHIẾU NẾU CÓ DỮ LIỆU
-        if (_passportDocument != null && GameManager.Instance?.CurrentPassport != null)
+        if (_passportDocument != null)
         {
-            _passportDocument.Visible = true; 
-            _passportDocument.Scale = new Vector2(1.0f, 1.0f); // KHÔI PHỤC KÍCH THƯỚC (QUAN TRỌNG)
-            
-            Vector2 passStartPos = new Vector2(_boothTableDropPosition.X - 80.0f, _boothTableDropPosition.Y - 60.0f);
-            _passportDocument.SpawnAsCoverOnBooth(passStartPos, _boothTableDropPosition);
+            if (GameManager.Instance?.CurrentPassport != null)
+            {
+                _passportDocument.Visible = true;
+                _passportDocument.Scale = new Vector2(1.0f, 1.0f); // KHÔI PHỤC KÍCH THƯỚC (QUAN TRỌNG)
+
+                Vector2 passStartPos = new Vector2(_boothTableDropPosition.X - 80.0f, _boothTableDropPosition.Y - 60.0f);
+                _passportDocument.SpawnAsCoverOnBooth(passStartPos, _boothTableDropPosition);
+            }
+            else
+            {
+                _passportDocument.Visible = false;
+            }
         }
 
         // 2. CHỈ HIỆN VÉ TÀU NẾU CÓ DỮ LIỆU
-        if (_trainTicketDocument != null && GameManager.Instance?.CurrentTicket != null)
+        if (_trainTicketDocument != null)
         {
-            _trainTicketDocument.Visible = true; 
-            _trainTicketDocument.Scale = new Vector2(1.0f, 1.0f); // Khôi phục kích thước dự phòng
-            
-            Vector2 ticketDropPos = _boothTableDropPosition + new Vector2(50.0f, 15.0f);
-            Vector2 ticketStartPos = new Vector2(ticketDropPos.X - 80.0f, ticketDropPos.Y - 60.0f);
-            _trainTicketDocument.SpawnAsSmallOnBooth(ticketStartPos, ticketDropPos);
+            if (GameManager.Instance?.CurrentTicket != null)
+            {
+                _trainTicketDocument.Visible = true;
+                _trainTicketDocument.Scale = new Vector2(1.0f, 1.0f); // Khôi phục kích thước dự phòng
+
+                Vector2 ticketDropPos = _boothTableDropPosition + new Vector2(50.0f, 15.0f);
+                Vector2 ticketStartPos = new Vector2(ticketDropPos.X - 80.0f, ticketDropPos.Y - 60.0f);
+                _trainTicketDocument.SpawnAsSmallOnBooth(ticketStartPos, ticketDropPos);
+            }
+            else
+            {
+                _trainTicketDocument.Visible = false;
+            }
         }
         
         // 3. CHỈ HIỆN ĐƠN TỊ NẠN NẾU CÓ DỮ LIỆU
-        if (_asylumPaperDocument != null && GameManager.Instance?.CurrentAsylumPaper != null)
+        if (_asylumPaperDocument != null)
         {
-            _asylumPaperDocument.Visible = true; 
+            if (GameManager.Instance?.CurrentAsylumPaper != null)
+            {
+                _asylumPaperDocument.Visible = true;
+                _asylumPaperDocument.Scale = new Vector2(1.0f, 1.0f);
 
-            Vector2 asylumDropPos = _boothTableDropPosition + new Vector2(-40.0f, 30.0f);
-            Vector2 asylumStartPos = new Vector2(asylumDropPos.X - 80.0f, asylumDropPos.Y - 60.0f);
-            _asylumPaperDocument.SpawnAsSmallOnBooth(asylumStartPos, asylumDropPos);
+                Vector2 asylumDropPos = _boothTableDropPosition + new Vector2(-40.0f, 30.0f);
+                Vector2 asylumStartPos = new Vector2(asylumDropPos.X - 80.0f, asylumDropPos.Y - 60.0f);
+                _asylumPaperDocument.SpawnAsSmallOnBooth(asylumStartPos, asylumDropPos);
+            }
+            else
+            {
+                _asylumPaperDocument.Visible = false;
+            }
         }
     }
 
@@ -129,6 +187,17 @@ public partial class NPCBooth : Sprite2D
         KillAllTweens();
 
         Vector2 handoverTarget = new Vector2(Position.X, Position.Y + 80.0f);
+        bool hasVisibleDocument =
+            (_passportDocument != null && _passportDocument.Visible) ||
+            (_trainTicketDocument != null && _trainTicketDocument.Visible) ||
+            (_asylumPaperDocument != null && _asylumPaperDocument.Visible);
+
+        if (!hasVisibleDocument)
+        {
+            ExitBooth(isApproved);
+            return;
+        }
+
         Tween docTween = CreateTween();
         docTween.SetParallel(true);
 

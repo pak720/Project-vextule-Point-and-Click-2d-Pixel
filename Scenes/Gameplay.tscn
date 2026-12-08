@@ -23,6 +23,7 @@
 [ext_resource type="PackedScene" path="res://Scenes/Components/RuleBook.tscn" id="18_ruleb"]
 [ext_resource type="PackedScene" path="res://Scenes/Components/CitationPrinter.tscn" id="19_citpr"]
 [ext_resource type="PackedScene" path="res://Scenes/Components/ShiftClock.tscn" id="20_clock"]
+[ext_resource type="Texture2D" uid="uid://cv11sv233qucn" path="res://Assets/Sprites/Characters/seraphina_swiftpaw.png" id="21_serap"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_xpcuk"]
 size = Vector2(377, 67)
@@ -158,3 +159,9 @@ visible = false
 position = Vector2(-299.00003, 451)
 scale = Vector2(0.35046524, 0.33030856)
 texture = ExtResource("17_qaqk3")
+
+[node name="seraphina_swiftpaw" type="Sprite2D" parent="."]
+visible = false
+position = Vector2(-300, 469)
+scale = Vector2(0.3183295, 0.30407072)
+texture = ExtResource("21_serap")
