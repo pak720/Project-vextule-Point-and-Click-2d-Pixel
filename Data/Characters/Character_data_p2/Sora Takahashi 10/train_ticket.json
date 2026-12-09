@@ -1,0 +1,11 @@
+{
+  "document_type": "train_ticket",
+  "document_id": "KUS-3874-S",
+  "passenger_name": "Sora Takahashi",
+  "train_id": "TRANS-08",
+  "travel_date": "2134-10-19",
+  "class": "ECO",
+  "seat": "C-14",
+  "is_valid": "true",
+  "error_note": ""
+}

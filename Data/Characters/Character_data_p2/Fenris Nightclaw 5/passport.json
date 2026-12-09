@@ -1,0 +1,13 @@
+{
+  "document_type": "passport",
+  "document_id": "OTH-6284-F",
+  "name": "Fenris Nightclaw",
+  "gender": "M",
+  "birth_date": "2103-10-30",
+  "species": "beastman",
+  "issuing_country": "Othrys",
+  "expiry_date": "2139-03-14",
+  "avatar_file": "res://Assets/Sprites/Characters/fenris_nightclaw_avatar.png",
+  "is_valid": "true",
+  "error_note": ""
+}

@@ -1,0 +1,13 @@
+{
+  "document_type": "passport",
+  "document_id": "KHA-1947-B",
+  "name": "Batuulan Erdene",
+  "gender": "M",
+  "birth_date": "2091-01-23",
+  "species": "orc",
+  "issuing_country": "Khanate",
+  "expiry_date": "2138-11-11",
+  "avatar_file": "res://Assets/Sprites/Characters/batuulan_erdene_avatar.png",
+  "is_valid": "true",
+  "error_note": ""
+}

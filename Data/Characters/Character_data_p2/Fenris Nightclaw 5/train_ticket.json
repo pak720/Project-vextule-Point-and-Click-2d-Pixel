@@ -1,0 +1,11 @@
+{
+  "document_type": "train_ticket",
+  "document_id": "OTH-6284-F",
+  "passenger_name": "Fenris Nightclaw",
+  "train_id": "TRANS-12",
+  "travel_date": "2134-10-19",
+  "class": "ECO",
+  "seat": "C-19",
+  "is_valid": "true",
+  "error_note": ""
+}

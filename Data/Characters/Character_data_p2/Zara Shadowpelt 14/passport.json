@@ -1,0 +1,13 @@
+{
+  "document_type": "passport",
+  "document_id": "KUS-2755-Z",
+  "name": "Zara Shadowpelt",
+  "gender": "F",
+  "birth_date": "2104-01-16",
+  "species": "beastman",
+  "issuing_country": "Kusestan",
+  "expiry_date": "2138-02-28",
+  "avatar_file": "res://Assets/Sprites/Characters/zara_shadowpelt_avatar.png",
+  "is_valid": "true",
+  "error_note": ""
+}

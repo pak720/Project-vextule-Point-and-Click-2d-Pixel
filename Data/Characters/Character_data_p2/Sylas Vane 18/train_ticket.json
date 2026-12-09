@@ -1,0 +1,11 @@
+{
+  "document_type": "train_ticket",
+  "document_id": "NOV-9901-S",
+  "passenger_name": "Sylas Vane",
+  "train_id": "TRANS-11",
+  "travel_date": "2134-10-19",
+  "class": "ECO",
+  "seat": "C-30",
+  "is_valid": "false",
+  "error_note": "Giấy tờ xuất phát từ vùng lãnh thổ không được công nhận ('Novaya Syndicate')."
+}

@@ -1,0 +1,13 @@
+{
+  "document_type": "diplomat_auth",
+  "document_id": "KRP-7592-V",
+  "diplomat_name": "Valentina Orlova",
+  "issuing_authority": "Foreign Ministry - Kuseropia Repubationtopia",
+  "mission_rank": "Cultural Envoy",
+  "immunity": "DIPLOMATIC TIER-1",
+  "issue_date": "2134-09-01",
+  "expiry_date": "2136-09-01",
+  "official_seal_code": "MOFA-KRP-05",
+  "is_valid": "false",
+  "error_note": "Lệch tên nhà ngoại giao ('Valentina Orlova') so với Hộ chiếu ('Valeria Orlova')."
+}

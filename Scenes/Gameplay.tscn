@@ -24,15 +24,17 @@
 [ext_resource type="PackedScene" path="res://Scenes/Components/CitationPrinter.tscn" id="19_citpr"]
 [ext_resource type="PackedScene" path="res://Scenes/Components/ShiftClock.tscn" id="20_clock"]
 [ext_resource type="Texture2D" uid="uid://cv11sv233qucn" path="res://Assets/Sprites/Characters/seraphina_swiftpaw.png" id="21_serap"]
+[ext_resource type="PackedScene" path="res://Scenes/Components/DiplomaticAuth.tscn" id="22_diplom"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_xpcuk"]
 size = Vector2(377, 67)
 
-[node name="Gameplay" type="Node2D" unique_id=288264400 node_paths=PackedStringArray("_npcVisual", "_passportDocument", "_asylumPaperDocument", "_npcBoothController", "_citationPrinter")]
+[node name="Gameplay" type="Node2D" unique_id=288264400 node_paths=PackedStringArray("_npcVisual", "_passportDocument", "_asylumPaperDocument", "_diplomaticAuthDocument", "_npcBoothController", "_citationPrinter")]
 script = ExtResource("1_r5ka5")
 _npcVisual = NodePath("TEST3")
 _passportDocument = NodePath("DocumentDeskArea/Document2D")
 _asylumPaperDocument = NodePath("DocumentDeskArea/AsylumPaper2D")
+_diplomaticAuthDocument = NodePath("DocumentDeskArea/DiplomaticAuth2D")
 _npcBoothController = NodePath("TEST3")
 _citationPrinter = NodePath("CitationPrinter")
 
@@ -83,6 +85,11 @@ offset_bottom = 40.0
 [node name="AsylumPaper2D" parent="DocumentDeskArea" unique_id=257627282 instance=ExtResource("7_2aia5")]
 visible = false
 position = Vector2(736, 625)
+
+[node name="DiplomaticAuth2D" parent="DocumentDeskArea" node_paths=PackedStringArray("_boothTableArea") instance=ExtResource("22_diplom")]
+visible = false
+position = Vector2(736, 625)
+_boothTableArea = NodePath("../../BoothTableArea")
 
 [node name="Document2D" parent="DocumentDeskArea" unique_id=1044973207 node_paths=PackedStringArray("_boothTableArea") instance=ExtResource("5_mofsa")]
 visible = false

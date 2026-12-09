@@ -1,0 +1,13 @@
+{
+  "document_type": "passport",
+  "document_id": "KRP-1120-X",
+  "name": "Marcus Sterling",
+  "gender": "M",
+  "birth_date": "2092-09-12",
+  "species": "human",
+  "issuing_country": "Kuseropia Repubationtopia",
+  "expiry_date": "2128-06-15",
+  "avatar_file": "res://Assets/Sprites/Characters/marcus_sterling_avatar.png",
+  "is_valid": "false",
+  "error_note": "Hộ chiếu đã hết hạn sử dụng (2128-06-15)."
+}

@@ -1,0 +1,13 @@
+{
+  "document_type": "passport",
+  "document_id": "SYL-3318-E",
+  "name": "Thalia Silverleaf",
+  "gender": "F",
+  "birth_date": "2085-04-21",
+  "species": "elf",
+  "issuing_country": "Sylvaria",
+  "expiry_date": "2141-09-30",
+  "avatar_file": "res://Assets/Sprites/Characters/thalia_silverleaf_avatar.png",
+  "is_valid": "true",
+  "error_note": ""
+}

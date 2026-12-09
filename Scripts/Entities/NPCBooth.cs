@@ -24,6 +24,7 @@ public partial class NPCBooth : Sprite2D
     [Export] private Document2D _passportDocument;
     [Export] private TrainTicket2D _trainTicketDocument;
     [Export] private AsylumPaper2D _asylumPaperDocument;
+    [Export] private DiplomaticAuth2D _diplomaticAuthDocument;
     [Export] private Vector2 _boothTableDropPosition = new Vector2(520.0f, 620.0f);
 
     private bool _isWalking = false;
@@ -47,6 +48,9 @@ public partial class NPCBooth : Sprite2D
             
         if (_asylumPaperDocument == null)
             _asylumPaperDocument = GetNodeOrNull<AsylumPaper2D>("../DocumentDeskArea/AsylumPaper2D");
+
+        if (_diplomaticAuthDocument == null)
+            _diplomaticAuthDocument = GetNodeOrNull<DiplomaticAuth2D>("../DocumentDeskArea/DiplomaticAuth2D");
     }
 
     private void EnsureScaleBaselineInitialized()
@@ -172,6 +176,24 @@ public partial class NPCBooth : Sprite2D
                 _asylumPaperDocument.Visible = false;
             }
         }
+
+        // 4. CHỈ HIỆN GIẤY ỦY QUYỀN NGOẠI GIAO NẾU CÓ DỮ LIỆU
+        if (_diplomaticAuthDocument != null)
+        {
+            if (GameManager.Instance?.CurrentDiplomatAuth != null)
+            {
+                _diplomaticAuthDocument.Visible = true;
+                _diplomaticAuthDocument.Scale = new Vector2(1.0f, 1.0f);
+
+                Vector2 dipDropPos = _boothTableDropPosition + new Vector2(-45.0f, 20.0f);
+                Vector2 dipStartPos = new Vector2(dipDropPos.X - 80.0f, dipDropPos.Y - 60.0f);
+                _diplomaticAuthDocument.SpawnAsSmallOnBooth(dipStartPos, dipDropPos);
+            }
+            else
+            {
+                _diplomaticAuthDocument.Visible = false;
+            }
+        }
     }
 
     /// <summary>
@@ -190,7 +212,8 @@ public partial class NPCBooth : Sprite2D
         bool hasVisibleDocument =
             (_passportDocument != null && _passportDocument.Visible) ||
             (_trainTicketDocument != null && _trainTicketDocument.Visible) ||
-            (_asylumPaperDocument != null && _asylumPaperDocument.Visible);
+            (_asylumPaperDocument != null && _asylumPaperDocument.Visible) ||
+            (_diplomaticAuthDocument != null && _diplomaticAuthDocument.Visible);
 
         if (!hasVisibleDocument)
         {
@@ -219,6 +242,12 @@ public partial class NPCBooth : Sprite2D
             docTween.TweenProperty(_asylumPaperDocument, "scale", Vector2.Zero, 0.35f);
         }
 
+        if (_diplomaticAuthDocument != null && _diplomaticAuthDocument.Visible)
+        {
+            docTween.TweenProperty(_diplomaticAuthDocument, "global_position", handoverTarget, 0.35f);
+            docTween.TweenProperty(_diplomaticAuthDocument, "scale", Vector2.Zero, 0.35f);
+        }
+
         bool finalApproved = isApproved;
         docTween.Finished += () =>
         {
@@ -236,6 +265,11 @@ public partial class NPCBooth : Sprite2D
             if (_asylumPaperDocument != null)
             {
                 _asylumPaperDocument.Visible = false;
+            }
+
+            if (_diplomaticAuthDocument != null)
+            {
+                _diplomaticAuthDocument.Visible = false;
             }
 
             ExitBooth(finalApproved);

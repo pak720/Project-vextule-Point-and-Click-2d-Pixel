@@ -1,0 +1,11 @@
+{
+  "document_type": "train_ticket",
+  "document_id": "KRP-7592-V",
+  "passenger_name": "Valeria Orlova",
+  "train_id": "EXPRESS-02",
+  "travel_date": "2134-10-19",
+  "class": "First",
+  "seat": "A-05",
+  "is_valid": "true",
+  "error_note": ""
+}

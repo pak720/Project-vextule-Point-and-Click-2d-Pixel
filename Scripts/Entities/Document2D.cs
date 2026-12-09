@@ -30,6 +30,7 @@ public partial class Document2D : Area2D
     [Export] private Sprite2D _openSprite;   // Node PassportSprite (Trang mở chi tiết)
     [Export] private Sprite2D _coverSprite;  // Node CoverSprite (Bìa gập nhỏ trên quầy)
     [Export] private CollisionShape2D _collisionShape;
+    [Export(PropertyHint.Dir)] private string _passportAssetsDir = "res://Assets/Sprites/Documents/PASSPORT_ASSETS";
     
     [ExportGroup("Các Node hiển thị Thông tin Hộ chiếu")]
     [Export] private TextureRect _avatarRect;
@@ -52,12 +53,17 @@ public partial class Document2D : Area2D
     private bool _isOpen = false;
     private Vector2 _dragOffset = Vector2.Zero;
     private Tween _dropTween;
+    private Texture2D _defaultOpenTexture;
+    private Texture2D _defaultCoverTexture;
 
     public override void _Ready()
     {
         if (_openSprite == null) _openSprite = GetNodeOrNull<Sprite2D>("PassportSprite");
         if (_coverSprite == null) _coverSprite = GetNodeOrNull<Sprite2D>("CoverSprite");
         if (_collisionShape == null) _collisionShape = GetNodeOrNull<CollisionShape2D>("CollisionShape2D");
+
+        if (_openSprite != null) _defaultOpenTexture = _openSprite.Texture;
+        if (_coverSprite != null) _defaultCoverTexture = _coverSprite.Texture;
         
         if (_avatarRect == null) _avatarRect = GetNodeOrNull<TextureRect>("AvatarRect") ?? GetNodeOrNull<TextureRect>("FieldsContainer/AvatarRect");
         if (_idLabel == null) _idLabel = GetNodeOrNull<Label>("FieldsContainer/IdLabel") ?? GetNodeOrNull<Label>("IdLabel");
@@ -106,6 +112,8 @@ public partial class Document2D : Area2D
 
     private void PopulatePassportUI(PassportJsonData data, string folderDir)
     {
+        ApplyCountryPassportStyle(data.IssuingCountry);
+
         if (_idLabel != null) _idLabel.Text = data.DocumentId ?? "";
         if (_nameLabel != null) _nameLabel.Text = (data.Name ?? "").ToUpper();
         if (_genderLabel != null) _genderLabel.Text = (data.Gender ?? "").ToUpper();
@@ -126,6 +134,14 @@ public partial class Document2D : Area2D
             {
                 _avatarRect.Texture = GD.Load<Texture2D>(localPassportImg);
             }
+            else
+            {
+                string fallbackAvatar = ResolveFallbackCharacterAvatar(data.Name, data.Gender);
+                if (!string.IsNullOrEmpty(fallbackAvatar))
+                {
+                    _avatarRect.Texture = LoadTextureSafe(fallbackAvatar);
+                }
+            }
         }
         else if (_openSprite != null && ResourceLoader.Exists(localPassportImg))
         {
@@ -135,6 +151,114 @@ public partial class Document2D : Area2D
                 GD.Print($"[Document2D]: Đã nạp trực tiếp ảnh '{localPassportImg}' làm mặt trong hộ chiếu!");
             }
         }
+    }
+
+    /// <summary>
+    /// Tự động đổi phôi hộ chiếu (_openSprite & _coverSprite) theo quốc gia cấp (issuing_country).
+    /// </summary>
+    private void ApplyCountryPassportStyle(string issuingCountry)
+    {
+        string countryKey = ResolveCountryAssetKey(issuingCountry);
+
+        Texture2D openTex = _defaultOpenTexture;
+        Texture2D coverTex = _defaultCoverTexture;
+
+        if (!string.IsNullOrEmpty(countryKey) && !string.IsNullOrEmpty(_passportAssetsDir))
+        {
+            string openPath = _passportAssetsDir.PathJoin($"passport_{countryKey}.png");
+            string coverPath = _passportAssetsDir.PathJoin($"passcover_{countryKey}.png");
+
+            openTex = LoadTextureSafe(openPath) ?? _defaultOpenTexture;
+            coverTex = LoadTextureSafe(coverPath) ?? _defaultCoverTexture;
+            GD.Print($"[Document2D]: Đã áp dụng phôi hộ chiếu quốc gia '{countryKey}' ({issuingCountry}).");
+        }
+        else
+        {
+            GD.Print($"[Document2D]: Quốc gia '{issuingCountry}' không có phôi riêng -> dùng phôi mặc định.");
+        }
+
+        if (_openSprite != null && openTex != null)
+        {
+            _openSprite.Texture = openTex;
+            _openSprite.TextureFilter = TextureFilterEnum.Nearest;
+        }
+
+        if (_coverSprite != null && coverTex != null)
+        {
+            _coverSprite.Texture = coverTex;
+            _coverSprite.TextureFilter = TextureFilterEnum.Nearest;
+        }
+    }
+
+    private static string ResolveCountryAssetKey(string issuingCountry)
+    {
+        if (string.IsNullOrWhiteSpace(issuingCountry))
+            return null;
+
+        string normalized = issuingCountry.Trim().ToLowerInvariant();
+        if (normalized.Contains("kuseropia")) return "kuseropia";
+        if (normalized.Contains("sylvaria")) return "sylvaria";
+        if (normalized.Contains("kusestan")) return "kusestan";
+        if (normalized.Contains("khanate")) return "khanate";
+        if (normalized.Contains("eldoria")) return "eldoria";
+        if (normalized.Contains("othrys")) return "othrys";
+
+        return null;
+    }
+
+    /// <summary>
+    /// Chọn ảnh avatar fallback ổn định theo giới tính và tên NPC khi NPC chưa có sprite riêng,
+    /// đảm bảo ảnh trên Hộ chiếu luôn khớp 100% với nhân vật đứng quầy.
+    /// </summary>
+    public static string ResolveFallbackCharacterAvatar(string npcName, string gender)
+    {
+        string[] maleAvatars =
+        {
+            "res://Assets/Sprites/Characters/arthur_pendelton_avatar.png",
+            "res://Assets/Sprites/Characters/aleksei_volkov_avatar.png"
+        };
+        string[] femaleAvatars =
+        {
+            "res://Assets/Sprites/Characters/elena_vasquez_avatar.png",
+            "res://Assets/Sprites/Characters/lila_moonwhisper_avatar.png",
+            "res://Assets/Sprites/Characters/seraphina_swiftpaw_avatar.png"
+        };
+
+        bool isFemale = string.Equals(gender?.Trim(), "F", StringComparison.OrdinalIgnoreCase);
+        string[] pool = isFemale ? femaleAvatars : maleAvatars;
+
+        int hash = 0;
+        if (!string.IsNullOrEmpty(npcName))
+        {
+            foreach (char c in npcName)
+            {
+                hash = (hash * 31 + c) & 0x7FFFFFFF;
+            }
+        }
+
+        return pool[hash % pool.Length];
+    }
+
+    private static Texture2D LoadTextureSafe(string resPath)
+    {
+        if (ResourceLoader.Exists(resPath))
+        {
+            var tex = GD.Load<Texture2D>(resPath);
+            if (tex != null) return tex;
+        }
+
+        string globalPath = ProjectSettings.GlobalizePath(resPath);
+        if (File.Exists(globalPath))
+        {
+            var img = Image.LoadFromFile(globalPath);
+            if (img != null && !img.IsEmpty())
+            {
+                return ImageTexture.CreateFromImage(img);
+            }
+        }
+
+        GD.PrintErr($"[Document2D]: Không thể tải texture phôi hộ chiếu tại '{resPath}'.");
+        return null;
     }
 
     public void SpawnAsCoverOnBooth(Vector2 startPos, Vector2 dropTargetPos)

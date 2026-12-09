@@ -1,0 +1,11 @@
+{
+  "document_type": "train_ticket",
+  "document_id": "KHA-8831-R",
+  "passenger_name": "Ragnar Bloodtusk",
+  "train_id": "TRANS-09",
+  "travel_date": "2134-10-19",
+  "class": "ECO",
+  "seat": "D-04",
+  "is_valid": "true",
+  "error_note": ""
+}

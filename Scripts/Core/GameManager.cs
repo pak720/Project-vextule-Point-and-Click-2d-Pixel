@@ -21,6 +21,20 @@ public partial class GameManager : Node2D
         "res://Data/Characters/Lila Moonwhisper 6",
         "res://Data/Characters/Seraphina Swiftpaw 10"
     };
+
+    [ExportGroup("Cấu hình Dữ liệu Màn 2 (Danh sách 8 NPC)")]
+    [Export(PropertyHint.Dir)]
+    private string[] _day2NpcFolders = new string[]
+    {
+        "res://Data/Characters/Character_data_p2/Viktor Morozov 1",
+        "res://Data/Characters/Character_data_p2/Thalia Silverleaf 2",
+        "res://Data/Characters/Character_data_p2/Marcus Sterling 11",
+        "res://Data/Characters/Character_data_p2/Nadia Al-Mansoor 4",
+        "res://Data/Characters/Character_data_p2/Elowen Starweaver 12",
+        "res://Data/Characters/Character_data_p2/Lyra Vance-Solis 6",
+        "res://Data/Characters/Character_data_p2/Ragnar Bloodtusk 13",
+        "res://Data/Characters/Character_data_p2/Julian Thorne 15"
+    };
     
     [ExportGroup("Ngày hiện tại trong Game (Để kiểm tra hạn giấy tờ)")]
     [Export] private string _currentGameDate = "2130-01-01";
@@ -30,6 +44,7 @@ public partial class GameManager : Node2D
     [Export] private Document2D _passportDocument;         // Node Document2D (Hộ chiếu trên bàn)
     [Export] private TrainTicket2D _trainTicketDocument;   // Node TrainTicket2D (Vé tàu trên bàn)
     [Export] private AsylumPaper2D _asylumPaperDocument;   // Node AsylumPaper2D (Đơn tị nạn trên bàn)
+    [Export] private DiplomaticAuth2D _diplomaticAuthDocument; // Node DiplomaticAuth2D (Giấy ngoại giao trên bàn)
     [Export] private NPCBooth _npcBoothController;         // Node điều khiển NPC đi vào / rời quầy
     [Export] private CitationPrinter _citationPrinter;     // Máy in biên bản vi phạm (Citation Printer)
     
@@ -37,6 +52,7 @@ public partial class GameManager : Node2D
     public PassportJsonData CurrentPassport { get; private set; }
     public TrainTicketJsonData CurrentTicket { get; private set; }
     public AsylumPaperJsonData CurrentAsylumPaper { get; private set; }
+    public DiplomatAuthJsonData CurrentDiplomatAuth { get; private set; }
     public Dictionary<string, JsonElement> LoadedDocuments { get; private set; } = new();
     
     // Kết quả sau khi chạy đối chiếu chéo
@@ -79,6 +95,9 @@ public partial class GameManager : Node2D
         if (_asylumPaperDocument == null)
             _asylumPaperDocument = GetNodeOrNull<AsylumPaper2D>("DocumentDeskArea/AsylumPaper2D");
 
+        if (_diplomaticAuthDocument == null)
+            _diplomaticAuthDocument = GetNodeOrNull<DiplomaticAuth2D>("DocumentDeskArea/DiplomaticAuth2D");
+
         if (_citationPrinter == null)
             _citationPrinter = GetNodeOrNull<CitationPrinter>("CitationPrinter");
             
@@ -92,14 +111,25 @@ public partial class GameManager : Node2D
         // 3. Khởi tạo bộ đếm điểm & tín dụng cho ngày hiện tại
         DayManager.StartCurrentDay();
 
-        // 4. Nạp danh sách NPC vào hàng đợi
-        foreach (var folder in _npcFolders)
+        // 4. Nạp danh sách NPC tương ứng với ngày hiện tại (Day 1 / Day 2) vào hàng đợi
+        string[] activeFolders = GetNpcFoldersForDay(DayManager.CurrentDay);
+        GD.Print($"[GameManager]: Nạp danh sách Day {DayManager.CurrentDay} gồm {activeFolders.Length} NPC.");
+        foreach (var folder in activeFolders)
         {
             _characterFoldersQueue.Enqueue(folder);
         }
 
         // 5. Bắt đầu luồng bằng cách gọi NPC đầu tiên
         AdvanceToNextNPC();
+    }
+
+    private string[] GetNpcFoldersForDay(int day)
+    {
+        if (day >= 2 && _day2NpcFolders != null && _day2NpcFolders.Length > 0)
+        {
+            return _day2NpcFolders;
+        }
+        return _npcFolders ?? Array.Empty<string>();
     }
     
     /// <summary>
@@ -178,12 +208,14 @@ public partial class GameManager : Node2D
         CurrentPassport = null;
         CurrentTicket = null;
         CurrentAsylumPaper = null;
+        CurrentDiplomatAuth = null;
         PlayerStampDecision = null;
         _hasReturnedCurrentNpc = false;
 
         if (_passportDocument != null) _passportDocument.Visible = false;
         if (_trainTicketDocument != null) _trainTicketDocument.Visible = false;
         if (_asylumPaperDocument != null) _asylumPaperDocument.Visible = false;
+        if (_diplomaticAuthDocument != null) _diplomaticAuthDocument.Visible = false;
         
         string globalPath = ProjectSettings.GlobalizePath(folderPath);
         if (!DirAccess.DirExistsAbsolute(folderPath) && !Directory.Exists(globalPath))
@@ -228,26 +260,33 @@ public partial class GameManager : Node2D
                     _passportDocument.LoadPassportFromJson(fullPath);
                 }
                 
-                // Đồng bộ ảnh NPC đứng quầy dựa trên Avatar của Passport
-                if (!string.IsNullOrEmpty(CurrentPassport.AvatarFile))
+                // Đồng bộ ảnh NPC đứng quầy dựa trên Avatar của Passport (tự động fallback đồng bộ nếu chưa có sprite riêng)
+                string npcImagePath = !string.IsNullOrEmpty(CurrentPassport.AvatarFile)
+                    ? CurrentPassport.AvatarFile.Replace("_avatar.png", ".png")
+                    : null;
+
+                if (string.IsNullOrEmpty(npcImagePath) || !ResourceLoader.Exists(npcImagePath))
                 {
-                    string npcImagePath = CurrentPassport.AvatarFile.Replace("_avatar.png", ".png");
-                    if (ResourceLoader.Exists(npcImagePath))
+                    string fallbackAvatar = Document2D.ResolveFallbackCharacterAvatar(CurrentPassport.Name, CurrentPassport.Gender);
+                    npcImagePath = fallbackAvatar?.Replace("_avatar.png", ".png");
+                    GD.Print($"[GameManager]: Chưa có sprite riêng cho '{CurrentPassport.Name}', dùng sprite tạm đồng bộ '{npcImagePath}'.");
+                }
+
+                if (!string.IsNullOrEmpty(npcImagePath) && ResourceLoader.Exists(npcImagePath))
+                {
+                    Texture2D npcTexture = GD.Load<Texture2D>(npcImagePath);
+                    if (_npcBoothController != null)
                     {
-                        Texture2D npcTexture = GD.Load<Texture2D>(npcImagePath);
-                        if (_npcBoothController != null)
-                        {
-                            _npcBoothController.SetCharacterTexture(npcTexture);
-                        }
-                        else if (_npcVisual != null)
-                        {
-                            _npcVisual.Texture = npcTexture;
-                        }
+                        _npcBoothController.SetCharacterTexture(npcTexture);
                     }
-                    else
+                    else if (_npcVisual != null)
                     {
-                        GD.PrintErr($"[GameManager]: Không tìm thấy ảnh NPC đứng quầy tại '{npcImagePath}'!");
+                        _npcVisual.Texture = npcTexture;
                     }
+                }
+                else
+                {
+                    GD.PrintErr($"[GameManager]: Không tìm thấy ảnh NPC đứng quầy tại '{npcImagePath}'!");
                 }
             }
             else if (fileName == "train_ticket.json")
@@ -264,6 +303,14 @@ public partial class GameManager : Node2D
                 if (_asylumPaperDocument != null)
                 {
                     _asylumPaperDocument.LoadAsylumFromJson(fullPath);
+                }
+            }
+            else if (fileName == "diplomat_auth.json")
+            {
+                CurrentDiplomatAuth = JsonSerializer.Deserialize<DiplomatAuthJsonData>(jsonText);
+                if (_diplomaticAuthDocument != null)
+                {
+                    _diplomaticAuthDocument.LoadDiplomatAuthFromJson(fullPath);
                 }
             }
             
