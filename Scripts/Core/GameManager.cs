@@ -6,12 +6,14 @@ using System.IO;
 using System.Text.Json;
 using System.Collections.Generic;
 using Game.Entities;
+using Game.Levels;
 
 public partial class GameManager : Node2D
 {
     public static GameManager Instance { get; private set; }
-    
-    [ExportGroup("Cấu hình Dữ liệu Màn 1 (Danh sách NPC)")]
+    public BaseDayLevel ActiveLevel { get; private set; }
+
+    [ExportGroup("Cấu hình Dự phòng (Khi không nạp được Levels/DayX)")]
     [Export(PropertyHint.Dir)]
     private string[] _npcFolders = new string[] 
     {
@@ -21,23 +23,10 @@ public partial class GameManager : Node2D
         "res://Data/Characters/Lila Moonwhisper 6",
         "res://Data/Characters/Seraphina Swiftpaw 10"
     };
-
-    [ExportGroup("Cấu hình Dữ liệu Màn 2 (Danh sách 8 NPC)")]
-    [Export(PropertyHint.Dir)]
-    private string[] _day2NpcFolders = new string[]
-    {
-        "res://Data/Characters/Character_data_p2/Viktor Morozov 1",
-        "res://Data/Characters/Character_data_p2/Thalia Silverleaf 2",
-        "res://Data/Characters/Character_data_p2/Marcus Sterling 11",
-        "res://Data/Characters/Character_data_p2/Nadia Al-Mansoor 4",
-        "res://Data/Characters/Character_data_p2/Elowen Starweaver 12",
-        "res://Data/Characters/Character_data_p2/Lyra Vance-Solis 6",
-        "res://Data/Characters/Character_data_p2/Ragnar Bloodtusk 13",
-        "res://Data/Characters/Character_data_p2/Julian Thorne 15"
-    };
     
     [ExportGroup("Ngày hiện tại trong Game (Để kiểm tra hạn giấy tờ)")]
     [Export] private string _currentGameDate = "2130-01-01";
+    public string CurrentGameDate => _currentGameDate;
     
     [ExportGroup("Tham chiếu Thực thể trong Scene")]
     [Export] private Sprite2D _npcVisual;                  // Node TEST3 (hiển thị NPC đứng quầy)
@@ -69,6 +58,7 @@ public partial class GameManager : Node2D
     // Biến quản lý luồng NPC
     private Queue<string> _characterFoldersQueue = new Queue<string>();
     private Timer _nextNpcTimer;
+    private int _currentNpcIndex = -1;
     private bool _hasReturnedCurrentNpc = false;
     private bool _isDayEnding = false;
 
@@ -101,35 +91,40 @@ public partial class GameManager : Node2D
         if (_citationPrinter == null)
             _citationPrinter = GetNodeOrNull<CitationPrinter>("CitationPrinter");
             
-        // 2. Khởi tạo Timer để chờ 3 giây trước khi gọi người tiếp theo
+        // 2. Nạp cấu hình & script riêng của ngày hiện tại từ res://Levels/Day{N}/
+        ActiveLevel = LevelRegistry.LoadLevelForDay(DayManager.CurrentDay);
+        if (ActiveLevel != null)
+        {
+            AddChild(ActiveLevel);
+            _currentGameDate = ActiveLevel.CurrentGameDate;
+        }
+
+        // 3. Khởi tạo Timer chờ trước khi gọi người tiếp theo
         _nextNpcTimer = new Timer();
-        _nextNpcTimer.WaitTime = 3.0f; // Chờ 3 giây
+        _nextNpcTimer.WaitTime = ActiveLevel?.NextNpcDelaySeconds ?? 3.0f;
         _nextNpcTimer.OneShot = true;
         _nextNpcTimer.Timeout += OnNextNpcTimerTimeout;
         AddChild(_nextNpcTimer);
 
-        // 3. Khởi tạo bộ đếm điểm & tín dụng cho ngày hiện tại
+        // 4. Khởi tạo bộ đếm điểm & tín dụng cho ngày hiện tại
         DayManager.StartCurrentDay();
 
-        // 4. Nạp danh sách NPC tương ứng với ngày hiện tại (Day 1 / Day 2) vào hàng đợi
-        string[] activeFolders = GetNpcFoldersForDay(DayManager.CurrentDay);
+        // 5. Nạp danh sách NPC từ Level của ngày hiện tại (fallback về _npcFolders nếu thiếu)
+        string[] activeFolders = ActiveLevel?.GetNpcFolders();
+        if (activeFolders == null || activeFolders.Length == 0)
+        {
+            activeFolders = _npcFolders ?? Array.Empty<string>();
+        }
+
         GD.Print($"[GameManager]: Nạp danh sách Day {DayManager.CurrentDay} gồm {activeFolders.Length} NPC.");
         foreach (var folder in activeFolders)
         {
             _characterFoldersQueue.Enqueue(folder);
         }
 
-        // 5. Bắt đầu luồng bằng cách gọi NPC đầu tiên
+        // 6. Kích hoạt hook khởi đầu ngày riêng của Level và gọi NPC đầu tiên
+        ActiveLevel?.OnDayStart(this);
         AdvanceToNextNPC();
-    }
-
-    private string[] GetNpcFoldersForDay(int day)
-    {
-        if (day >= 2 && _day2NpcFolders != null && _day2NpcFolders.Length > 0)
-        {
-            return _day2NpcFolders;
-        }
-        return _npcFolders ?? Array.Empty<string>();
     }
     
     /// <summary>
@@ -139,8 +134,10 @@ public partial class GameManager : Node2D
     {
         if (_characterFoldersQueue.Count > 0)
         {
+            _currentNpcIndex++;
             string nextFolderPath = _characterFoldersQueue.Dequeue();
             ImportCharacterFolder(nextFolderPath);
+            ActiveLevel?.OnBeforeNpcEnter(this, _currentNpcIndex, nextFolderPath);
             
             // Chạy thuật toán đối chiếu chéo thông tin giữa các giấy tờ
             RunCrossCheckValidation();
@@ -164,6 +161,7 @@ public partial class GameManager : Node2D
             return;
         _isDayEnding = true;
 
+        ActiveLevel?.OnDayEnd(this);
         DayManager.FinalizeDay();
 
         // Tạo lớp phủ đen mờ dần trước khi chuyển sang màn hình tổng kết ngày
@@ -422,6 +420,14 @@ public partial class GameManager : Node2D
             }
         }
 
+        // Cho phép từng ngày bổ sung luật kiểm tra riêng qua DayXLevel.OnValidateNpc(...)
+        int countBeforeLevelRules = DiscrepancyErrors.Count;
+        ActiveLevel?.OnValidateNpc(this, DiscrepancyErrors);
+        if (DiscrepancyErrors.Count > countBeforeLevelRules)
+        {
+            IsCurrentNPCValid = false;
+        }
+
         PrintValidationSummary();
     }
 
@@ -486,6 +492,7 @@ public partial class GameManager : Node2D
         
         bool wasCorrect = isApproved == IsCurrentNPCValid;
         DayManager.RecordNpcProcessed(wasCorrect);
+        ActiveLevel?.OnNpcProcessed(this, _currentNpcIndex, isApproved, wasCorrect);
 
         if (wasCorrect)
         {

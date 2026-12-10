@@ -1,0 +1,14 @@
+{
+  "day_number": 1,
+  "day_title": "DAY 1",
+  "description": "Ca trực đầu tiên tại Trạm biên giới Kusetan (5 NPC cơ bản: Hộ chiếu, Vé tàu, Đơn tị nạn).",
+  "game_date": "2130-01-01",
+  "next_npc_delay": 3.0,
+  "npc_folders": [
+    "res://Data/Characters/Arthur Pendelton 1",
+    "res://Data/Characters/Aleksei Volkov 3",
+    "res://Data/Characters/Elena Vasquez 2",
+    "res://Data/Characters/Lila Moonwhisper 6",
+    "res://Data/Characters/Seraphina Swiftpaw 10"
+  ]
+}

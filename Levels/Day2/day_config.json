@@ -1,0 +1,17 @@
+{
+  "day_number": 2,
+  "day_title": "DAY 2",
+  "description": "Ca trực ngày 2 (8 NPC đa quốc gia, bổ sung Giấy ủy quyền ngoại giao Diplomatic Auth).",
+  "game_date": "2130-01-01",
+  "next_npc_delay": 3.0,
+  "npc_folders": [
+    "res://Data/Characters/Character_data_p2/Viktor Morozov 1",
+    "res://Data/Characters/Character_data_p2/Thalia Silverleaf 2",
+    "res://Data/Characters/Character_data_p2/Marcus Sterling 11",
+    "res://Data/Characters/Character_data_p2/Nadia Al-Mansoor 4",
+    "res://Data/Characters/Character_data_p2/Elowen Starweaver 12",
+    "res://Data/Characters/Character_data_p2/Lyra Vance-Solis 6",
+    "res://Data/Characters/Character_data_p2/Ragnar Bloodtusk 13",
+    "res://Data/Characters/Character_data_p2/Julian Thorne 15"
+  ]
+}
