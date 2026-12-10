@@ -1,0 +1,11 @@
+{
+  "document_type": "train_ticket",
+  "document_id": "SYL-5739-K",
+  "passenger_name": "Kira Ashford",
+  "train_id": "TRANS-06",
+  "travel_date": "2134-10-19",
+  "class": "ECO",
+  "seat": "B-24",
+  "is_valid": "true",
+  "error_note": ""
+}

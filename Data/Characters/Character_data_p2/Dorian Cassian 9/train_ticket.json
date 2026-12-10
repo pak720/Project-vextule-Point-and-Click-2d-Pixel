@@ -1,0 +1,11 @@
+{
+  "document_type": "train_ticket",
+  "document_id": "OTH-9063-D",
+  "passenger_name": "Dorian Cassian",
+  "train_id": "EXPRESS-01",
+  "travel_date": "2134-10-19",
+  "class": "First",
+  "seat": "A-06",
+  "is_valid": "true",
+  "error_note": ""
+}

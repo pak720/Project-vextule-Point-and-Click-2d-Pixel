@@ -1,0 +1,149 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://Scripts/Entities/DiplomaticAuth2D.cs" id="1_dip"]
+[ext_resource type="Texture2D" path="res://Assets/Sprites/Documents/DiplomaticAuth.png" id="2_tex"]
+[ext_resource type="FontFile" uid="uid://dhmmyov6h0k3t" path="res://Assets/Fonts/Font2.ttf" id="3_font"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_dip"]
+size = Vector2(324, 419)
+
+[node name="DiplomaticAuth2D" type="Area2D" node_paths=PackedStringArray("_paperSprite", "_lblDocumentId", "_lblDiplomatName", "_lblIssuingAuthority", "_lblMissionRank", "_lblImmunity", "_lblIssueDate", "_lblExpiryDate", "_lblOfficialSealCode")]
+script = ExtResource("1_dip")
+_deskBoundaryX = 460.0
+_paperSprite = NodePath("PaperSprite")
+_lblDocumentId = NodePath("FieldsContainer/LblDocumentId")
+_lblDiplomatName = NodePath("FieldsContainer/LblDiplomatName")
+_lblIssuingAuthority = NodePath("FieldsContainer/LblIssuingAuthority")
+_lblMissionRank = NodePath("FieldsContainer/LblMissionRank")
+_lblImmunity = NodePath("FieldsContainer/LblImmunity")
+_lblIssueDate = NodePath("FieldsContainer/LblIssueDate")
+_lblExpiryDate = NodePath("FieldsContainer/LblExpiryDate")
+_lblOfficialSealCode = NodePath("FieldsContainer/LblOfficialSealCode")
+
+[node name="PaperSprite" type="Sprite2D" parent="."]
+texture_filter = 1
+scale = Vector2(0.55, 0.534)
+texture = ExtResource("2_tex")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="."]
+position = Vector2(0, 0.5)
+shape = SubResource("RectangleShape2D_dip")
+
+[node name="FieldsContainer" type="Control" parent="."]
+layout_mode = 3
+anchors_preset = 0
+offset_right = 40.0
+offset_bottom = 40.0
+mouse_filter = 2
+
+[node name="LblDocumentId" type="Label" parent="FieldsContainer"]
+layout_mode = 0
+offset_left = -2.0
+offset_top = -105.0
+offset_right = 131.0
+offset_bottom = -84.0
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.11, 0.14, 0.21, 1)
+theme_override_fonts/font = ExtResource("3_font")
+theme_override_font_sizes/font_size = 13
+text = "ELD-8512-L"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="LblDiplomatName" type="Label" parent="FieldsContainer"]
+layout_mode = 0
+offset_left = -128.0
+offset_top = -66.0
+offset_right = 128.0
+offset_bottom = -42.0
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.11, 0.14, 0.21, 1)
+theme_override_fonts/font = ExtResource("3_font")
+theme_override_font_sizes/font_size = 13
+text = "LYRA VANCE-SOLIS"
+vertical_alignment = 1
+
+[node name="LblIssuingAuthority" type="Label" parent="FieldsContainer"]
+layout_mode = 0
+offset_left = -128.0
+offset_top = -24.0
+offset_right = 128.0
+offset_bottom = 3.0
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.11, 0.14, 0.21, 1)
+theme_override_fonts/font = ExtResource("3_font")
+theme_override_font_sizes/font_size = 10
+text = "MINISTRY OF FOREIGN AFFAIRS"
+autowrap_mode = 3
+clip_text = true
+vertical_alignment = 1
+
+[node name="LblMissionRank" type="Label" parent="FieldsContainer"]
+layout_mode = 0
+offset_left = -128.0
+offset_top = 21.0
+offset_right = -4.0
+offset_bottom = 46.0
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.11, 0.14, 0.21, 1)
+theme_override_fonts/font = ExtResource("3_font")
+theme_override_font_sizes/font_size = 11
+text = "SPECIAL ENVOY"
+clip_text = true
+vertical_alignment = 1
+
+[node name="LblImmunity" type="Label" parent="FieldsContainer"]
+layout_mode = 0
+offset_left = 6.0
+offset_top = 21.0
+offset_right = 129.0
+offset_bottom = 46.0
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.11, 0.14, 0.21, 1)
+theme_override_fonts/font = ExtResource("3_font")
+theme_override_font_sizes/font_size = 11
+text = "FULL IMMUNITY"
+clip_text = true
+vertical_alignment = 1
+
+[node name="LblIssueDate" type="Label" parent="FieldsContainer"]
+layout_mode = 0
+offset_left = -128.0
+offset_top = 64.0
+offset_right = -4.0
+offset_bottom = 86.0
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.11, 0.14, 0.21, 1)
+theme_override_fonts/font = ExtResource("3_font")
+theme_override_font_sizes/font_size = 12
+text = "2134-06-01"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="LblExpiryDate" type="Label" parent="FieldsContainer"]
+layout_mode = 0
+offset_left = 6.0
+offset_top = 64.0
+offset_right = 129.0
+offset_bottom = 86.0
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.11, 0.14, 0.21, 1)
+theme_override_fonts/font = ExtResource("3_font")
+theme_override_font_sizes/font_size = 12
+text = "2136-06-01"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="LblOfficialSealCode" type="Label" parent="FieldsContainer"]
+layout_mode = 0
+offset_left = -128.0
+offset_top = 116.0
+offset_right = -4.0
+offset_bottom = 162.0
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.16, 0.22, 0.36, 1)
+theme_override_fonts/font = ExtResource("3_font")
+theme_override_font_sizes/font_size = 12
+text = "MOFA-ELD-01"
+horizontal_alignment = 1
+vertical_alignment = 1

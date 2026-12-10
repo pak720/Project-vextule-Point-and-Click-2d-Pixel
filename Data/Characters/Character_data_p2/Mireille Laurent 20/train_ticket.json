@@ -1,0 +1,11 @@
+{
+  "document_type": "train_ticket",
+  "document_id": "KUS-60A-99",
+  "passenger_name": "Mireille Laurent",
+  "train_id": "TRANS-04",
+  "travel_date": "2134-10-19",
+  "class": "ECO",
+  "seat": "B-02",
+  "is_valid": "false",
+  "error_note": "Sai định dạng mã số giấy tờ ('KUS-60A-99')."
+}

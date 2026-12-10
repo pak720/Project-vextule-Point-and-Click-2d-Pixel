@@ -1,0 +1,13 @@
+{
+  "document_type": "passport",
+  "document_id": "KHA-3267-D",
+  "name": "Draka Skullcrusher",
+  "gender": "F",
+  "birth_date": "2100-04-02",
+  "species": "orc",
+  "issuing_country": "Khanate",
+  "expiry_date": "2136-09-18",
+  "avatar_file": "res://Assets/Sprites/Characters/draka_skullcrusher_avatar.png",
+  "is_valid": "true",
+  "error_note": ""
+}

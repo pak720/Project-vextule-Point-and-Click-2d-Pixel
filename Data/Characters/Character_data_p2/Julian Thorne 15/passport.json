@@ -1,0 +1,13 @@
+{
+  "document_type": "passport",
+  "document_id": "ELD-4390-J",
+  "name": "Julian Thorne",
+  "gender": "M",
+  "birth_date": "2090-07-22",
+  "species": "human",
+  "issuing_country": "Eldoria",
+  "expiry_date": "2139-06-10",
+  "avatar_file": "res://Assets/Sprites/Characters/julian_thorne_avatar.png",
+  "is_valid": "true",
+  "error_note": ""
+}

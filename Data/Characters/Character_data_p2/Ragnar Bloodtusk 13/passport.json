@@ -1,0 +1,13 @@
+{
+  "document_type": "passport",
+  "document_id": "KHA-8831-R",
+  "name": "Ragnar Bloodtusk",
+  "gender": "M",
+  "birth_date": "2097-11-19",
+  "species": "orc",
+  "issuing_country": "Khanate",
+  "expiry_date": "2136-05-30",
+  "avatar_file": "res://Assets/Sprites/Characters/ragnar_bloodtusk_avatar.png",
+  "is_valid": "true",
+  "error_note": ""
+}

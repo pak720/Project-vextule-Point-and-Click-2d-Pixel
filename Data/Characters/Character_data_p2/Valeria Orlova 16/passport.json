@@ -1,0 +1,13 @@
+{
+  "document_type": "passport",
+  "document_id": "KRP-7592-V",
+  "name": "Valeria Orlova",
+  "gender": "F",
+  "birth_date": "2094-03-08",
+  "species": "human",
+  "issuing_country": "Kuseropia Repubationtopia",
+  "expiry_date": "2140-08-19",
+  "avatar_file": "res://Assets/Sprites/Characters/valeria_orlova_avatar.png",
+  "is_valid": "true",
+  "error_note": ""
+}

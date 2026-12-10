@@ -1,0 +1,11 @@
+{
+  "document_type": "train_ticket",
+  "document_id": "SYL-6409-W",
+  "passenger_name": "Elara Starweaver",
+  "train_id": "EXPRESS-05",
+  "travel_date": "2134-10-19",
+  "class": "First",
+  "seat": "A-15",
+  "is_valid": "false",
+  "error_note": "Lệch tên hành khách trên Vé tàu ('Elara Starweaver') so với Hộ chiếu ('Elowen Starweaver')."
+}

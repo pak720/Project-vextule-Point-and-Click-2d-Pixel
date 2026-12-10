@@ -1,0 +1,13 @@
+{
+  "document_type": "passport",
+  "document_id": "OTH-5108-T",
+  "name": "Torin Oakenshield",
+  "gender": "M",
+  "birth_date": "2102-12-14",
+  "species": "beastman",
+  "issuing_country": "Othrys",
+  "expiry_date": "2137-03-01",
+  "avatar_file": "res://Assets/Sprites/Characters/torin_oakenshield_avatar.png",
+  "is_valid": "false",
+  "error_note": "Thiếu Vé tàu nhập cảnh (train_ticket.json) và giấy tờ thông hành hợp lệ."
+}

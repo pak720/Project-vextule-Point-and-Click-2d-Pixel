@@ -1,0 +1,13 @@
+{
+  "document_type": "passport",
+  "document_id": "KUS-60A-99",
+  "name": "Mireille Laurent",
+  "gender": "F",
+  "birth_date": "2095-08-30",
+  "species": "human",
+  "issuing_country": "Kusestan",
+  "expiry_date": "2127-12-01",
+  "avatar_file": "res://Assets/Sprites/Characters/mireille_laurent_avatar.png",
+  "is_valid": "false",
+  "error_note": "Hộ chiếu đã hết hạn (2127-12-01) và sai định dạng Document ID ('KUS-60A-99' thay vì XXX-NNNN-X)."
+}

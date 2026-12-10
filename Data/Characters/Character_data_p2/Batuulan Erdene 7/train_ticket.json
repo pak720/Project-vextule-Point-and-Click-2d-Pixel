@@ -1,0 +1,11 @@
+{
+  "document_type": "train_ticket",
+  "document_id": "KHA-1947-B",
+  "passenger_name": "Batuulan Erdene",
+  "train_id": "EXPRESS-03",
+  "travel_date": "2134-10-19",
+  "class": "First",
+  "seat": "A-09",
+  "is_valid": "true",
+  "error_note": ""
+}

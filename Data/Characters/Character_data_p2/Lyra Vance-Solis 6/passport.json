@@ -1,0 +1,13 @@
+{
+  "document_type": "passport",
+  "document_id": "ELD-8512-L",
+  "name": "Lyra Vance-Solis",
+  "gender": "F",
+  "birth_date": "2079-06-18",
+  "species": "elf",
+  "issuing_country": "Eldoria",
+  "expiry_date": "2142-01-01",
+  "avatar_file": "res://Assets/Sprites/Characters/lyra_vance_solis_avatar.png",
+  "is_valid": "true",
+  "error_note": ""
+}

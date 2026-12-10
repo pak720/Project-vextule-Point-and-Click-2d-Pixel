@@ -1,0 +1,13 @@
+{
+  "document_type": "passport",
+  "document_id": "NOV-9901-S",
+  "name": "Sylas Vane",
+  "gender": "M",
+  "birth_date": "2089-06-25",
+  "species": "elf",
+  "issuing_country": "Novaya Syndicate",
+  "expiry_date": "2138-10-12",
+  "avatar_file": "res://Assets/Sprites/Characters/sylas_vane_avatar.png",
+  "is_valid": "false",
+  "error_note": "Quốc gia cấp hộ chiếu 'Novaya Syndicate' không nằm trong danh sách 6 quốc gia được công nhận."
+}

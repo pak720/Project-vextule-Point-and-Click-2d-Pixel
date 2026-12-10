@@ -1,0 +1,379 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://Scripts/UI/DayResultController.cs" id="1_ctrl"]
+[ext_resource type="FontFile" uid="uid://cv8itb1pdaaqk" path="res://Assets/Fonts/fonts.ttf" id="2_font"]
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_paper"]
+bg_color = Color(0.906, 0.851, 0.725, 1)
+border_width_left = 4
+border_width_top = 4
+border_width_right = 4
+border_width_bottom = 4
+border_color = Color(0.29, 0.216, 0.157, 1)
+shadow_color = Color(0.04, 0.03, 0.02, 0.65)
+shadow_size = 10
+shadow_offset = Vector2(6, 6)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_inner_border"]
+bg_color = Color(0.922, 0.875, 0.761, 1)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.612, 0.518, 0.388, 1)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_stamp_badge"]
+bg_color = Color(0.906, 0.851, 0.725, 0)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.42, 0.325, 0.243, 0.8)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_balance_box"]
+bg_color = Color(0.847, 0.773, 0.62, 1)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.29, 0.216, 0.157, 1)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_btn_primary"]
+bg_color = Color(0.235, 0.18, 0.137, 1)
+border_width_left = 3
+border_width_top = 3
+border_width_right = 3
+border_width_bottom = 3
+border_color = Color(0.118, 0.086, 0.063, 1)
+content_margin_left = 22.0
+content_margin_top = 12.0
+content_margin_right = 22.0
+content_margin_bottom = 12.0
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_btn_primary_hover"]
+bg_color = Color(0.329, 0.251, 0.192, 1)
+border_width_left = 3
+border_width_top = 3
+border_width_right = 3
+border_width_bottom = 3
+border_color = Color(0.118, 0.086, 0.063, 1)
+content_margin_left = 22.0
+content_margin_top = 12.0
+content_margin_right = 22.0
+content_margin_bottom = 12.0
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_btn_primary_pressed"]
+bg_color = Color(0.157, 0.118, 0.09, 1)
+border_width_left = 3
+border_width_top = 3
+border_width_right = 3
+border_width_bottom = 3
+border_color = Color(0.118, 0.086, 0.063, 1)
+content_margin_left = 22.0
+content_margin_top = 12.0
+content_margin_right = 22.0
+content_margin_bottom = 12.0
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_btn_secondary"]
+bg_color = Color(0.82, 0.745, 0.6, 1)
+border_width_left = 3
+border_width_top = 3
+border_width_right = 3
+border_width_bottom = 3
+border_color = Color(0.29, 0.216, 0.157, 1)
+content_margin_left = 22.0
+content_margin_top = 12.0
+content_margin_right = 22.0
+content_margin_bottom = 12.0
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_btn_secondary_hover"]
+bg_color = Color(0.761, 0.678, 0.525, 1)
+border_width_left = 3
+border_width_top = 3
+border_width_right = 3
+border_width_bottom = 3
+border_color = Color(0.29, 0.216, 0.157, 1)
+content_margin_left = 22.0
+content_margin_top = 12.0
+content_margin_right = 22.0
+content_margin_bottom = 12.0
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_btn_secondary_pressed"]
+bg_color = Color(0.686, 0.6, 0.451, 1)
+border_width_left = 3
+border_width_top = 3
+border_width_right = 3
+border_width_bottom = 3
+border_color = Color(0.29, 0.216, 0.157, 1)
+content_margin_left = 22.0
+content_margin_top = 12.0
+content_margin_right = 22.0
+content_margin_bottom = 12.0
+
+[node name="DayResult" type="Control"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1_ctrl")
+
+[node name="DeskBackdrop" type="ColorRect" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0.09, 0.075, 0.067, 1)
+
+[node name="CenterContainer" type="CenterContainer" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="ReportPaper" type="PanelContainer" parent="CenterContainer"]
+custom_minimum_size = Vector2(740, 680)
+layout_mode = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_paper")
+
+[node name="OuterMargin" type="MarginContainer" parent="CenterContainer/ReportPaper"]
+layout_mode = 2
+theme_override_constants/margin_left = 14
+theme_override_constants/margin_top = 14
+theme_override_constants/margin_right = 14
+theme_override_constants/margin_bottom = 14
+
+[node name="InnerBorder" type="PanelContainer" parent="CenterContainer/ReportPaper/OuterMargin"]
+layout_mode = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_inner_border")
+
+[node name="InnerMargin" type="MarginContainer" parent="CenterContainer/ReportPaper/OuterMargin/InnerBorder"]
+layout_mode = 2
+theme_override_constants/margin_left = 36
+theme_override_constants/margin_top = 28
+theme_override_constants/margin_right = 36
+theme_override_constants/margin_bottom = 28
+
+[node name="ContentVBox" type="VBoxContainer" parent="CenterContainer/ReportPaper/OuterMargin/InnerBorder/InnerMargin"]
+layout_mode = 2
+theme_override_constants/separation = 18
+
+[node name="HeaderTopRow" type="HBoxContainer" parent="CenterContainer/ReportPaper/OuterMargin/InnerBorder/InnerMargin/ContentVBox"]
+layout_mode = 2
+
+[node name="MinistryLabel" type="Label" parent="CenterContainer/ReportPaper/OuterMargin/InnerBorder/InnerMargin/ContentVBox/HeaderTopRow"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_colors/font_color = Color(0.42, 0.325, 0.243, 1)
+theme_override_fonts/font = ExtResource("2_font")
+theme_override_font_sizes/font_size = 16
+text = "MINISTRY OF BORDER CONTROL // SHIFT LEDGER"
+vertical_alignment = 1
+
+[node name="StampBadge" type="PanelContainer" parent="CenterContainer/ReportPaper/OuterMargin/InnerBorder/InnerMargin/ContentVBox/HeaderTopRow"]
+layout_mode = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_stamp_badge")
+
+[node name="StampMargin" type="MarginContainer" parent="CenterContainer/ReportPaper/OuterMargin/InnerBorder/InnerMargin/ContentVBox/HeaderTopRow/StampBadge"]
+layout_mode = 2
+theme_override_constants/margin_left = 10
+theme_override_constants/margin_top = 4
+theme_override_constants/margin_right = 10
+theme_override_constants/margin_bottom = 4
+
+[node name="StampLabel" type="Label" parent="CenterContainer/ReportPaper/OuterMargin/InnerBorder/InnerMargin/ContentVBox/HeaderTopRow/StampBadge/StampMargin"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.165, 0.416, 0.212, 1)
+theme_override_fonts/font = ExtResource("2_font")
+theme_override_font_sizes/font_size = 16
+text = "EXEMPLARY"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="TitleLabel" type="Label" parent="CenterContainer/ReportPaper/OuterMargin/InnerBorder/InnerMargin/ContentVBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.149, 0.102, 0.071, 1)
+theme_override_fonts/font = ExtResource("2_font")
+theme_override_font_sizes/font_size = 44
+text = "Result: Day 1"
+horizontal_alignment = 1
+
+[node name="TopDivider" type="ColorRect" parent="CenterContainer/ReportPaper/OuterMargin/InnerBorder/InnerMargin/ContentVBox"]
+custom_minimum_size = Vector2(0, 3)
+layout_mode = 2
+color = Color(0.29, 0.216, 0.157, 1)
+
+[node name="ProcessedRow" type="HBoxContainer" parent="CenterContainer/ReportPaper/OuterMargin/InnerBorder/InnerMargin/ContentVBox"]
+layout_mode = 2
+
+[node name="KeyLabel" type="Label" parent="CenterContainer/ReportPaper/OuterMargin/InnerBorder/InnerMargin/ContentVBox/ProcessedRow"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_colors/font_color = Color(0.149, 0.102, 0.071, 1)
+theme_override_fonts/font = ExtResource("2_font")
+theme_override_font_sizes/font_size = 26
+text = "People Processed"
+
+[node name="ValueLabel" type="Label" parent="CenterContainer/ReportPaper/OuterMargin/InnerBorder/InnerMargin/ContentVBox/ProcessedRow"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.149, 0.102, 0.071, 1)
+theme_override_fonts/font = ExtResource("2_font")
+theme_override_font_sizes/font_size = 26
+text = "0"
+horizontal_alignment = 2
+
+[node name="MistakesRow" type="HBoxContainer" parent="CenterContainer/ReportPaper/OuterMargin/InnerBorder/InnerMargin/ContentVBox"]
+layout_mode = 2
+
+[node name="KeyLabel" type="Label" parent="CenterContainer/ReportPaper/OuterMargin/InnerBorder/InnerMargin/ContentVBox/MistakesRow"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_colors/font_color = Color(0.149, 0.102, 0.071, 1)
+theme_override_fonts/font = ExtResource("2_font")
+theme_override_font_sizes/font_size = 26
+text = "Mistakes (Citations)"
+
+[node name="ValueLabel" type="Label" parent="CenterContainer/ReportPaper/OuterMargin/InnerBorder/InnerMargin/ContentVBox/MistakesRow"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.635, 0.145, 0.145, 1)
+theme_override_fonts/font = ExtResource("2_font")
+theme_override_font_sizes/font_size = 26
+text = "0"
+horizontal_alignment = 2
+
+[node name="MidDivider" type="ColorRect" parent="CenterContainer/ReportPaper/OuterMargin/InnerBorder/InnerMargin/ContentVBox"]
+custom_minimum_size = Vector2(0, 2)
+layout_mode = 2
+color = Color(0.612, 0.518, 0.388, 1)
+
+[node name="SalaryRow" type="HBoxContainer" parent="CenterContainer/ReportPaper/OuterMargin/InnerBorder/InnerMargin/ContentVBox"]
+layout_mode = 2
+
+[node name="KeyLabel" type="Label" parent="CenterContainer/ReportPaper/OuterMargin/InnerBorder/InnerMargin/ContentVBox/SalaryRow"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_colors/font_color = Color(0.29, 0.216, 0.157, 1)
+theme_override_fonts/font = ExtResource("2_font")
+theme_override_font_sizes/font_size = 24
+text = "Salary (0 x 5 CR)"
+
+[node name="ValueLabel" type="Label" parent="CenterContainer/ReportPaper/OuterMargin/InnerBorder/InnerMargin/ContentVBox/SalaryRow"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.165, 0.416, 0.212, 1)
+theme_override_fonts/font = ExtResource("2_font")
+theme_override_font_sizes/font_size = 24
+text = "+0 CR"
+horizontal_alignment = 2
+
+[node name="PenaltyRow" type="HBoxContainer" parent="CenterContainer/ReportPaper/OuterMargin/InnerBorder/InnerMargin/ContentVBox"]
+layout_mode = 2
+
+[node name="KeyLabel" type="Label" parent="CenterContainer/ReportPaper/OuterMargin/InnerBorder/InnerMargin/ContentVBox/PenaltyRow"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_colors/font_color = Color(0.29, 0.216, 0.157, 1)
+theme_override_fonts/font = ExtResource("2_font")
+theme_override_font_sizes/font_size = 24
+text = "Citation Penalties"
+
+[node name="ValueLabel" type="Label" parent="CenterContainer/ReportPaper/OuterMargin/InnerBorder/InnerMargin/ContentVBox/PenaltyRow"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.635, 0.145, 0.145, 1)
+theme_override_fonts/font = ExtResource("2_font")
+theme_override_font_sizes/font_size = 24
+text = "0 CR"
+horizontal_alignment = 2
+
+[node name="BottomDivider" type="ColorRect" parent="CenterContainer/ReportPaper/OuterMargin/InnerBorder/InnerMargin/ContentVBox"]
+custom_minimum_size = Vector2(0, 3)
+layout_mode = 2
+color = Color(0.29, 0.216, 0.157, 1)
+
+[node name="NetRow" type="HBoxContainer" parent="CenterContainer/ReportPaper/OuterMargin/InnerBorder/InnerMargin/ContentVBox"]
+layout_mode = 2
+
+[node name="KeyLabel" type="Label" parent="CenterContainer/ReportPaper/OuterMargin/InnerBorder/InnerMargin/ContentVBox/NetRow"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_colors/font_color = Color(0.149, 0.102, 0.071, 1)
+theme_override_fonts/font = ExtResource("2_font")
+theme_override_font_sizes/font_size = 28
+text = "Day Net Credits"
+
+[node name="ValueLabel" type="Label" parent="CenterContainer/ReportPaper/OuterMargin/InnerBorder/InnerMargin/ContentVBox/NetRow"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.165, 0.416, 0.212, 1)
+theme_override_fonts/font = ExtResource("2_font")
+theme_override_font_sizes/font_size = 28
+text = "+0 CR"
+horizontal_alignment = 2
+
+[node name="BalanceBox" type="PanelContainer" parent="CenterContainer/ReportPaper/OuterMargin/InnerBorder/InnerMargin/ContentVBox"]
+layout_mode = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_balance_box")
+
+[node name="BalanceMargin" type="MarginContainer" parent="CenterContainer/ReportPaper/OuterMargin/InnerBorder/InnerMargin/ContentVBox/BalanceBox"]
+layout_mode = 2
+theme_override_constants/margin_left = 18
+theme_override_constants/margin_top = 12
+theme_override_constants/margin_right = 18
+theme_override_constants/margin_bottom = 12
+
+[node name="BalanceRow" type="HBoxContainer" parent="CenterContainer/ReportPaper/OuterMargin/InnerBorder/InnerMargin/ContentVBox/BalanceBox/BalanceMargin"]
+layout_mode = 2
+
+[node name="KeyLabel" type="Label" parent="CenterContainer/ReportPaper/OuterMargin/InnerBorder/InnerMargin/ContentVBox/BalanceBox/BalanceMargin/BalanceRow"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_colors/font_color = Color(0.149, 0.102, 0.071, 1)
+theme_override_fonts/font = ExtResource("2_font")
+theme_override_font_sizes/font_size = 28
+text = "TOTAL CREDITS"
+
+[node name="ValueLabel" type="Label" parent="CenterContainer/ReportPaper/OuterMargin/InnerBorder/InnerMargin/ContentVBox/BalanceBox/BalanceMargin/BalanceRow"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.149, 0.102, 0.071, 1)
+theme_override_fonts/font = ExtResource("2_font")
+theme_override_font_sizes/font_size = 28
+text = "0 CR"
+horizontal_alignment = 2
+
+[node name="Spacer" type="Control" parent="CenterContainer/ReportPaper/OuterMargin/InnerBorder/InnerMargin/ContentVBox"]
+layout_mode = 2
+size_flags_vertical = 3
+
+[node name="ButtonsRow" type="HBoxContainer" parent="CenterContainer/ReportPaper/OuterMargin/InnerBorder/InnerMargin/ContentVBox"]
+layout_mode = 2
+theme_override_constants/separation = 20
+alignment = 1
+
+[node name="MainMenuButton" type="Button" parent="CenterContainer/ReportPaper/OuterMargin/InnerBorder/InnerMargin/ContentVBox/ButtonsRow"]
+custom_minimum_size = Vector2(220, 56)
+layout_mode = 2
+theme_override_colors/font_color = Color(0.149, 0.102, 0.071, 1)
+theme_override_colors/font_hover_color = Color(0.149, 0.102, 0.071, 1)
+theme_override_colors/font_pressed_color = Color(0.149, 0.102, 0.071, 1)
+theme_override_fonts/font = ExtResource("2_font")
+theme_override_font_sizes/font_size = 24
+theme_override_styles/normal = SubResource("StyleBoxFlat_btn_secondary")
+theme_override_styles/hover = SubResource("StyleBoxFlat_btn_secondary_hover")
+theme_override_styles/pressed = SubResource("StyleBoxFlat_btn_secondary_pressed")
+text = "MAIN MENU"
+
+[node name="NextDayButton" type="Button" parent="CenterContainer/ReportPaper/OuterMargin/InnerBorder/InnerMargin/ContentVBox/ButtonsRow"]
+custom_minimum_size = Vector2(240, 56)
+layout_mode = 2
+theme_override_colors/font_color = Color(0.945, 0.902, 0.804, 1)
+theme_override_colors/font_hover_color = Color(1, 0.976, 0.91, 1)
+theme_override_colors/font_pressed_color = Color(0.847, 0.773, 0.62, 1)
+theme_override_fonts/font = ExtResource("2_font")
+theme_override_font_sizes/font_size = 24
+theme_override_styles/normal = SubResource("StyleBoxFlat_btn_primary")
+theme_override_styles/hover = SubResource("StyleBoxFlat_btn_primary_hover")
+theme_override_styles/pressed = SubResource("StyleBoxFlat_btn_primary_pressed")
+text = "NEXT DAY >>"

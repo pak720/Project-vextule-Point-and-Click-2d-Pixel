@@ -1,0 +1,13 @@
+{
+  "document_type": "passport",
+  "document_id": "OTH-9063-D",
+  "name": "Dorian Cassian",
+  "gender": "M",
+  "birth_date": "2088-12-03",
+  "species": "human",
+  "issuing_country": "Othrys",
+  "expiry_date": "2140-04-17",
+  "avatar_file": "res://Assets/Sprites/Characters/dorian_cassian_avatar.png",
+  "is_valid": "true",
+  "error_note": ""
+}

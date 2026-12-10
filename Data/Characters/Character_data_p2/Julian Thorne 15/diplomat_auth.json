@@ -1,0 +1,13 @@
+{
+  "document_type": "diplomat_auth",
+  "document_id": "ELD-4390-J",
+  "diplomat_name": "Julian Thorne",
+  "issuing_authority": "Ministry of Foreign Affairs - Kusestan",
+  "mission_rank": "First Secretary",
+  "immunity": "FULL IMMUNITY",
+  "issue_date": "2134-07-01",
+  "expiry_date": "2136-07-01",
+  "official_seal_code": "MOFA-KUS-14",
+  "is_valid": "false",
+  "error_note": "Cơ quan cấp ngoại giao ('Kusestan') không khớp với quốc gia trên Hộ chiếu ('Eldoria')."
+}

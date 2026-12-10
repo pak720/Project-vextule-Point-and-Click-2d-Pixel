@@ -1,0 +1,12 @@
+{
+  "document_type": "asylum_paper",
+  "document_id": "KUS-60A-99",
+  "applicant_name": "Mireille Laurent",
+  "reason_for_asylum": "Religious Cleansing",
+  "approval_code": "DELTA-000-NULL",
+  "issue_date": "2127-06-01",
+  "expiry_date": "2128-01-01",
+  "fingerprint_id": "FP_HUMAN_22",
+  "is_valid": "false",
+  "error_note": "Mã phê duyệt tị nạn giả mạo ('DELTA-000-NULL') và đơn tị nạn đã hết hạn (2128-01-01)."
+}

@@ -1,0 +1,11 @@
+{
+  "document_type": "train_ticket",
+  "document_id": "KRP-2041-M",
+  "passenger_name": "Viktor Morozov",
+  "train_id": "EXPRESS-02",
+  "travel_date": "2134-10-19",
+  "class": "ECO",
+  "seat": "C-08",
+  "is_valid": "true",
+  "error_note": ""
+}
