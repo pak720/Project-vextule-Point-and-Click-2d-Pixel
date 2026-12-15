@@ -1,0 +1,13 @@
+{
+  "document_type": "passport",
+  "document_id": "OTH-5628-D",
+  "name": "Darius Korr",
+  "gender": "M",
+  "birth_date": "2089-06-06",
+  "species": "human",
+  "issuing_country": "Othrys",
+  "expiry_date": "2140-02-14",
+  "avatar_file": "res://Assets/Sprites/Characters/marcus_sterling_avatar.png",
+  "is_valid": "true",
+  "error_note": ""
+}

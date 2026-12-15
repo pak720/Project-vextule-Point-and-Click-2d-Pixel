@@ -1,0 +1,13 @@
+{
+  "document_type": "diplomat_auth",
+  "document_id": "OTH-5682-D",
+  "diplomat_name": "Darius Korr",
+  "issuing_authority": "Ministry of Foreign Affairs - Othrys",
+  "mission_rank": "First Secretary",
+  "immunity": "DIPLOMATIC TIER-1",
+  "issue_date": "2129-08-12",
+  "expiry_date": "2137-08-12",
+  "official_seal_code": "MOFA-OTH-09",
+  "is_valid": "false",
+  "error_note": "Lệch Document ID trên Giấy ngoại giao ('OTH-5682-D' khác Hộ chiếu 'OTH-5628-D')."
+}

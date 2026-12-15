@@ -1,0 +1,11 @@
+{
+  "document_type": "train_ticket",
+  "document_id": "KUS-4419-T",
+  "passenger_name": "Tariq Al-Rashid",
+  "train_id": "TRANS-04",
+  "travel_date": "2130-01-05",
+  "class": "ECO",
+  "seat": "C-11",
+  "is_valid": "true",
+  "error_note": ""
+}

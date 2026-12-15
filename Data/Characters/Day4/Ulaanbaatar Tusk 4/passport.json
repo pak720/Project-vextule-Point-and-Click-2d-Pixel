@@ -1,0 +1,13 @@
+{
+  "document_type": "passport",
+  "document_id": "KHA-7720-U",
+  "name": "Ulaanbaatar Tusk",
+  "gender": "M",
+  "birth_date": "2089-11-05",
+  "species": "orc",
+  "issuing_country": "Khanate",
+  "expiry_date": "2139-02-18",
+  "avatar_file": "res://Assets/Sprites/Characters/ragnar_bloodtusk_avatar.png",
+  "is_valid": "true",
+  "error_note": ""
+}

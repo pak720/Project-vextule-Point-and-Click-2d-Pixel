@@ -1,0 +1,11 @@
+{
+  "document_type": "train_ticket",
+  "document_id": "OTH-5628-D",
+  "passenger_name": "Darius Korr",
+  "train_id": "EXPRESS-01",
+  "travel_date": "2130-01-05",
+  "class": "First",
+  "seat": "A-09",
+  "is_valid": "true",
+  "error_note": ""
+}

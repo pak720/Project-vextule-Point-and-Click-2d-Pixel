@@ -1,0 +1,12 @@
+{
+  "document_type": "asylum_paper",
+  "document_id": "ELD-4190-E",
+  "applicant_name": "Evelyn Thorne",
+  "reason_for_asylum": "Bio-Hazard Zone Evacuation",
+  "approval_code": "BIO-442-QUAR",
+  "issue_date": "2129-12-20",
+  "expiry_date": "2135-06-20",
+  "fingerprint_id": "FP_HUMAN_07",
+  "is_valid": "false",
+  "error_note": "Mã vân tay Đơn tị nạn 'FP_HUMAN_07' không khớp chủng tộc 'elf' trên Hộ chiếu."
+}

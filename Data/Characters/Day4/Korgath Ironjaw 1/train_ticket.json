@@ -1,0 +1,11 @@
+{
+  "document_type": "train_ticket",
+  "document_id": "KHA-4102-K",
+  "passenger_name": "Korgath Ironjaw",
+  "train_id": "TRANS-09",
+  "travel_date": "2134-10-19",
+  "class": "ECO",
+  "seat": "D-08",
+  "is_valid": "true",
+  "error_note": ""
+}

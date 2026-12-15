@@ -1,0 +1,11 @@
+{
+  "document_type": "train_ticket",
+  "document_id": "KUS-7049-R",
+  "passenger_name": "Rhea Nightpaw",
+  "train_id": "EXPRESS-04",
+  "travel_date": "2130-01-05",
+  "class": "First",
+  "seat": "A-05",
+  "is_valid": "true",
+  "error_note": ""
+}

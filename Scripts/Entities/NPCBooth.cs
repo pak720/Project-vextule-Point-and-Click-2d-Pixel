@@ -87,6 +87,15 @@ public partial class NPCBooth : Sprite2D
         }
     }
 
+    /// <summary>
+    /// Điều chỉnh tốc độ đi vào / rời quầy của NPC theo nhịp độ từng ngày (Day 4, Day 5 nhanh hơn).
+    /// </summary>
+    public void SetWalkTiming(float walkDuration, float exitDuration)
+    {
+        if (walkDuration > 0.2f) _walkDuration = walkDuration;
+        if (exitDuration > 0.2f) _exitDuration = exitDuration;
+    }
+
     public void StartWalkingWithBobbing()
     {
         KillAllTweens();

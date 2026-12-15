@@ -1,0 +1,11 @@
+{
+  "document_type": "train_ticket",
+  "document_id": "SYL-7814-A",
+  "passenger_name": "Aurelia Starlight",
+  "train_id": "TRANS-06",
+  "travel_date": "2130-01-05",
+  "class": "ECO",
+  "seat": "B-09",
+  "is_valid": "true",
+  "error_note": ""
+}

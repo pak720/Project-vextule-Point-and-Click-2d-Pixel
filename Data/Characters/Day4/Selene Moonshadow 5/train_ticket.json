@@ -1,0 +1,11 @@
+{
+  "document_type": "train_ticket",
+  "document_id": "SYL-6129-S",
+  "passenger_name": "Selene Moonshadow",
+  "train_id": "EXPRESS-05",
+  "travel_date": "2134-10-19",
+  "class": "First",
+  "seat": "A-14",
+  "is_valid": "false",
+  "error_note": "Lệch Document ID trên Vé tàu ('SYL-6129-S' khác Hộ chiếu 'SYL-6192-S')."
+}

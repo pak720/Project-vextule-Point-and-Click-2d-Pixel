@@ -1,0 +1,13 @@
+{
+  "document_type": "diplomat_auth",
+  "document_id": "OTH-6651-C",
+  "diplomat_name": "Cassius Corvus",
+  "issuing_authority": "Ministry of Foreign Affairs - Othrys",
+  "mission_rank": "Cultural Attache",
+  "immunity": "DIPLOMATIC TIER-1",
+  "issue_date": "2128-01-01",
+  "expiry_date": "2130-01-01",
+  "official_seal_code": "MOFA-OTH-11",
+  "is_valid": "false",
+  "error_note": "Giấy ủy quyền ngoại giao đã hết hạn (2130-01-01 < 2130-01-04)."
+}

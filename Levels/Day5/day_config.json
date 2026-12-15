@@ -1,0 +1,43 @@
+{
+  "day_number": 5,
+  "day_title": "DAY 5",
+  "difficulty_label": "SUPER HARD",
+  "description": "Ca trực ngày 5 (14 NPC - BÁO ĐỘNG ĐỎ, 03:30, nhịp cực nhanh, 0 cảnh cáo miễn phí, phạt ngay -10 CR / thưởng +8 CR): Cho lọt tội phạm truy nã = GAME OVER NGAY LẬP TỨC, đình chỉ mã REBEL-041-BOOT, cách ly Kusestan, kiểm tra con dấu ngoại giao & vân tay chủng tộc.",
+  "game_date": "2130-01-05",
+  "next_npc_delay": 1.2,
+  "npc_walk_duration": 1.25,
+  "npc_exit_duration": 1.25,
+  "shift_duration_seconds": 210.0,
+  "enforce_time_limit": true,
+  "clock_warning_seconds": 60.0,
+  "credits_per_npc": 8,
+  "free_warning_count": 0,
+  "penalty_per_mistake": 10,
+  "directive_lines": [
+    "REVOKED CODE: Asylum code REBEL-041-BOOT is INVALID today (overrides RuleBook).",
+    "KUSESTAN QUARANTINE: Kusestan entrants REQUIRE valid Asylum OR Diplomat paper.",
+    "DEEP AUDIT: Verify Diplomat Seal (MOFA-XXX-NN), Fingerprint species & ECO class.",
+    "CHECK ALL DATES (>= 2130-01-05) & ALL DOC IDs (Khanate embargo is LIFTED).",
+    "LOCKDOWN: 03:30 Timer | 0 Warnings (Zero Tolerance) | +8 CR Pay / -10 CR Fine."
+  ],
+  "wanted_names": [
+    "Kaelen Frost",
+    "Morgath Vex"
+  ],
+  "npc_folders": [
+    "res://Data/Characters/Day5/Isolde Ravenscroft 1",
+    "res://Data/Characters/Day5/Kaelen Frost 2",
+    "res://Data/Characters/Day5/Tariq Al-Rashid 3",
+    "res://Data/Characters/Day5/Nadia Volkov 4",
+    "res://Data/Characters/Day5/Aurelia Starlight 5",
+    "res://Data/Characters/Day5/Gideon Blackwood 6",
+    "res://Data/Characters/Day5/Brogak Stonefist 7",
+    "res://Data/Characters/Day5/Evelyn Thorne 8",
+    "res://Data/Characters/Day5/Morgath Vex 9",
+    "res://Data/Characters/Day5/Soren Lindqvist 10",
+    "res://Data/Characters/Day5/Fiora Willowbreeze 11",
+    "res://Data/Characters/Day5/Darius Korr 12",
+    "res://Data/Characters/Day5/Rhea Nightpaw 13",
+    "res://Data/Characters/Day5/Valkor Draven 14"
+  ]
+}

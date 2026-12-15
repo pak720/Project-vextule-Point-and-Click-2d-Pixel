@@ -1,0 +1,318 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://Scripts/UI/GameOverController.cs" id="1_ctrl"]
+[ext_resource type="FontFile" uid="uid://cv8itb1pdaaqk" path="res://Assets/Fonts/fonts.ttf" id="2_font"]
+[ext_resource type="FontFile" uid="uid://dhmmyov6h0k3t" path="res://Assets/Fonts/Font2.ttf" id="3_mono"]
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_paper"]
+bg_color = Color(0.906, 0.851, 0.725, 1)
+border_width_left = 5
+border_width_top = 5
+border_width_right = 5
+border_width_bottom = 5
+border_color = Color(0.58, 0.12, 0.12, 1)
+shadow_color = Color(0.04, 0.01, 0.01, 0.75)
+shadow_size = 14
+shadow_offset = Vector2(6, 6)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_inner_border"]
+bg_color = Color(0.922, 0.875, 0.761, 1)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.62, 0.24, 0.22, 0.85)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_stamp_badge"]
+bg_color = Color(0.635, 0.145, 0.145, 0.1)
+border_width_left = 3
+border_width_top = 3
+border_width_right = 3
+border_width_bottom = 3
+border_color = Color(0.635, 0.145, 0.145, 0.95)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_reason_box"]
+bg_color = Color(0.55, 0.12, 0.12, 0.12)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.58, 0.14, 0.14, 0.9)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_btn_primary"]
+bg_color = Color(0.55, 0.13, 0.13, 1)
+border_width_left = 3
+border_width_top = 3
+border_width_right = 3
+border_width_bottom = 3
+border_color = Color(0.24, 0.05, 0.05, 1)
+content_margin_left = 22.0
+content_margin_top = 12.0
+content_margin_right = 22.0
+content_margin_bottom = 12.0
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_btn_primary_hover"]
+bg_color = Color(0.68, 0.17, 0.17, 1)
+border_width_left = 3
+border_width_top = 3
+border_width_right = 3
+border_width_bottom = 3
+border_color = Color(0.24, 0.05, 0.05, 1)
+content_margin_left = 22.0
+content_margin_top = 12.0
+content_margin_right = 22.0
+content_margin_bottom = 12.0
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_btn_primary_pressed"]
+bg_color = Color(0.38, 0.08, 0.08, 1)
+border_width_left = 3
+border_width_top = 3
+border_width_right = 3
+border_width_bottom = 3
+border_color = Color(0.18, 0.03, 0.03, 1)
+content_margin_left = 22.0
+content_margin_top = 12.0
+content_margin_right = 22.0
+content_margin_bottom = 12.0
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_btn_secondary"]
+bg_color = Color(0.82, 0.745, 0.6, 1)
+border_width_left = 3
+border_width_top = 3
+border_width_right = 3
+border_width_bottom = 3
+border_color = Color(0.29, 0.216, 0.157, 1)
+content_margin_left = 22.0
+content_margin_top = 12.0
+content_margin_right = 22.0
+content_margin_bottom = 12.0
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_btn_secondary_hover"]
+bg_color = Color(0.88, 0.81, 0.68, 1)
+border_width_left = 3
+border_width_top = 3
+border_width_right = 3
+border_width_bottom = 3
+border_color = Color(0.29, 0.216, 0.157, 1)
+content_margin_left = 22.0
+content_margin_top = 12.0
+content_margin_right = 22.0
+content_margin_bottom = 12.0
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_btn_secondary_pressed"]
+bg_color = Color(0.72, 0.64, 0.5, 1)
+border_width_left = 3
+border_width_top = 3
+border_width_right = 3
+border_width_bottom = 3
+border_color = Color(0.29, 0.216, 0.157, 1)
+content_margin_left = 22.0
+content_margin_top = 12.0
+content_margin_right = 22.0
+content_margin_bottom = 12.0
+
+[node name="GameOver" type="Control"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1_ctrl")
+
+[node name="Backdrop" type="ColorRect" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0.086, 0.032, 0.032, 1)
+
+[node name="CenterContainer" type="CenterContainer" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="WarrantPaper" type="PanelContainer" parent="CenterContainer"]
+custom_minimum_size = Vector2(720, 0)
+layout_mode = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_paper")
+
+[node name="OuterMargin" type="MarginContainer" parent="CenterContainer/WarrantPaper"]
+layout_mode = 2
+theme_override_constants/margin_left = 14
+theme_override_constants/margin_top = 14
+theme_override_constants/margin_right = 14
+theme_override_constants/margin_bottom = 14
+
+[node name="InnerBorder" type="PanelContainer" parent="CenterContainer/WarrantPaper/OuterMargin"]
+layout_mode = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_inner_border")
+
+[node name="InnerMargin" type="MarginContainer" parent="CenterContainer/WarrantPaper/OuterMargin/InnerBorder"]
+layout_mode = 2
+theme_override_constants/margin_left = 34
+theme_override_constants/margin_top = 28
+theme_override_constants/margin_right = 34
+theme_override_constants/margin_bottom = 28
+
+[node name="ContentVBox" type="VBoxContainer" parent="CenterContainer/WarrantPaper/OuterMargin/InnerBorder/InnerMargin"]
+layout_mode = 2
+theme_override_constants/separation = 16
+
+[node name="HeaderTopRow" type="HBoxContainer" parent="CenterContainer/WarrantPaper/OuterMargin/InnerBorder/InnerMargin/ContentVBox"]
+layout_mode = 2
+
+[node name="MinistryLabel" type="Label" parent="CenterContainer/WarrantPaper/OuterMargin/InnerBorder/InnerMargin/ContentVBox/HeaderTopRow"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_colors/font_color = Color(0.55, 0.14, 0.14, 1)
+theme_override_fonts/font = ExtResource("3_mono")
+theme_override_font_sizes/font_size = 14
+text = "MINISTRY OF IMMIGRATION — EMERGENCY ARREST WARRANT"
+vertical_alignment = 1
+
+[node name="StampBadge" type="PanelContainer" parent="CenterContainer/WarrantPaper/OuterMargin/InnerBorder/InnerMargin/ContentVBox/HeaderTopRow"]
+layout_mode = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_stamp_badge")
+
+[node name="StampMargin" type="MarginContainer" parent="CenterContainer/WarrantPaper/OuterMargin/InnerBorder/InnerMargin/ContentVBox/HeaderTopRow/StampBadge"]
+layout_mode = 2
+theme_override_constants/margin_left = 12
+theme_override_constants/margin_top = 4
+theme_override_constants/margin_right = 12
+theme_override_constants/margin_bottom = 4
+
+[node name="StampLabel" type="Label" parent="CenterContainer/WarrantPaper/OuterMargin/InnerBorder/InnerMargin/ContentVBox/HeaderTopRow/StampBadge/StampMargin"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.635, 0.145, 0.145, 1)
+theme_override_fonts/font = ExtResource("2_font")
+theme_override_font_sizes/font_size = 16
+text = "TERMINATED"
+
+[node name="TitleLabel" type="Label" parent="CenterContainer/WarrantPaper/OuterMargin/InnerBorder/InnerMargin/ContentVBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.58, 0.12, 0.12, 1)
+theme_override_fonts/font = ExtResource("2_font")
+theme_override_font_sizes/font_size = 34
+text = "GAME OVER — SECURITY BREACH"
+
+[node name="TopDivider" type="ColorRect" parent="CenterContainer/WarrantPaper/OuterMargin/InnerBorder/InnerMargin/ContentVBox"]
+custom_minimum_size = Vector2(0, 3)
+layout_mode = 2
+color = Color(0.58, 0.12, 0.12, 1)
+
+[node name="ReasonBox" type="PanelContainer" parent="CenterContainer/WarrantPaper/OuterMargin/InnerBorder/InnerMargin/ContentVBox"]
+layout_mode = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_reason_box")
+
+[node name="ReasonMargin" type="MarginContainer" parent="CenterContainer/WarrantPaper/OuterMargin/InnerBorder/InnerMargin/ContentVBox/ReasonBox"]
+layout_mode = 2
+theme_override_constants/margin_left = 18
+theme_override_constants/margin_top = 14
+theme_override_constants/margin_right = 18
+theme_override_constants/margin_bottom = 14
+
+[node name="ReasonLabel" type="Label" parent="CenterContainer/WarrantPaper/OuterMargin/InnerBorder/InnerMargin/ContentVBox/ReasonBox/ReasonMargin"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.18, 0.08, 0.06, 1)
+theme_override_fonts/font = ExtResource("3_mono")
+theme_override_font_sizes/font_size = 16
+text = "Wanted fugitive breached Kusetan Border Control."
+autowrap_mode = 3
+
+[node name="OffenderRow" type="HBoxContainer" parent="CenterContainer/WarrantPaper/OuterMargin/InnerBorder/InnerMargin/ContentVBox"]
+layout_mode = 2
+
+[node name="KeyLabel" type="Label" parent="CenterContainer/WarrantPaper/OuterMargin/InnerBorder/InnerMargin/ContentVBox/OffenderRow"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_colors/font_color = Color(0.149, 0.102, 0.071, 1)
+theme_override_fonts/font = ExtResource("2_font")
+theme_override_font_sizes/font_size = 22
+text = "Wanted Fugitive Admitted"
+
+[node name="ValueLabel" type="Label" parent="CenterContainer/WarrantPaper/OuterMargin/InnerBorder/InnerMargin/ContentVBox/OffenderRow"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.635, 0.145, 0.145, 1)
+theme_override_fonts/font = ExtResource("2_font")
+theme_override_font_sizes/font_size = 22
+text = "KAELEN FROST"
+horizontal_alignment = 2
+
+[node name="DayRow" type="HBoxContainer" parent="CenterContainer/WarrantPaper/OuterMargin/InnerBorder/InnerMargin/ContentVBox"]
+layout_mode = 2
+
+[node name="KeyLabel" type="Label" parent="CenterContainer/WarrantPaper/OuterMargin/InnerBorder/InnerMargin/ContentVBox/DayRow"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_colors/font_color = Color(0.149, 0.102, 0.071, 1)
+theme_override_fonts/font = ExtResource("2_font")
+theme_override_font_sizes/font_size = 22
+text = "Shift Terminated"
+
+[node name="ValueLabel" type="Label" parent="CenterContainer/WarrantPaper/OuterMargin/InnerBorder/InnerMargin/ContentVBox/DayRow"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.149, 0.102, 0.071, 1)
+theme_override_fonts/font = ExtResource("2_font")
+theme_override_font_sizes/font_size = 22
+text = "DAY 5"
+horizontal_alignment = 2
+
+[node name="ProcessedRow" type="HBoxContainer" parent="CenterContainer/WarrantPaper/OuterMargin/InnerBorder/InnerMargin/ContentVBox"]
+layout_mode = 2
+
+[node name="KeyLabel" type="Label" parent="CenterContainer/WarrantPaper/OuterMargin/InnerBorder/InnerMargin/ContentVBox/ProcessedRow"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_colors/font_color = Color(0.149, 0.102, 0.071, 1)
+theme_override_fonts/font = ExtResource("2_font")
+theme_override_font_sizes/font_size = 22
+text = "Entrants Processed Before Arrest"
+
+[node name="ValueLabel" type="Label" parent="CenterContainer/WarrantPaper/OuterMargin/InnerBorder/InnerMargin/ContentVBox/ProcessedRow"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.149, 0.102, 0.071, 1)
+theme_override_fonts/font = ExtResource("2_font")
+theme_override_font_sizes/font_size = 22
+text = "0"
+horizontal_alignment = 2
+
+[node name="BottomDivider" type="ColorRect" parent="CenterContainer/WarrantPaper/OuterMargin/InnerBorder/InnerMargin/ContentVBox"]
+custom_minimum_size = Vector2(0, 2)
+layout_mode = 2
+color = Color(0.29, 0.216, 0.157, 0.7)
+
+[node name="ButtonsRow" type="HBoxContainer" parent="CenterContainer/WarrantPaper/OuterMargin/InnerBorder/InnerMargin/ContentVBox"]
+layout_mode = 2
+theme_override_constants/separation = 18
+
+[node name="MainMenuButton" type="Button" parent="CenterContainer/WarrantPaper/OuterMargin/InnerBorder/InnerMargin/ContentVBox/ButtonsRow"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_colors/font_color = Color(0.149, 0.102, 0.071, 1)
+theme_override_colors/font_hover_color = Color(0.149, 0.102, 0.071, 1)
+theme_override_colors/font_pressed_color = Color(0.149, 0.102, 0.071, 1)
+theme_override_fonts/font = ExtResource("2_font")
+theme_override_font_sizes/font_size = 22
+theme_override_styles/normal = SubResource("StyleBoxFlat_btn_secondary")
+theme_override_styles/hover = SubResource("StyleBoxFlat_btn_secondary_hover")
+theme_override_styles/pressed = SubResource("StyleBoxFlat_btn_secondary_pressed")
+text = "MAIN MENU"
+
+[node name="RetryDayButton" type="Button" parent="CenterContainer/WarrantPaper/OuterMargin/InnerBorder/InnerMargin/ContentVBox/ButtonsRow"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_colors/font_color = Color(0.95, 0.91, 0.82, 1)
+theme_override_colors/font_hover_color = Color(1, 0.97, 0.9, 1)
+theme_override_colors/font_pressed_color = Color(0.9, 0.85, 0.75, 1)
+theme_override_fonts/font = ExtResource("2_font")
+theme_override_font_sizes/font_size = 22
+theme_override_styles/normal = SubResource("StyleBoxFlat_btn_primary")
+theme_override_styles/hover = SubResource("StyleBoxFlat_btn_primary_hover")
+theme_override_styles/pressed = SubResource("StyleBoxFlat_btn_primary_pressed")
+text = "RETRY DAY 5"

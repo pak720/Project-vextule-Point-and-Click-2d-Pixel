@@ -1,0 +1,13 @@
+{
+  "document_type": "passport",
+  "document_id": "OTH-6651-C",
+  "name": "Cassius Corvus",
+  "gender": "M",
+  "birth_date": "2086-04-07",
+  "species": "human",
+  "issuing_country": "Othrys",
+  "expiry_date": "2139-11-12",
+  "avatar_file": "res://Assets/Sprites/Characters/marcus_sterling_avatar.png",
+  "is_valid": "true",
+  "error_note": ""
+}

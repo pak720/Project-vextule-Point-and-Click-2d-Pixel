@@ -11,6 +11,11 @@ public partial class MainMenuController : Control
 
     // Đường dẫn chuyển tiếp sang màn hình Intro Visual Novel sau khi bấm Play
     [Export] private string _introScenePath = "res://Scenes/UI/IntroStory.tscn";
+    [Export] private string _dayTransitionScenePath = "res://Scenes/UI/DayTransition.tscn";
+
+    [ExportGroup("Công cụ Test (Dev Skip Day)")]
+    [Export] private bool _enableDevDaySkip = true;
+    [Export] private int _devMaxDay = 5;
 
     public override void _Ready()
     {
@@ -21,8 +26,114 @@ public partial class MainMenuController : Control
         // 2. Đăng ký sự kiện lắng nghe click chuột
         _playButton.Pressed += OnPlayButtonPressed;
         _settingButton.Pressed += OnSettingButtonPressed;
+
+        if (_enableDevDaySkip)
+        {
+            BuildDevDaySelectBar();
+        }
         
         GD.Print("[Hệ thống UI]: Màn hình Main Menu đã khởi tạo thành công!");
+    }
+
+    public override void _Input(InputEvent @event)
+    {
+        if (!_enableDevDaySkip || @event is not InputEventKey keyEvent || !keyEvent.Pressed || keyEvent.Echo)
+            return;
+
+        int targetDay = keyEvent.Keycode switch
+        {
+            Key.F1 => 1,
+            Key.F2 => 2,
+            Key.F3 => 3,
+            Key.F4 => 4,
+            Key.F5 => 5,
+            _ => 0
+        };
+
+        if (targetDay > 0)
+        {
+            JumpDirectlyToDay(targetDay);
+            GetViewport().SetInputAsHandled();
+        }
+    }
+
+    private void BuildDevDaySelectBar()
+    {
+        FontFile font = GD.Load<FontFile>("res://Assets/Fonts/Font2.ttf");
+
+        var panel = new PanelContainer
+        {
+            Name = "DevDaySelectBar",
+            AnchorLeft = 1.0f,
+            AnchorTop = 1.0f,
+            AnchorRight = 1.0f,
+            AnchorBottom = 1.0f,
+            OffsetLeft = -440.0f,
+            OffsetTop = -64.0f,
+            OffsetRight = -16.0f,
+            OffsetBottom = -16.0f,
+            GrowHorizontal = GrowDirection.Begin,
+            GrowVertical = GrowDirection.Begin
+        };
+
+        var panelStyle = new StyleBoxFlat
+        {
+            BgColor = new Color(0.11f, 0.09f, 0.08f, 0.90f),
+            BorderColor = new Color(0.62f, 0.49f, 0.28f, 0.95f),
+            BorderWidthLeft = 2,
+            BorderWidthTop = 2,
+            BorderWidthRight = 2,
+            BorderWidthBottom = 2,
+            ContentMarginLeft = 10,
+            ContentMarginRight = 10,
+            ContentMarginTop = 6,
+            ContentMarginBottom = 6
+        };
+        panel.AddThemeStyleboxOverride("panel", panelStyle);
+
+        var hbox = new HBoxContainer();
+        hbox.AddThemeConstantOverride("separation", 6);
+        panel.AddChild(hbox);
+
+        var label = new Label
+        {
+            Text = "DEV SKIP:",
+            VerticalAlignment = VerticalAlignment.Center
+        };
+        if (font != null) label.AddThemeFontOverride("font", font);
+        label.AddThemeFontSizeOverride("font_size", 13);
+        label.AddThemeColorOverride("font_color", new Color(0.92f, 0.82f, 0.56f, 1.0f));
+        hbox.AddChild(label);
+
+        int maxDay = Math.Max(1, _devMaxDay);
+        for (int day = 1; day <= maxDay; day++)
+        {
+            int capturedDay = day;
+            var btn = new Button
+            {
+                Text = $"DAY {day}",
+                CustomMinimumSize = new Vector2(58.0f, 30.0f)
+            };
+            if (font != null) btn.AddThemeFontOverride("font", font);
+            btn.AddThemeFontSizeOverride("font_size", 12);
+            btn.Pressed += () => JumpDirectlyToDay(capturedDay);
+            hbox.AddChild(btn);
+        }
+
+        AddChild(panel);
+    }
+
+    private void JumpDirectlyToDay(int targetDay)
+    {
+        GD.Print($"[Hệ thống UI]: [DEV] Nhảy thẳng sang Day {targetDay}...");
+        DayManager.ResetGame();
+        DayManager.JumpToDay(targetDay);
+
+        Error error = GetTree().ChangeSceneToFile(_dayTransitionScenePath);
+        if (error != Error.Ok)
+        {
+            GD.PrintErr($"[Hệ thống UI]: Không thể nhảy sang Day {targetDay} ('{_dayTransitionScenePath}')! Mã lỗi: {error}");
+        }
     }
 
     /// <summary>

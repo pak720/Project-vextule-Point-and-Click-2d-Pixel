@@ -1,0 +1,12 @@
+{
+  "document_type": "asylum_paper",
+  "document_id": "KRP-3841-C",
+  "applicant_name": "Caleb Mercer",
+  "reason_for_asylum": "Political Persecution",
+  "approval_code": "ALPHA-992-SEC",
+  "issue_date": "2129-06-30",
+  "expiry_date": "2129-12-30",
+  "fingerprint_id": "FP_HUMAN_14",
+  "is_valid": "false",
+  "error_note": "Đơn xin tị nạn đã hết hạn (2129-12-30 < 2130-01-04)."
+}
