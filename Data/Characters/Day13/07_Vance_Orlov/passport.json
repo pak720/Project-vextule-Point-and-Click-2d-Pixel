@@ -1,0 +1,13 @@
+{
+    "avatar_file":  "res://Assets/Sprites/Characters/aleksei_volkov_avatar.png",
+    "species":  "human",
+    "error_note":  "",
+    "document_type":  "passport",
+    "document_id":  "KUS-1940-V",
+    "is_valid":  "true",
+    "birth_date":  "2099-01-27",
+    "name":  "Vance Orlov",
+    "issuing_country":  "Kusestan",
+    "gender":  "M",
+    "expiry_date":  "2137-05-12"
+}

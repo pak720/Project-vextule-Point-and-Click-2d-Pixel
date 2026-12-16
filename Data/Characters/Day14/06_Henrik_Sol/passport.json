@@ -1,0 +1,13 @@
+{
+    "avatar_file":  "res://Assets/Sprites/Characters/marcus_sterling_avatar.png",
+    "species":  "human",
+    "error_note":  "",
+    "document_type":  "passport",
+    "document_id":  "KUP-6612-H",
+    "is_valid":  "true",
+    "birth_date":  "2096-11-23",
+    "name":  "Henrik Sol",
+    "issuing_country":  "Kuseropia Repubationtopia",
+    "gender":  "M",
+    "expiry_date":  "2136-12-01"
+}

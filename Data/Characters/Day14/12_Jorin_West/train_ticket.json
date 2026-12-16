@@ -1,0 +1,11 @@
+{
+    "travel_date":  "2130-01-14",
+    "error_note":  "",
+    "document_type":  "train_ticket",
+    "document_id":  "KUP-7540-J",
+    "is_valid":  "true",
+    "passenger_name":  "Jorin West",
+    "class":  "ECO",
+    "seat":  "C-04",
+    "train_id":  "TRANS-11"
+}

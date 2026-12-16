@@ -1,0 +1,11 @@
+{
+    "travel_date":  "2130-01-12",
+    "error_note":  "",
+    "document_type":  "train_ticket",
+    "document_id":  "ELD-5510-N",
+    "is_valid":  "true",
+    "passenger_name":  "Nolan Reeves",
+    "class":  "ECO",
+    "seat":  "B-14",
+    "train_id":  "EXPRESS-25"
+}

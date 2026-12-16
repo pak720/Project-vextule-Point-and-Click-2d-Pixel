@@ -1,0 +1,13 @@
+{
+    "avatar_file":  "res://Assets/Sprites/Characters/julian_thorne_avatar.png",
+    "species":  "human",
+    "error_note":  "",
+    "document_type":  "passport",
+    "document_id":  "OTH-3905-B",
+    "is_valid":  "true",
+    "birth_date":  "2088-05-05",
+    "name":  "Bastian Cole",
+    "issuing_country":  "Othrys",
+    "gender":  "M",
+    "expiry_date":  "2139-11-30"
+}

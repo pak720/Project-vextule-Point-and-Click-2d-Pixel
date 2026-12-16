@@ -1,0 +1,13 @@
+{
+    "avatar_file":  "res://Assets/Sprites/Characters/ragnar_bloodtusk_avatar.png",
+    "species":  "orc",
+    "error_note":  "",
+    "document_type":  "passport",
+    "document_id":  "KHA-4482-G",
+    "is_valid":  "true",
+    "birth_date":  "2091-12-03",
+    "name":  "Grom Krag",
+    "issuing_country":  "Khanate",
+    "gender":  "M",
+    "expiry_date":  "2136-08-22"
+}

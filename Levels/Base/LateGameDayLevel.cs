@@ -1,0 +1,833 @@
+namespace Game.Levels;
+
+using Godot;
+using System;
+using System.Collections.Generic;
+using System.Text.RegularExpressions;
+using Game.Core;
+using Game.Entities;
+
+/// <summary>
+/// Lớp nền mở rộng riêng cho các màn cuối game (Day 12, Day 13, Day 14) trên nhánh Truong-dev.
+/// Kế thừa BaseDayLevel và hoàn toàn độc lập để tránh xung đột với BaseDayLevel của nhánh khác.
+/// Cung cấp: Bảng chỉ thị tường động, đồng hồ đếm ngược, mất điện + đèn pin theo chuột,
+/// phong bì hối lộ, mật thư kháng chiến, tráo mặt NPC, màn hình Game Over / Ending, và bộ kiểm tra luật sâu.
+/// </summary>
+public abstract partial class LateGameDayLevel : BaseDayLevel
+{
+    private const string FontPath = "res://Assets/Fonts/fonts.ttf";
+    private const string MainMenuScene = "res://Scenes/UI/MainMenu.tscn";
+    private const string GameplayScene = "res://Scenes/Gameplay.tscn";
+
+    /// <summary>Trạng thái chia sẻ để DiscrepancyInspector nhận biết lỗi động của màn hiện tại.</summary>
+    public static bool CurrentNpcHasFaceMismatch { get; protected set; }
+    public static bool CurrentNpcHasSpeciesMismatch { get; protected set; }
+    public static bool CurrentNpcHasClonedId { get; protected set; }
+    public static string CurrentNpcClonedIdSource { get; protected set; } = "";
+    public static HashSet<string> ActiveBannedTrains { get; } = new(StringComparer.OrdinalIgnoreCase);
+    public static HashSet<string> ActiveRevokedAsylumCodes { get; } = new(StringComparer.OrdinalIgnoreCase);
+
+    protected static readonly Dictionary<string, string> RecognizedNationPrefixes = new(StringComparer.OrdinalIgnoreCase)
+    {
+        ["Kuseropia Repubationtopia"] = "KUP",
+        ["Kusestan"] = "KUS",
+        ["Eldoria"] = "ELD",
+        ["Khanate"] = "KHA",
+        ["Othrys"] = "OTH",
+        ["Sylvaria"] = "SYL"
+    };
+
+    protected static readonly HashSet<string> StandardAsylumCodes = new(StringComparer.OrdinalIgnoreCase)
+    {
+        "ALPHA-992-SEC",
+        "SACRED-771-VEX",
+        "REBEL-041-BOOT",
+        "BIO-442-QUAR",
+        "CYBER-009-RAW",
+        "SHIELD-553-SAFE"
+    };
+
+    private static readonly Regex StrictDocIdRegex = new(@"^[A-Z]{3}-\d{4}-[A-Z]$", RegexOptions.Compiled);
+    private static readonly Regex SealCodeRegex = new(@"^MOFA-([A-Z]{3})-\d{2}$", RegexOptions.Compiled);
+
+    protected Font _font;
+    protected CanvasLayer _hudLayer;
+    protected PanelContainer _wallBoard;
+    protected Label _headerLabel;
+    protected Label _timerLabel;
+    protected Label _queueLabel;
+    protected VBoxContainer _directivesBox;
+    protected PanelContainer _wantedCard;
+    protected TextureRect _wantedPhoto;
+    protected Label _wantedCaption;
+    protected Label _bulletinBanner;
+
+    // Blackout / Flashlight
+    private CanvasLayer _blackoutLayer;
+    private ColorRect _blackoutRect;
+    private ShaderMaterial _blackoutMat;
+    private bool _blackoutActive;
+    private double _blackoutCooldown;
+    private float _blackoutIntervalMin = 0f;
+    private float _blackoutIntervalMax = 0f;
+    private float _blackoutDuration = 5.5f;
+
+    // Bribe & Secret Note
+    private PanelContainer _bribeCard;
+    private Label _bribeLabel;
+    private PanelContainer _noteCard;
+    private Label _noteBody;
+    private bool _noteExpanded = true;
+
+    // Timer & End state
+    protected double _shiftTimeRemaining;
+    protected bool _enforceTimer;
+    protected bool _shiftEnded;
+    protected int _dayMistakeCount;
+    protected int _maxAllowedMistakes = -1; // -1 = không giới hạn Game Over theo lỗi thường
+
+    // Red Alert pulse (Day 14 finale)
+    private ColorRect _redAlertOverlay;
+    private bool _redAlertActive;
+    private double _alertPulseTime;
+
+    public override void _ExitTree()
+    {
+        var tree = GetTree();
+        if (tree != null) tree.Paused = false;
+        ResetSharedStaticState();
+    }
+
+    protected static void ResetSharedStaticState()
+    {
+        CurrentNpcHasFaceMismatch = false;
+        CurrentNpcHasSpeciesMismatch = false;
+        CurrentNpcHasClonedId = false;
+        CurrentNpcClonedIdSource = "";
+        ActiveBannedTrains.Clear();
+        ActiveRevokedAsylumCodes.Clear();
+    }
+
+    protected void ResetPerNpcDynamicFlags()
+    {
+        CurrentNpcHasFaceMismatch = false;
+        CurrentNpcHasSpeciesMismatch = false;
+        CurrentNpcHasClonedId = false;
+        CurrentNpcClonedIdSource = "";
+    }
+
+    // =========================================================================
+    // DỰNG UI TƯỜNG, BẢNG NGÀY, ĐỒNG HỒ, MẤT ĐIỆN, PHONG BÌ & MẬT THƯ
+    // =========================================================================
+
+    protected void InitializeLateGameHud(
+        GameManager gm,
+        string subtitle,
+        float shiftDurationSeconds,
+        bool enforceTimer,
+        string[] initialDirectives,
+        bool highAlert = false,
+        string wantedPhotoPath = null,
+        string wantedCaption = null)
+    {
+        ResetSharedStaticState();
+        _font = ResourceLoader.Exists(FontPath) ? GD.Load<Font>(FontPath) : ThemeDB.FallbackFont;
+        _shiftTimeRemaining = shiftDurationSeconds;
+        _enforceTimer = enforceTimer;
+        _shiftEnded = false;
+        _dayMistakeCount = 0;
+
+        _hudLayer = new CanvasLayer { Layer = 15 };
+        AddChild(_hudLayer);
+
+        // 1. Ghi đè ngày thực của màn (2130-01-12 / 13 / 14) ngay trên bảng ngày trên tường
+        BuildDateOverlay();
+
+        // 2. Bảng chỉ thị gắn tường (vùng tường trống giữa bảng ngày và đồng hồ)
+        _wallBoard = new PanelContainer
+        {
+            MouseFilter = Control.MouseFilterEnum.Ignore,
+            Position = new Vector2(468, 108),
+            Size = new Vector2(698, 200)
+        };
+        var boardStyle = new StyleBoxFlat
+        {
+            BgColor = highAlert ? new Color(0.18f, 0.08f, 0.08f, 0.92f) : new Color(0.16f, 0.14f, 0.12f, 0.92f),
+            BorderColor = highAlert ? new Color(0.80f, 0.24f, 0.20f) : new Color(0.45f, 0.38f, 0.30f),
+            BorderWidthLeft = 3, BorderWidthRight = 3, BorderWidthTop = 3, BorderWidthBottom = 3,
+            ContentMarginLeft = 12, ContentMarginRight = 12, ContentMarginTop = 8, ContentMarginBottom = 8
+        };
+        _wallBoard.AddThemeStyleboxOverride("panel", boardStyle);
+        _hudLayer.AddChild(_wallBoard);
+
+        var rootHBox = new HBoxContainer();
+        rootHBox.AddThemeConstantOverride("separation", 10);
+        _wallBoard.AddChild(rootHBox);
+
+        var leftCol = new VBoxContainer { SizeFlagsHorizontal = Control.SizeFlags.ExpandFill };
+        leftCol.AddThemeConstantOverride("separation", 4);
+        rootHBox.AddChild(leftCol);
+
+        // Header row: Day Title | Queue | Timer
+        var headerRow = new HBoxContainer();
+        _headerLabel = MakePixelLabel($"{DayTitle} — {subtitle}", 15, highAlert ? new Color(1f, 0.45f, 0.38f) : new Color(0.95f, 0.84f, 0.56f));
+        _headerLabel.SizeFlagsHorizontal = Control.SizeFlags.ExpandFill;
+        headerRow.AddChild(_headerLabel);
+
+        _queueLabel = MakePixelLabel($"NPC 0/{GetNpcFolders().Length}", 14, new Color(0.86f, 0.84f, 0.78f));
+        headerRow.AddChild(_queueLabel);
+
+        var sep = MakePixelLabel("  |  ", 14, new Color(0.55f, 0.50f, 0.45f));
+        headerRow.AddChild(sep);
+
+        _timerLabel = MakePixelLabel(FormatClock(_shiftTimeRemaining), 16, new Color(0.75f, 0.95f, 0.72f));
+        headerRow.AddChild(_timerLabel);
+        leftCol.AddChild(headerRow);
+
+        // Dải mã tiền tố 6 quốc gia
+        var prefixStrip = MakePixelLabel("PREFIX: KUP(Kuseropia)  KUS(Kusestan)  ELD(Eldoria)  KHA(Khanate)  OTH(Othrys)  SYL(Sylvaria)", 11, new Color(0.72f, 0.68f, 0.60f));
+        leftCol.AddChild(prefixStrip);
+
+        _directivesBox = new VBoxContainer();
+        _directivesBox.AddThemeConstantOverride("separation", 2);
+        leftCol.AddChild(_directivesBox);
+        UpdateWallDirectives(initialDirectives);
+
+        // Thẻ Truy nã kèm ảnh (nếu có — dùng cho Day 14 Alias Fugitive)
+        if (!string.IsNullOrEmpty(wantedPhotoPath))
+        {
+            _wantedCard = new PanelContainer { CustomMinimumSize = new Vector2(126, 0) };
+            _wantedCard.AddThemeStyleboxOverride("panel", new StyleBoxFlat
+            {
+                BgColor = new Color(0.24f, 0.08f, 0.08f, 0.95f),
+                BorderColor = new Color(0.88f, 0.28f, 0.22f),
+                BorderWidthLeft = 2, BorderWidthRight = 2, BorderWidthTop = 2, BorderWidthBottom = 2,
+                ContentMarginLeft = 6, ContentMarginRight = 6, ContentMarginTop = 4, ContentMarginBottom = 4
+            });
+            var wCol = new VBoxContainer();
+            wCol.AddThemeConstantOverride("separation", 2);
+            var wTitle = MakePixelLabel("WANTED", 13, new Color(1f, 0.35f, 0.30f));
+            wTitle.HorizontalAlignment = HorizontalAlignment.Center;
+            wCol.AddChild(wTitle);
+
+            _wantedPhoto = new TextureRect
+            {
+                Texture = ResourceLoader.Exists(wantedPhotoPath) ? GD.Load<Texture2D>(wantedPhotoPath) : null,
+                CustomMinimumSize = new Vector2(82, 82),
+                ExpandMode = TextureRect.ExpandModeEnum.IgnoreSize,
+                StretchMode = TextureRect.StretchModeEnum.KeepAspectCentered,
+                TextureFilter = TextureFilterEnum.Nearest
+            };
+            wCol.AddChild(_wantedPhoto);
+
+            _wantedCaption = MakePixelLabel(wantedCaption ?? "ALIAS TARGET", 10, new Color(0.96f, 0.88f, 0.76f));
+            _wantedCaption.HorizontalAlignment = HorizontalAlignment.Center;
+            _wantedCaption.AutowrapMode = TextServer.AutowrapMode.WordSmart;
+            wCol.AddChild(_wantedCaption);
+
+            _wantedCard.AddChild(wCol);
+            rootHBox.AddChild(_wantedCard);
+        }
+
+        // 3. Banner thông báo khẩn (ẩn mặc định)
+        _bulletinBanner = MakePixelLabel("", 18, new Color(1f, 0.92f, 0.75f));
+        _bulletinBanner.HorizontalAlignment = HorizontalAlignment.Center;
+        _bulletinBanner.VerticalAlignment = VerticalAlignment.Center;
+        _bulletinBanner.Position = new Vector2(468, 314);
+        _bulletinBanner.Size = new Vector2(698, 34);
+        _bulletinBanner.Visible = false;
+        _hudLayer.AddChild(_bulletinBanner);
+
+        // 4. Lớp nhấp nháy Red Alert (Day 14 finale)
+        _redAlertOverlay = new ColorRect
+        {
+            Color = new Color(0.85f, 0.10f, 0.08f, 0f),
+            MouseFilter = Control.MouseFilterEnum.Ignore,
+            Visible = false
+        };
+        _redAlertOverlay.SetAnchorsPreset(Control.LayoutPreset.FullRect);
+        _hudLayer.AddChild(_redAlertOverlay);
+
+        // 5. Lớp mất điện + đèn pin theo con trỏ chuột (CanvasLayer 35 - dưới DiscrepancyInspector 40)
+        BuildBlackoutLayer();
+    }
+
+    private void BuildDateOverlay()
+    {
+        var datePanel = new PanelContainer
+        {
+            MouseFilter = Control.MouseFilterEnum.Ignore,
+            Position = new Vector2(582, 34),
+            Size = new Vector2(296, 66)
+        };
+        datePanel.AddThemeStyleboxOverride("panel", new StyleBoxFlat
+        {
+            BgColor = new Color(0.11f, 0.11f, 0.12f, 0.98f),
+            BorderColor = new Color(0.32f, 0.30f, 0.28f),
+            BorderWidthLeft = 3, BorderWidthRight = 3, BorderWidthTop = 3, BorderWidthBottom = 3
+        });
+        var lbl = MakePixelLabel(CurrentGameDate, 30, new Color(0.94f, 0.92f, 0.86f));
+        lbl.HorizontalAlignment = HorizontalAlignment.Center;
+        lbl.VerticalAlignment = VerticalAlignment.Center;
+        datePanel.AddChild(lbl);
+        _hudLayer.AddChild(datePanel);
+    }
+
+    private void BuildBlackoutLayer()
+    {
+        _blackoutLayer = new CanvasLayer { Layer = 35 };
+        AddChild(_blackoutLayer);
+
+        var shader = new Shader
+        {
+            Code = @"
+shader_type canvas_item;
+uniform vec2 mouse_pos = vec2(704.0, 475.0);
+uniform vec2 screen_size = vec2(1408.0, 950.0);
+uniform float radius = 155.0;
+uniform float darkness = 0.94;
+void fragment() {
+    vec2 px = UV * screen_size;
+    float d = distance(px, mouse_pos);
+    float mask = smoothstep(radius * 0.55, radius, d);
+    COLOR = vec4(0.02, 0.015, 0.015, mask * darkness);
+}
+"
+        };
+        _blackoutMat = new ShaderMaterial { Shader = shader };
+        _blackoutRect = new ColorRect
+        {
+            Material = _blackoutMat,
+            MouseFilter = Control.MouseFilterEnum.Ignore,
+            Visible = false
+        };
+        _blackoutRect.SetAnchorsPreset(Control.LayoutPreset.FullRect);
+        _blackoutLayer.AddChild(_blackoutRect);
+    }
+
+    protected void UpdateWallDirectives(IEnumerable<string> lines)
+    {
+        if (_directivesBox == null) return;
+        foreach (Node child in _directivesBox.GetChildren())
+            child.QueueFree();
+
+        foreach (string line in lines)
+        {
+            bool isAlert = line.StartsWith("[!]") || line.Contains("EMERGENCY") || line.Contains("WANTED") || line.Contains("AMENDMENT");
+            var l = MakePixelLabel($"• {line}", 12, isAlert ? new Color(1f, 0.50f, 0.42f) : new Color(0.92f, 0.89f, 0.80f));
+            l.AutowrapMode = TextServer.AutowrapMode.WordSmart;
+            _directivesBox.AddChild(l);
+        }
+    }
+
+    protected void UpdateQueueLabel(int current1Based)
+    {
+        if (_queueLabel != null)
+            _queueLabel.Text = $"NPC {current1Based}/{GetNpcFolders().Length}";
+    }
+
+    protected void ShowEmergencyBulletin(string text, Color? color = null, float duration = 5.0f)
+    {
+        if (_bulletinBanner == null) return;
+        _bulletinBanner.Text = text;
+        _bulletinBanner.AddThemeColorOverride("font_color", color ?? new Color(1f, 0.42f, 0.35f));
+        _bulletinBanner.Visible = true;
+        _bulletinBanner.Modulate = Colors.White;
+
+        var tw = CreateTween();
+        for (int i = 0; i < 4; i++)
+        {
+            tw.TweenProperty(_bulletinBanner, "modulate:a", 0.3f, 0.14f);
+            tw.TweenProperty(_bulletinBanner, "modulate:a", 1.0f, 0.14f);
+        }
+        tw.TweenInterval(duration);
+        tw.TweenProperty(_bulletinBanner, "modulate:a", 0f, 0.4f);
+        tw.TweenCallback(Callable.From(() => _bulletinBanner.Visible = false));
+    }
+
+    // =========================================================================
+    // BLACKOUT / FLASHLIGHT & RED ALERT
+    // =========================================================================
+
+    protected void EnablePeriodicBlackouts(float minInterval, float maxInterval, float duration)
+    {
+        _blackoutIntervalMin = minInterval;
+        _blackoutIntervalMax = maxInterval;
+        _blackoutDuration = duration;
+        _blackoutCooldown = minInterval * 0.7f;
+    }
+
+    protected void TriggerBlackout(float duration)
+    {
+        if (_blackoutActive || _shiftEnded || _blackoutRect == null) return;
+        _blackoutActive = true;
+        _blackoutRect.Visible = true;
+        _blackoutMat.SetShaderParameter("darkness", 0.94f);
+        ShowEmergencyBulletin("[!] POWER OUTAGE — USE MOUSE FLASHLIGHT TO INSPECT", new Color(1f, 0.76f, 0.36f), duration);
+
+        var tw = CreateTween();
+        // Chập chờn trước khi tắt hẳn
+        tw.TweenMethod(Callable.From<float>(v => _blackoutMat.SetShaderParameter("darkness", v)), 0.0f, 0.94f, 0.10f);
+        tw.TweenMethod(Callable.From<float>(v => _blackoutMat.SetShaderParameter("darkness", v)), 0.94f, 0.25f, 0.08f);
+        tw.TweenMethod(Callable.From<float>(v => _blackoutMat.SetShaderParameter("darkness", v)), 0.25f, 0.94f, 0.12f);
+        tw.TweenInterval(duration);
+        // Bật điện lại
+        tw.TweenMethod(Callable.From<float>(v => _blackoutMat.SetShaderParameter("darkness", v)), 0.94f, 0.0f, 0.25f);
+        tw.TweenCallback(Callable.From(() =>
+        {
+            _blackoutRect.Visible = false;
+            _blackoutActive = false;
+        }));
+    }
+
+    protected void SetRedAlertMode(bool active)
+    {
+        _redAlertActive = active;
+        if (_redAlertOverlay != null) _redAlertOverlay.Visible = active;
+    }
+
+    // =========================================================================
+    // PHONG BÌ HỐI LỘ (DAY 13) & MẬT THƯ KHÁNG CHIẾN (DAY 14)
+    // =========================================================================
+
+    protected void ShowBribeOffer(int amount, string plea)
+    {
+        HideBribeOffer();
+        _bribeCard = new PanelContainer
+        {
+            Position = new Vector2(18, 742),
+            Size = new Vector2(410, 88),
+            MouseFilter = Control.MouseFilterEnum.Ignore
+        };
+        _bribeCard.AddThemeStyleboxOverride("panel", new StyleBoxFlat
+        {
+            BgColor = new Color(0.32f, 0.23f, 0.14f, 0.96f),
+            BorderColor = new Color(0.88f, 0.68f, 0.28f),
+            BorderWidthLeft = 3, BorderWidthRight = 3, BorderWidthTop = 3, BorderWidthBottom = 3,
+            ContentMarginLeft = 10, ContentMarginRight = 10, ContentMarginTop = 6, ContentMarginBottom = 6
+        });
+        _bribeLabel = MakePixelLabel($"[BRIBE ENVELOPE: +{amount} CR]\n\"{plea}\"\n(APPROVE = take bribe & risk Corruption | DENY = refuse)", 12, new Color(0.98f, 0.90f, 0.68f));
+        _bribeLabel.AutowrapMode = TextServer.AutowrapMode.WordSmart;
+        _bribeCard.AddChild(_bribeLabel);
+        _hudLayer.AddChild(_bribeCard);
+    }
+
+    protected void HideBribeOffer()
+    {
+        if (_bribeCard != null && GodotObject.IsInstanceValid(_bribeCard))
+        {
+            _bribeCard.QueueFree();
+            _bribeCard = null;
+        }
+    }
+
+    protected void ShowSecretResistanceNote(string title, string body)
+    {
+        if (_noteCard != null && GodotObject.IsInstanceValid(_noteCard))
+            _noteCard.QueueFree();
+
+        _noteExpanded = true;
+        _noteCard = new PanelContainer
+        {
+            Position = new Vector2(18, 690),
+            Size = new Vector2(414, 155)
+        };
+        _noteCard.AddThemeStyleboxOverride("panel", new StyleBoxFlat
+        {
+            BgColor = new Color(0.20f, 0.17f, 0.13f, 0.96f),
+            BorderColor = new Color(0.75f, 0.64f, 0.42f),
+            BorderWidthLeft = 3, BorderWidthRight = 3, BorderWidthTop = 3, BorderWidthBottom = 3,
+            ContentMarginLeft = 10, ContentMarginRight = 10, ContentMarginTop = 6, ContentMarginBottom = 6
+        });
+
+        var col = new VBoxContainer();
+        var topRow = new HBoxContainer();
+        var titleLbl = MakePixelLabel(title, 13, new Color(0.95f, 0.78f, 0.42f));
+        titleLbl.SizeFlagsHorizontal = Control.SizeFlags.ExpandFill;
+        topRow.AddChild(titleLbl);
+
+        var toggleBtn = new Button { Text = "HIDE", CustomMinimumSize = new Vector2(54, 22) };
+        toggleBtn.AddThemeFontOverride("font", _font);
+        toggleBtn.AddThemeFontSizeOverride("font_size", 11);
+        toggleBtn.Pressed += () =>
+        {
+            _noteExpanded = !_noteExpanded;
+            _noteBody.Visible = _noteExpanded;
+            toggleBtn.Text = _noteExpanded ? "HIDE" : "READ";
+            _noteCard.Size = _noteExpanded ? new Vector2(414, 155) : new Vector2(414, 38);
+            _noteCard.Position = _noteExpanded ? new Vector2(18, 690) : new Vector2(18, 806);
+        };
+        topRow.AddChild(toggleBtn);
+        col.AddChild(topRow);
+
+        _noteBody = MakePixelLabel(body, 11, new Color(0.93f, 0.90f, 0.82f));
+        _noteBody.AutowrapMode = TextServer.AutowrapMode.WordSmart;
+        col.AddChild(_noteBody);
+
+        _noteCard.AddChild(col);
+        _hudLayer.AddChild(_noteCard);
+    }
+
+    // =========================================================================
+    // _PROCESS: ĐỒNG HỒ, ĐÈN PIN, RED ALERT
+    // =========================================================================
+
+    public override void _Process(double delta)
+    {
+        if (_shiftEnded) return;
+
+        // Cập nhật tọa độ đèn pin theo chuột
+        if (_blackoutActive && _blackoutMat != null)
+        {
+            Vector2 vpSize = GetViewportRect().Size;
+            _blackoutMat.SetShaderParameter("screen_size", vpSize);
+            _blackoutMat.SetShaderParameter("mouse_pos", GetViewport().GetMousePosition());
+        }
+
+        // Lịch mất điện định kỳ (Day 13)
+        if (_blackoutIntervalMax > 0f && !_blackoutActive)
+        {
+            _blackoutCooldown -= delta;
+            if (_blackoutCooldown <= 0)
+            {
+                TriggerBlackout(_blackoutDuration);
+                _blackoutCooldown = GD.RandRange(_blackoutIntervalMin, _blackoutIntervalMax);
+            }
+        }
+
+        // Nhấp nháy báo động đỏ (Day 14 finale)
+        if (_redAlertActive && _redAlertOverlay != null)
+        {
+            _alertPulseTime += delta * 4.5;
+            float a = (float)((Math.Sin(_alertPulseTime) * 0.5 + 0.5) * 0.14);
+            _redAlertOverlay.Color = new Color(0.85f, 0.08f, 0.06f, a);
+        }
+
+        // Đồng hồ đếm ngược ca trực
+        if (_enforceTimer && _shiftTimeRemaining > 0)
+        {
+            _shiftTimeRemaining = Math.Max(0, _shiftTimeRemaining - delta);
+            if (_timerLabel != null)
+            {
+                _timerLabel.Text = FormatClock(_shiftTimeRemaining);
+                bool warning = _shiftTimeRemaining <= 45.0;
+                bool blink = ((int)(_shiftTimeRemaining * 4)) % 2 == 0;
+                _timerLabel.AddThemeColorOverride("font_color",
+                    warning ? (blink ? new Color(1f, 0.30f, 0.25f) : new Color(1f, 0.72f, 0.65f))
+                            : new Color(0.75f, 0.95f, 0.72f));
+            }
+
+            if (_shiftTimeRemaining <= 0.01)
+            {
+                TriggerEndgameOverlay(
+                    "GAME OVER — SHIFT EXPIRED",
+                    "LOCKDOWN BELL RANG BEFORE QUEUE CLEARED",
+                    "You failed to process the border queue within the allotted emergency shift.\nBorder Command has reassigned your post.",
+                    isVictory: false
+                );
+            }
+        }
+    }
+
+    // =========================================================================
+    // GAME OVER & ENDING OVERLAY (TỰ CHỨA TRÊN NHÁNH TRUONG-DEV)
+    // =========================================================================
+
+    protected void TriggerEndgameOverlay(string title, string subtitle, string body, bool isVictory)
+    {
+        if (_shiftEnded) return;
+        _shiftEnded = true;
+        if (_blackoutRect != null) _blackoutRect.Visible = false;
+        SetRedAlertMode(false);
+
+        var layer = new CanvasLayer { Layer = 120, ProcessMode = ProcessModeEnum.Always };
+        AddChild(layer);
+        GetTree().Paused = true;
+
+        var bg = new ColorRect
+        {
+            Color = new Color(0.05f, 0.03f, 0.03f, 0.88f),
+            MouseFilter = Control.MouseFilterEnum.Stop
+        };
+        bg.SetAnchorsPreset(Control.LayoutPreset.FullRect);
+        layer.AddChild(bg);
+
+        var panel = new PanelContainer
+        {
+            CustomMinimumSize = new Vector2(680, 360)
+        };
+        panel.SetAnchorsPreset(Control.LayoutPreset.Center);
+        panel.OffsetLeft = -340; panel.OffsetRight = 340;
+        panel.OffsetTop = -190; panel.OffsetBottom = 190;
+        panel.AddThemeStyleboxOverride("panel", new StyleBoxFlat
+        {
+            BgColor = isVictory ? new Color(0.13f, 0.15f, 0.13f) : new Color(0.18f, 0.08f, 0.08f),
+            BorderColor = isVictory ? new Color(0.74f, 0.64f, 0.38f) : new Color(0.86f, 0.26f, 0.22f),
+            BorderWidthLeft = 4, BorderWidthRight = 4, BorderWidthTop = 4, BorderWidthBottom = 4,
+            ContentMarginLeft = 28, ContentMarginRight = 28, ContentMarginTop = 24, ContentMarginBottom = 24
+        });
+        layer.AddChild(panel);
+
+        var col = new VBoxContainer();
+        col.AddThemeConstantOverride("separation", 14);
+        panel.AddChild(col);
+
+        var tLbl = MakePixelLabel(title, 28, isVictory ? new Color(0.95f, 0.86f, 0.56f) : new Color(1f, 0.34f, 0.28f));
+        tLbl.HorizontalAlignment = HorizontalAlignment.Center;
+        col.AddChild(tLbl);
+
+        var sLbl = MakePixelLabel(subtitle, 16, new Color(0.92f, 0.88f, 0.78f));
+        sLbl.HorizontalAlignment = HorizontalAlignment.Center;
+        col.AddChild(sLbl);
+
+        var bLbl = MakePixelLabel(body, 15, new Color(0.84f, 0.80f, 0.72f));
+        bLbl.HorizontalAlignment = HorizontalAlignment.Center;
+        bLbl.AutowrapMode = TextServer.AutowrapMode.WordSmart;
+        bLbl.SizeFlagsVertical = Control.SizeFlags.ExpandFill;
+        col.AddChild(bLbl);
+
+        var btnRow = new HBoxContainer { Alignment = BoxContainer.AlignmentMode.Center };
+        btnRow.AddThemeConstantOverride("separation", 20);
+
+        var retryBtn = new Button { Text = $"RETRY DAY {DayNumber}", CustomMinimumSize = new Vector2(180, 44) };
+        retryBtn.AddThemeFontOverride("font", _font);
+        retryBtn.AddThemeFontSizeOverride("font_size", 16);
+        retryBtn.Pressed += () =>
+        {
+            GetTree().Paused = false;
+            DayManager.SetCurrentDay(DayNumber);
+            GetTree().ChangeSceneToFile(GameplayScene);
+        };
+        btnRow.AddChild(retryBtn);
+
+        var menuBtn = new Button { Text = "MAIN MENU", CustomMinimumSize = new Vector2(160, 44) };
+        menuBtn.AddThemeFontOverride("font", _font);
+        menuBtn.AddThemeFontSizeOverride("font_size", 16);
+        menuBtn.Pressed += () =>
+        {
+            GetTree().Paused = false;
+            GetTree().ChangeSceneToFile(MainMenuScene);
+        };
+        btnRow.AddChild(menuBtn);
+
+        col.AddChild(btnRow);
+    }
+
+    // =========================================================================
+    // CÁC HÀM ĐỐI CHIẾU & TRÁO MẶT CHO DAY 12, 13, 14
+    // =========================================================================
+
+    protected void OverrideNpcBoothVisual(GameManager gm, string fullSpriteResPath)
+    {
+        if (gm == null || string.IsNullOrEmpty(fullSpriteResPath) || !ResourceLoader.Exists(fullSpriteResPath))
+            return;
+
+        var booth = gm.GetNodeOrNull<NPCBooth>("TEST3");
+        if (booth != null)
+        {
+            booth.SetCharacterTexture(GD.Load<Texture2D>(fullSpriteResPath));
+            CurrentNpcHasFaceMismatch = true;
+            GD.Print($"[LateGameDayLevel]: Tráo mặt NPC hiển thị tại quầy -> '{fullSpriteResPath}' (khác ảnh Hộ chiếu!).");
+        }
+    }
+
+    protected static void AddUnique(List<string> list, string msg)
+    {
+        if (!string.IsNullOrWhiteSpace(msg) && !list.Contains(msg))
+            list.Add(msg);
+    }
+
+    protected static void ValidateRecognizedNation(GameManager gm, List<string> discrepancies)
+    {
+        string country = gm.CurrentPassport?.IssuingCountry?.Trim() ?? "";
+        if (string.IsNullOrEmpty(country) || !RecognizedNationPrefixes.ContainsKey(country))
+            AddUnique(discrepancies, $"Quốc gia '{country}' không nằm trong 6 quốc gia được công nhận.");
+    }
+
+    protected static void ValidateMandatoryTrainTicket(GameManager gm, List<string> discrepancies)
+    {
+        if (gm.CurrentTicket == null)
+            AddUnique(discrepancies, "Thiếu Vé tàu (train_ticket.json) bắt buộc.");
+    }
+
+    protected static void ValidateTicketTravelDate(GameManager gm, List<string> discrepancies, bool exactTodayOnly)
+    {
+        if (gm.CurrentTicket == null) return;
+        if (DateTime.TryParse(gm.CurrentTicket.TravelDate, out var travel) &&
+            DateTime.TryParse(gm.CurrentGameDate, out var today))
+        {
+            if (exactTodayOnly)
+            {
+                if (travel.Date != today.Date)
+                    AddUnique(discrepancies, $"Vé tàu phải đúng ngày hôm nay ({today:yyyy-MM-dd}), nhưng vé ghi {travel:yyyy-MM-dd}.");
+            }
+            else if (travel.Date < today.Date)
+            {
+                AddUnique(discrepancies, $"Vé tàu đã quá ngày di chuyển ({travel:yyyy-MM-dd} < {today:yyyy-MM-dd}).");
+            }
+        }
+    }
+
+    protected static void ValidateAllDocumentIds(GameManager gm, List<string> discrepancies, bool requireCountryPrefix)
+    {
+        string passId = gm.CurrentPassport?.DocumentId?.Trim() ?? "";
+        if (!StrictDocIdRegex.IsMatch(passId))
+        {
+            AddUnique(discrepancies, $"Document ID Hộ chiếu '{passId}' sai chuẩn XXX-NNNN-X.");
+        }
+        else if (requireCountryPrefix && gm.CurrentPassport?.IssuingCountry != null &&
+                 RecognizedNationPrefixes.TryGetValue(gm.CurrentPassport.IssuingCountry.Trim(), out string expectedPrefix))
+        {
+            if (!passId.StartsWith(expectedPrefix + "-", StringComparison.OrdinalIgnoreCase))
+                AddUnique(discrepancies, $"Tiền tố Document ID '{passId}' không khớp quốc gia '{gm.CurrentPassport.IssuingCountry}' (phải là {expectedPrefix}-).");
+        }
+
+        void CheckDocId(string docLabel, string otherId)
+        {
+            if (string.IsNullOrEmpty(otherId)) return;
+            if (!string.Equals(passId, otherId.Trim(), StringComparison.OrdinalIgnoreCase))
+                AddUnique(discrepancies, $"Lệch Document ID: {docLabel} ghi '{otherId}' nhưng Hộ chiếu ghi '{passId}'.");
+        }
+
+        CheckDocId("Vé tàu", gm.CurrentTicket?.DocumentId);
+        CheckDocId("Đơn tị nạn", gm.CurrentAsylumPaper?.document_id);
+        CheckDocId("Thẻ ngoại giao", gm.CurrentDiplomatAuth?.DocumentId);
+    }
+
+    protected static void ValidateSecondaryExpiriesAndChronology(GameManager gm, List<string> discrepancies, bool checkIssueDate)
+    {
+        if (!DateTime.TryParse(gm.CurrentGameDate, out var today)) return;
+
+        void CheckDates(string docName, string issueStr, string expiryStr)
+        {
+            bool hasIssue = DateTime.TryParse(issueStr, out var issue);
+            bool hasExpiry = DateTime.TryParse(expiryStr, out var expiry);
+            if (hasExpiry && expiry.Date < today.Date)
+                AddUnique(discrepancies, $"{docName} đã hết hạn ({expiry:yyyy-MM-dd} < {today:yyyy-MM-dd}).");
+            if (checkIssueDate && hasIssue)
+            {
+                if (issue.Date > today.Date)
+                    AddUnique(discrepancies, $"{docName} có ngày cấp ở tương lai ({issue:yyyy-MM-dd} > {today:yyyy-MM-dd}).");
+                if (hasExpiry && issue.Date > expiry.Date)
+                    AddUnique(discrepancies, $"{docName} có ngày cấp ({issue:yyyy-MM-dd}) sau ngày hết hạn ({expiry:yyyy-MM-dd}).");
+            }
+        }
+
+        if (gm.CurrentAsylumPaper != null)
+            CheckDates("Đơn tị nạn", gm.CurrentAsylumPaper.issue_date, gm.CurrentAsylumPaper.expiry_date);
+        if (gm.CurrentDiplomatAuth != null)
+            CheckDates("Thẻ ngoại giao", gm.CurrentDiplomatAuth.IssueDate, gm.CurrentDiplomatAuth.ExpiryDate);
+    }
+
+    protected static void ValidateDiplomatMinimumAge(GameManager gm, List<string> discrepancies, int minAge = 25)
+    {
+        if (gm.CurrentDiplomatAuth == null || gm.CurrentPassport == null) return;
+        if (DateTime.TryParse(gm.CurrentPassport.BirthDate, out var dob) &&
+            DateTime.TryParse(gm.CurrentGameDate, out var today))
+        {
+            int age = today.Year - dob.Year;
+            if (dob.Date > today.AddYears(-age)) age--;
+            if (age < minAge)
+                AddUnique(discrepancies, $"Tuổi không hợp lệ cho chức vụ Ngoại giao: {age} tuổi (tối thiểu {minAge} tuổi).");
+        }
+    }
+
+    protected static void ValidateBannedTrains(GameManager gm, List<string> discrepancies)
+    {
+        string trainId = gm.CurrentTicket?.TrainId?.Trim() ?? "";
+        if (!string.IsNullOrEmpty(trainId) && ActiveBannedTrains.Contains(trainId))
+            AddUnique(discrepancies, $"Chuyến tàu '{trainId}' đang bị phong tỏa cấm nhập cảnh.");
+    }
+
+    protected static void ValidateFirstClassRule(GameManager gm, List<string> discrepancies, bool banEvenForDiplomats)
+    {
+        if (gm.CurrentTicket == null) return;
+        if (!string.Equals(gm.CurrentTicket.TicketClass?.Trim(), "FIRST", StringComparison.OrdinalIgnoreCase))
+            return;
+
+        if (banEvenForDiplomats)
+        {
+            AddUnique(discrepancies, "Lệnh khẩn cấp: Cấm toàn bộ vé hạng FIRST (kể cả Ngoại giao).");
+        }
+        else if (gm.CurrentDiplomatAuth == null)
+        {
+            AddUnique(discrepancies, "Hành khách thường không được phép đi vé hạng FIRST.");
+        }
+    }
+
+    protected static void ValidateCountryEmbargo(GameManager gm, List<string> discrepancies, string country, bool allowDiplomat, bool allowAsylum)
+    {
+        string npcCountry = gm.CurrentPassport?.IssuingCountry?.Trim() ?? "";
+        if (!string.Equals(npcCountry, country, StringComparison.OrdinalIgnoreCase)) return;
+
+        bool exempt = (allowDiplomat && gm.CurrentDiplomatAuth != null) ||
+                      (allowAsylum && gm.CurrentAsylumPaper != null);
+        if (!exempt)
+            AddUnique(discrepancies, $"Lệnh cấm vận: Công dân '{country}' bị từ chối nhập cảnh hôm nay.");
+    }
+
+    protected static void ValidateDiplomatSealAndImmunity(GameManager gm, List<string> discrepancies, bool requireFullImmunity = false)
+    {
+        if (gm.CurrentDiplomatAuth == null || gm.CurrentPassport == null) return;
+
+        string seal = gm.CurrentDiplomatAuth.OfficialSealCode?.Trim().ToUpperInvariant() ?? "";
+        var match = SealCodeRegex.Match(seal);
+        if (!match.Success)
+        {
+            AddUnique(discrepancies, $"Mã con dấu ngoại giao '{seal}' sai định dạng MOFA-XXX-NN.");
+        }
+        else if (RecognizedNationPrefixes.TryGetValue(gm.CurrentPassport.IssuingCountry?.Trim() ?? "", out string prefix))
+        {
+            if (!string.Equals(match.Groups[1].Value, prefix, StringComparison.OrdinalIgnoreCase))
+                AddUnique(discrepancies, $"Mã con dấu ngoại giao '{seal}' không khớp quốc gia '{gm.CurrentPassport.IssuingCountry}' ({prefix}).");
+        }
+
+        if (requireFullImmunity && !string.Equals(gm.CurrentDiplomatAuth.Immunity?.Trim(), "Full", StringComparison.OrdinalIgnoreCase))
+            AddUnique(discrepancies, $"Thẻ ngoại giao thiếu quyền miễn trừ toàn phần (Immunity='{gm.CurrentDiplomatAuth.Immunity}').");
+    }
+
+    protected static void ValidateAsylumDeepCheck(GameManager gm, List<string> discrepancies)
+    {
+        if (gm.CurrentAsylumPaper == null || gm.CurrentPassport == null) return;
+
+        string code = gm.CurrentAsylumPaper.approval_code?.Trim() ?? "";
+        if (ActiveRevokedAsylumCodes.Contains(code))
+            AddUnique(discrepancies, $"Mã phê duyệt tị nạn '{code}' đã bị ĐÌNH CHỈ hôm nay.");
+        else if (!StandardAsylumCodes.Contains(code))
+            AddUnique(discrepancies, $"Mã phê duyệt tị nạn '{code}' không tồn tại trong danh mục hợp pháp.");
+
+        string fp = gm.CurrentAsylumPaper.fingerprint_id?.Trim().ToUpperInvariant() ?? "";
+        string sp = gm.CurrentPassport.Species?.Trim().ToLowerInvariant() ?? "";
+        string expectedFp = sp switch
+        {
+            "human" => "FP_HUMAN_",
+            "elf" => "FP_ELF_",
+            "orc" => "FP_ORC_",
+            "beastman" => "FP_BEAST_",
+            _ => ""
+        };
+        if (!string.IsNullOrEmpty(expectedFp) && !fp.StartsWith(expectedFp, StringComparison.OrdinalIgnoreCase))
+            AddUnique(discrepancies, $"Mã vân tay tị nạn '{fp}' không khớp chủng tộc '{gm.CurrentPassport.Species}' trên Hộ chiếu.");
+    }
+
+    // =========================================================================
+    // HELPERS
+    // =========================================================================
+
+    protected Label MakePixelLabel(string text, int size, Color color)
+    {
+        var l = new Label { Text = text };
+        l.AddThemeFontOverride("font", _font ?? ThemeDB.FallbackFont);
+        l.AddThemeFontSizeOverride("font_size", size);
+        l.AddThemeColorOverride("font_color", color);
+        l.AddThemeColorOverride("font_outline_color", new Color(0.06f, 0.04f, 0.04f));
+        l.AddThemeConstantOverride("outline_size", 4);
+        return l;
+    }
+
+    protected static string FormatClock(double seconds)
+    {
+        int total = Math.Max(0, (int)Math.Ceiling(seconds));
+        return $"{total / 60:00}:{total % 60:00}";
+    }
+}

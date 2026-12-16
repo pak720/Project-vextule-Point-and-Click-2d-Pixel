@@ -1,0 +1,10 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://Levels/Day12/Day12Level.cs" id="1_day12"]
+
+[node name="Day12Level" type="Node2D"]
+script = ExtResource("1_day12")
+_configJsonPath = "res://Levels/Day12/day_config.json"
+_fallbackDayNumber = 12
+_fallbackGameDate = "2130-01-12"
+_fallbackNextNpcDelay = 1.1

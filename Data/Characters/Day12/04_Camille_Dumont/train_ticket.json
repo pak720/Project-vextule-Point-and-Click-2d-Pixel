@@ -1,0 +1,11 @@
+{
+    "travel_date":  "2130-01-12",
+    "error_note":  "",
+    "document_type":  "train_ticket",
+    "document_id":  "ELD-3029-C",
+    "is_valid":  "true",
+    "passenger_name":  "Camille Dumont",
+    "class":  "FIRST",
+    "seat":  "A-03",
+    "train_id":  "EXPRESS-01"
+}

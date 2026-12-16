@@ -37,6 +37,14 @@ public partial class DayManager : Node
         GD.Print("[DayManager]: Game reset to Day 1 | TotalCredits = 0");
     }
 
+    public static void SetCurrentDay(int dayNumber)
+    {
+        CurrentDay = Math.Max(1, dayNumber);
+        CreditsBeforeToday = TotalCredits;
+        ResetDailyCounters();
+        GD.Print($"[DayManager]: Jumped directly to Day {CurrentDay} | Balance = {TotalCredits} CR");
+    }
+
     public static void StartCurrentDay()
     {
         CreditsBeforeToday = TotalCredits;

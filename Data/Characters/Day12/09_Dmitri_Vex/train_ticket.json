@@ -1,0 +1,11 @@
+{
+    "travel_date":  "2130-01-12",
+    "error_note":  "",
+    "document_type":  "train_ticket",
+    "document_id":  "KUS-6601-D",
+    "is_valid":  "true",
+    "passenger_name":  "Dmitri Vex",
+    "class":  "ECO",
+    "seat":  "C-02",
+    "train_id":  "TRANS-09"
+}

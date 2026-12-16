@@ -1,0 +1,13 @@
+{
+    "avatar_file":  "res://Assets/Sprites/Characters/ragnar_bloodtusk_avatar.png",
+    "species":  "orc",
+    "error_note":  "",
+    "document_type":  "passport",
+    "document_id":  "KHA-6120-F",
+    "is_valid":  "true",
+    "birth_date":  "2092-03-11",
+    "name":  "Faye Morrow",
+    "issuing_country":  "Khanate",
+    "gender":  "M",
+    "expiry_date":  "2138-03-30"
+}

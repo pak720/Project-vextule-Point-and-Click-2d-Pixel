@@ -1,0 +1,13 @@
+{
+    "avatar_file":  "res://Assets/Sprites/Characters/julian_thorne_avatar.png",
+    "species":  "human",
+    "error_note":  "",
+    "document_type":  "passport",
+    "document_id":  "ELD-3109-D",
+    "is_valid":  "true",
+    "birth_date":  "2095-09-01",
+    "name":  "Dorian Vale",
+    "issuing_country":  "Eldoria",
+    "gender":  "M",
+    "expiry_date":  "2139-05-05"
+}

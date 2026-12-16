@@ -1,0 +1,13 @@
+{
+    "avatar_file":  "res://Assets/Sprites/Characters/nadia_al_mansoor_avatar.png",
+    "species":  "human",
+    "error_note":  "",
+    "document_type":  "passport",
+    "document_id":  "KUP-4051-M",
+    "is_valid":  "true",
+    "birth_date":  "2096-10-29",
+    "name":  "Mira Kovac",
+    "issuing_country":  "Kuseropia Repubationtopia",
+    "gender":  "F",
+    "expiry_date":  "2137-12-12"
+}

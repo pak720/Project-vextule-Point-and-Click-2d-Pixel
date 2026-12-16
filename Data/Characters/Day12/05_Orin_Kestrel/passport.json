@@ -1,0 +1,13 @@
+{
+    "avatar_file":  "res://Assets/Sprites/Characters/julian_thorne_avatar.png",
+    "species":  "human",
+    "error_note":  "",
+    "document_type":  "passport",
+    "document_id":  "OTH-8821-O",
+    "is_valid":  "true",
+    "birth_date":  "2101-01-19",
+    "name":  "Orin Kestrel",
+    "issuing_country":  "Othrys",
+    "gender":  "M",
+    "expiry_date":  "2136-04-15"
+}

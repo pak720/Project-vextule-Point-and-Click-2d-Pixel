@@ -1,0 +1,11 @@
+{
+    "travel_date":  "2130-01-13",
+    "error_note":  "",
+    "document_type":  "train_ticket",
+    "document_id":  "KUS-5512-D",
+    "is_valid":  "true",
+    "passenger_name":  "Darian Fell",
+    "class":  "ECO",
+    "seat":  "B-20",
+    "train_id":  "EXPRESS-09"
+}

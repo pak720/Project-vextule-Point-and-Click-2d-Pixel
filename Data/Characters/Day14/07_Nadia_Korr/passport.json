@@ -1,0 +1,13 @@
+{
+    "avatar_file":  "res://Assets/Sprites/Characters/nadia_al_mansoor_avatar.png",
+    "species":  "human",
+    "error_note":  "",
+    "document_type":  "passport",
+    "document_id":  "KUS-9034-N",
+    "is_valid":  "true",
+    "birth_date":  "2099-04-30",
+    "name":  "Nadia Korr",
+    "issuing_country":  "Kusestan",
+    "gender":  "F",
+    "expiry_date":  "2137-07-14"
+}

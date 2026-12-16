@@ -1,0 +1,11 @@
+{
+    "travel_date":  "2130-01-13",
+    "error_note":  "",
+    "document_type":  "train_ticket",
+    "document_id":  "SYL-7122-S",
+    "is_valid":  "true",
+    "passenger_name":  "Soren Vance",
+    "class":  "ECO",
+    "seat":  "B-17",
+    "train_id":  "EXPRESS-15"
+}

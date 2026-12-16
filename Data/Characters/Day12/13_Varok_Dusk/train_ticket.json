@@ -1,0 +1,11 @@
+{
+    "travel_date":  "2130-01-12",
+    "error_note":  "",
+    "document_type":  "train_ticket",
+    "document_id":  "KHA-3190-V",
+    "is_valid":  "true",
+    "passenger_name":  "Varok Dusk",
+    "class":  "ECO",
+    "seat":  "C-09",
+    "train_id":  "TRANS-03"
+}

@@ -1,0 +1,13 @@
+{
+    "avatar_file":  "res://Assets/Sprites/Characters/elena_vasquez_avatar.png",
+    "species":  "elf",
+    "error_note":  "",
+    "document_type":  "passport",
+    "document_id":  "KUS-7315-K",
+    "is_valid":  "true",
+    "birth_date":  "2100-03-08",
+    "name":  "Klara Solis",
+    "issuing_country":  "Kusestan",
+    "gender":  "F",
+    "expiry_date":  "2138-05-05"
+}

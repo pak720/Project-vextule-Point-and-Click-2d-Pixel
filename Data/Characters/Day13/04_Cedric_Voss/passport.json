@@ -1,0 +1,13 @@
+{
+    "avatar_file":  "res://Assets/Sprites/Characters/julian_thorne_avatar.png",
+    "species":  "human",
+    "error_note":  "",
+    "document_type":  "passport",
+    "document_id":  "OTH-7402-C",
+    "is_valid":  "true",
+    "birth_date":  "2117-05-10",
+    "name":  "Cedric Voss",
+    "issuing_country":  "Othrys",
+    "gender":  "M",
+    "expiry_date":  "2139-01-01"
+}

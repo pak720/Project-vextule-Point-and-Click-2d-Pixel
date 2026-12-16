@@ -1,0 +1,13 @@
+{
+    "avatar_file":  "res://Assets/Sprites/Characters/marcus_sterling_avatar.png",
+    "species":  "human",
+    "error_note":  "",
+    "document_type":  "passport",
+    "document_id":  "KUS-5512-D",
+    "is_valid":  "true",
+    "birth_date":  "2099-05-02",
+    "name":  "Darian Fell",
+    "issuing_country":  "Eldoria",
+    "gender":  "M",
+    "expiry_date":  "2136-09-09"
+}

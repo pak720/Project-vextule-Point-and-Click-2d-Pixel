@@ -1,0 +1,23 @@
+{
+  "day_number": 12,
+  "day_title": "DAY 12",
+  "description": "Đổi luật giữa ca (sau NPC #6), tráo mặt mạo danh (soi bằng nút !) và hộ chiếu nhân bản trùng Document ID.",
+  "game_date": "2130-01-12",
+  "next_npc_delay": 1.1,
+  "npc_folders": [
+    "res://Data/Characters/Day12/01_Helena_Voss",
+    "res://Data/Characters/Day12/02_Tomas_Kral",
+    "res://Data/Characters/Day12/03_Bram_Ironhelm",
+    "res://Data/Characters/Day12/04_Camille_Dumont",
+    "res://Data/Characters/Day12/05_Orin_Kestrel",
+    "res://Data/Characters/Day12/06_Sera_Valk",
+    "res://Data/Characters/Day12/07_Nolan_Reeves",
+    "res://Data/Characters/Day12/08_Isadora_Lune",
+    "res://Data/Characters/Day12/09_Dmitri_Vex",
+    "res://Data/Characters/Day12/10_Klara_Solis",
+    "res://Data/Characters/Day12/11_Garrick_Vane",
+    "res://Data/Characters/Day12/12_Mina_Ashford",
+    "res://Data/Characters/Day12/13_Varok_Dusk",
+    "res://Data/Characters/Day12/14_Lucian_Cross"
+  ]
+}

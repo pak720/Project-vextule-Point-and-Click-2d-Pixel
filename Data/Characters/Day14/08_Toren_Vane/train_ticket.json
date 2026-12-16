@@ -1,0 +1,11 @@
+{
+    "travel_date":  "2130-01-14",
+    "error_note":  "",
+    "document_type":  "train_ticket",
+    "document_id":  "SYL-4418-T",
+    "is_valid":  "true",
+    "passenger_name":  "Toren Vane",
+    "class":  "ECO",
+    "seat":  "B-21",
+    "train_id":  "EXPRESS-11"
+}

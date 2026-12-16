@@ -1,0 +1,13 @@
+{
+    "avatar_file":  "res://Assets/Sprites/Characters/seraphina_swiftpaw_avatar.png",
+    "species":  "beastman",
+    "error_note":  "",
+    "document_type":  "passport",
+    "document_id":  "OTH-3319-E",
+    "is_valid":  "true",
+    "birth_date":  "2095-04-16",
+    "name":  "Elen Dusk",
+    "issuing_country":  "Othrys",
+    "gender":  "F",
+    "expiry_date":  "2137-07-07"
+}

@@ -1,0 +1,11 @@
+{
+    "travel_date":  "2130-01-14",
+    "error_note":  "",
+    "document_type":  "train_ticket",
+    "document_id":  "OTH-8210-A",
+    "is_valid":  "true",
+    "passenger_name":  "Alina Vex",
+    "class":  "FIRST",
+    "seat":  "A-05",
+    "train_id":  "EXPRESS-03"
+}

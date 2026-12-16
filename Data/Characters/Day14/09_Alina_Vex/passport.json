@@ -1,0 +1,13 @@
+{
+    "avatar_file":  "res://Assets/Sprites/Characters/lila_moonwhisper_avatar.png",
+    "species":  "human",
+    "error_note":  "",
+    "document_type":  "passport",
+    "document_id":  "OTH-8210-A",
+    "is_valid":  "true",
+    "birth_date":  "2092-08-18",
+    "name":  "Alina Vex",
+    "issuing_country":  "Othrys",
+    "gender":  "F",
+    "expiry_date":  "2138-10-10"
+}

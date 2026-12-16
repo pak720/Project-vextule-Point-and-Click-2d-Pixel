@@ -1,0 +1,11 @@
+{
+    "travel_date":  "2130-01-14",
+    "error_note":  "",
+    "document_type":  "train_ticket",
+    "document_id":  "ELD-3109-D",
+    "is_valid":  "true",
+    "passenger_name":  "Dorian Vale",
+    "class":  "FIRST",
+    "seat":  "A-04",
+    "train_id":  "EXPRESS-01"
+}

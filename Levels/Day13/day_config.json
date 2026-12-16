@@ -1,0 +1,24 @@
+{
+  "day_number": 13,
+  "day_title": "DAY 13",
+  "description": "Mất điện định kỳ (soi bằng đèn pin chuột), kiểm tra logic ngày cấp & tuổi ngoại giao, bẫy hối lộ và giới hạn tối đa 3 lỗi.",
+  "game_date": "2130-01-13",
+  "next_npc_delay": 1.0,
+  "npc_folders": [
+    "res://Data/Characters/Day13/01_Lydia_Harlow",
+    "res://Data/Characters/Day13/02_Ronan_Bale",
+    "res://Data/Characters/Day13/03_Talia_Wyn",
+    "res://Data/Characters/Day13/04_Cedric_Voss",
+    "res://Data/Characters/Day13/05_Oleg_Krantz",
+    "res://Data/Characters/Day13/06_Faye_Morrow",
+    "res://Data/Characters/Day13/07_Vance_Orlov",
+    "res://Data/Characters/Day13/08_Nera_Sol",
+    "res://Data/Characters/Day13/09_Grom_Krag",
+    "res://Data/Characters/Day13/10_Elen_Dusk",
+    "res://Data/Characters/Day13/11_Soren_Vance",
+    "res://Data/Characters/Day13/12_Mira_Kovac",
+    "res://Data/Characters/Day13/13_Darian_Fell",
+    "res://Data/Characters/Day13/14_Yara_Night",
+    "res://Data/Characters/Day13/15_Kael_Draven"
+  ]
+}

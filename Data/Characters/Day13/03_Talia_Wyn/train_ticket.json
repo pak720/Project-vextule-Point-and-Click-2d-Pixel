@@ -1,0 +1,11 @@
+{
+    "travel_date":  "2130-01-13",
+    "error_note":  "",
+    "document_type":  "train_ticket",
+    "document_id":  "SYL-3318-T",
+    "is_valid":  "true",
+    "passenger_name":  "Talia Wyn",
+    "class":  "ECO",
+    "seat":  "B-11",
+    "train_id":  "EXPRESS-07"
+}

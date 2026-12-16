@@ -1,0 +1,11 @@
+{
+    "travel_date":  "2130-01-13",
+    "error_note":  "",
+    "document_type":  "train_ticket",
+    "document_id":  "ELD-9015-N",
+    "is_valid":  "true",
+    "passenger_name":  "Nera Sol",
+    "class":  "ECO",
+    "seat":  "B-08",
+    "train_id":  "EXPRESS-12"
+}

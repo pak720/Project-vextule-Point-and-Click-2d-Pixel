@@ -1,0 +1,11 @@
+{
+    "travel_date":  "2130-01-14",
+    "error_note":  "",
+    "document_type":  "train_ticket",
+    "document_id":  "ELD-0001-A",
+    "is_valid":  "true",
+    "passenger_name":  "Aria Dawn",
+    "class":  "ECO",
+    "seat":  "A-01",
+    "train_id":  "EXPRESS-01"
+}

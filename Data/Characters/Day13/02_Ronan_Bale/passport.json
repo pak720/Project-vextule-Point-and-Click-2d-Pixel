@@ -1,0 +1,13 @@
+{
+    "avatar_file":  "res://Assets/Sprites/Characters/arthur_pendelton_avatar.png",
+    "species":  "human",
+    "error_note":  "",
+    "document_type":  "passport",
+    "document_id":  "KUS-5091-R",
+    "is_valid":  "true",
+    "birth_date":  "2097-07-22",
+    "name":  "Ronan Bale",
+    "issuing_country":  "Kusestan",
+    "gender":  "M",
+    "expiry_date":  "2137-04-01"
+}

@@ -1,0 +1,25 @@
+{
+  "day_number": 14,
+  "day_title": "DAY 14",
+  "description": "Đêm bạo loạn biên giới (16 NPC, 02:45): Cấm Eldoria, thu hồi SHIELD-553-SAFE, chuyên gia làm giả 1 lỗi siêu nhỏ, Truy nã ẩn danh bằng ảnh & FP_ORC_99, và Mật thư Kháng chiến rẽ 2 Ending.",
+  "game_date": "2130-01-14",
+  "next_npc_delay": 0.9,
+  "npc_folders": [
+    "res://Data/Characters/Day14/01_Vera_Lind",
+    "res://Data/Characters/Day14/02_Kaelan_Rye",
+    "res://Data/Characters/Day14/03_Dorian_Vale",
+    "res://Data/Characters/Day14/04_Marek_Tusk",
+    "res://Data/Characters/Day14/05_Seline_Orr",
+    "res://Data/Characters/Day14/06_Henrik_Sol",
+    "res://Data/Characters/Day14/07_Nadia_Korr",
+    "res://Data/Characters/Day14/08_Toren_Vane",
+    "res://Data/Characters/Day14/09_Alina_Vex",
+    "res://Data/Characters/Day14/10_Radek_Kral",
+    "res://Data/Characters/Day14/11_Aria_Dawn",
+    "res://Data/Characters/Day14/12_Jorin_West",
+    "res://Data/Characters/Day14/13_Elara_Voss",
+    "res://Data/Characters/Day14/14_Bastian_Cole",
+    "res://Data/Characters/Day14/15_Borin_Gray",
+    "res://Data/Characters/Day14/16_Cassia_Morn"
+  ]
+}

@@ -1,0 +1,11 @@
+{
+    "travel_date":  "2130-01-13",
+    "error_note":  "",
+    "document_type":  "train_ticket",
+    "document_id":  "OTH-3319-E",
+    "is_valid":  "true",
+    "passenger_name":  "Elen Dusk",
+    "class":  "FIRST",
+    "seat":  "A-09",
+    "train_id":  "EXPRESS-03"
+}

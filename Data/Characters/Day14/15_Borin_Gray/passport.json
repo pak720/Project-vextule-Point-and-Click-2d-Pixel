@@ -1,0 +1,13 @@
+{
+    "avatar_file":  "res://Assets/Sprites/Characters/ragnar_bloodtusk_avatar.png",
+    "species":  "orc",
+    "error_note":  "",
+    "document_type":  "passport",
+    "document_id":  "KHA-8891-B",
+    "is_valid":  "true",
+    "birth_date":  "2093-07-07",
+    "name":  "Borin Gray",
+    "issuing_country":  "Khanate",
+    "gender":  "M",
+    "expiry_date":  "2137-04-04"
+}
