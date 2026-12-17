@@ -1,0 +1,11 @@
+{
+  "document_type": "train_ticket",
+  "document_id": "KRP-3391-V",
+  "passenger_name": "Valkor Draven",
+  "train_id": "TRANS-04",
+  "travel_date": "2130-01-04",
+  "class": "ECO",
+  "seat": "B-20",
+  "is_valid": "false",
+  "error_note": "Vé tàu đã quá ngày di chuyển (2130-01-04 < 2130-01-05)."
+}

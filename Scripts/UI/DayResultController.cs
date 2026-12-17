@@ -122,7 +122,7 @@ public partial class DayResultController : Control
         }
 
         if (_salaryTitleLabel != null)
-            _salaryTitleLabel.Text = $"Salary ({processed} x {DayManager.CreditsPerProcessedNpc} CR)";
+            _salaryTitleLabel.Text = $"Salary ({processed} x {DayManager.ActiveCreditsPerNpc} CR)";
 
         if (_salaryValueLabel != null)
         {
@@ -142,7 +142,7 @@ public partial class DayResultController : Control
             }
             else
             {
-                _penaltyTitleLabel.Text = $"Citation Penalties ({penalizedMistakes} x {DayManager.PenaltyPerExtraMistake} CR)";
+                _penaltyTitleLabel.Text = $"Citation Penalties ({penalizedMistakes} x {DayManager.ActivePenaltyPerMistake} CR)";
             }
         }
 
@@ -167,7 +167,17 @@ public partial class DayResultController : Control
 
         if (_stampBadgeLabel != null)
         {
-            if (mistakes == 0)
+            if (DayManager.EndedByTimeout && penalty > 0)
+            {
+                _stampBadgeLabel.Text = "TIME UP / FINED";
+                _stampBadgeLabel.AddThemeColorOverride("font_color", DeniedRed);
+            }
+            else if (DayManager.EndedByTimeout)
+            {
+                _stampBadgeLabel.Text = "SHIFT TIME UP";
+                _stampBadgeLabel.AddThemeColorOverride("font_color", MutedInkColor);
+            }
+            else if (mistakes == 0)
             {
                 _stampBadgeLabel.Text = "EXEMPLARY";
                 _stampBadgeLabel.AddThemeColorOverride("font_color", ApproveGreen);

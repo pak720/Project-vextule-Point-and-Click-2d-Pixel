@@ -1,0 +1,13 @@
+{
+    "document_type":  "passport",
+    "document_id":  "KRP-9106-M",
+    "name":  "Milo Ashworth",
+    "gender":  "M",
+    "birth_date":  "2113-06-15",
+    "species":  "human",
+    "issuing_country":  "Kuseropia Repubationtopia",
+    "expiry_date":  "2135-10-01",
+    "avatar_file":  "res://Assets/Sprites/Characters/julian_thorne_avatar.png",
+    "is_valid":  "true",
+    "error_note":  ""
+}

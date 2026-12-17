@@ -1,0 +1,13 @@
+{
+    "document_type":  "passport",
+    "document_id":  "KRP-1005-R",
+    "name":  "Ronan Mercer",
+    "gender":  "M",
+    "birth_date":  "2095-03-11",
+    "species":  "human",
+    "issuing_country":  "Kuseropia Repubationtopia",
+    "expiry_date":  "2137-11-11",
+    "avatar_file":  "res://Assets/Sprites/Characters/day10_impostor_01_avatar.png",
+    "is_valid":  "true",
+    "error_note":  ""
+}

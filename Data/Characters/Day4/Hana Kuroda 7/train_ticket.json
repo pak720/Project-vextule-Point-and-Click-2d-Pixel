@@ -1,0 +1,11 @@
+{
+  "document_type": "train_ticket",
+  "document_id": "SYL-4903-H",
+  "passenger_name": "Hana Kuroda",
+  "train_id": "EXPRESS-02",
+  "travel_date": "2134-10-19",
+  "class": "ECO",
+  "seat": "B-18",
+  "is_valid": "true",
+  "error_note": ""
+}

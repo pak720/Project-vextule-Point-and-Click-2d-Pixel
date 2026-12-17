@@ -1,0 +1,13 @@
+{
+    "document_type":  "passport",
+    "document_id":  "KHA-1002-T",
+    "name":  "Torgar Bloodfist",
+    "gender":  "M",
+    "birth_date":  "2085-08-03",
+    "species":  "orc",
+    "issuing_country":  "Khanate",
+    "expiry_date":  "2137-05-15",
+    "avatar_file":  "res://Assets/Sprites/Characters/ragnar_bloodtusk_avatar.png",
+    "is_valid":  "true",
+    "error_note":  ""
+}

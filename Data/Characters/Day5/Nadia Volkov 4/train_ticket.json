@@ -1,0 +1,11 @@
+{
+  "document_type": "train_ticket",
+  "document_id": "KUS-6205-N",
+  "passenger_name": "Nadia Volkov",
+  "train_id": "TRANS-08",
+  "travel_date": "2130-01-05",
+  "class": "ECO",
+  "seat": "B-14",
+  "is_valid": "true",
+  "error_note": ""
+}

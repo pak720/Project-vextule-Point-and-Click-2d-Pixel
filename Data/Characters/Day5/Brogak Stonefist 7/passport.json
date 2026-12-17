@@ -1,0 +1,13 @@
+{
+  "document_type": "passport",
+  "document_id": "KHA-2580-B",
+  "name": "Brogak Stonefist",
+  "gender": "M",
+  "birth_date": "2096-10-09",
+  "species": "orc",
+  "issuing_country": "Khanate",
+  "expiry_date": "2137-03-15",
+  "avatar_file": "res://Assets/Sprites/Characters/ragnar_bloodtusk_avatar.png",
+  "is_valid": "true",
+  "error_note": ""
+}

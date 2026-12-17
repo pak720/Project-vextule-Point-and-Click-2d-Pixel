@@ -1,0 +1,11 @@
+{
+    "document_type":  "train_ticket",
+    "document_id":  "KRP-1101-A",
+    "passenger_name":  "Adrian Sterling",
+    "train_id":  "EXPRESS-08",
+    "travel_date":  "2130-01-11",
+    "class":  "ECO",
+    "seat":  "B-05",
+    "is_valid":  "true",
+    "error_note":  ""
+}

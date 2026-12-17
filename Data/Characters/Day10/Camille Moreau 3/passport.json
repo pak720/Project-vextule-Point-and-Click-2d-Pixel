@@ -1,0 +1,13 @@
+{
+    "document_type":  "passport",
+    "document_id":  "SYL-1003-C",
+    "name":  "Camille Moreau",
+    "gender":  "F",
+    "birth_date":  "2094-04-19",
+    "species":  "human",
+    "issuing_country":  "Sylvaria",
+    "expiry_date":  "2139-03-11",
+    "avatar_file":  "res://Assets/Sprites/Characters/lila_moonwhisper_avatar.png",
+    "is_valid":  "true",
+    "error_note":  ""
+}

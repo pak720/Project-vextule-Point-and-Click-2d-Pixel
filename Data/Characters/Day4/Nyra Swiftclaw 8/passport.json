@@ -1,0 +1,13 @@
+{
+  "document_type": "passport",
+  "document_id": "KUS-8410-N",
+  "name": "Nyra Swiftclaw",
+  "gender": "F",
+  "birth_date": "2105-05-11",
+  "species": "beastman",
+  "issuing_country": "Kusestan",
+  "expiry_date": "2137-08-30",
+  "avatar_file": "res://Assets/Sprites/Characters/seraphina_swiftpaw_avatar.png",
+  "is_valid": "true",
+  "error_note": ""
+}

@@ -1,0 +1,13 @@
+{
+  "document_type": "passport",
+  "document_id": "OTH-2284-A",
+  "name": "Aldric Vance",
+  "gender": "M",
+  "birth_date": "2091-07-03",
+  "species": "human",
+  "issuing_country": "Othrys",
+  "expiry_date": "2141-01-15",
+  "avatar_file": "res://Assets/Sprites/Characters/julian_thorne_avatar.png",
+  "is_valid": "true",
+  "error_note": ""
+}

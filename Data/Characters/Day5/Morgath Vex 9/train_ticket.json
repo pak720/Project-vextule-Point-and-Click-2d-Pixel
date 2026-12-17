@@ -1,0 +1,11 @@
+{
+  "document_type": "train_ticket",
+  "document_id": "KHA-8802-M",
+  "passenger_name": "Morgath Vex",
+  "train_id": "EXPRESS-03",
+  "travel_date": "2130-01-05",
+  "class": "First",
+  "seat": "A-01",
+  "is_valid": "true",
+  "error_note": ""
+}

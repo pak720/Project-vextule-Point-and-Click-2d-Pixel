@@ -1,0 +1,13 @@
+{
+  "document_type": "passport",
+  "document_id": "SYL-1942-F",
+  "name": "Fiora Willowbreeze",
+  "gender": "F",
+  "birth_date": "2085-09-29",
+  "species": "elf",
+  "issuing_country": "Sylvaria",
+  "expiry_date": "2138-11-11",
+  "avatar_file": "res://Assets/Sprites/Characters/elena_vasquez_avatar.png",
+  "is_valid": "true",
+  "error_note": ""
+}

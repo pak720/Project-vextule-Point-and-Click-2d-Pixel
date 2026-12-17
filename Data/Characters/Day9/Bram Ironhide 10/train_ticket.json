@@ -1,0 +1,11 @@
+{
+    "document_type":  "train_ticket",
+    "document_id":  "SYL-9110-B",
+    "passenger_name":  "Bram Ironhide",
+    "train_id":  "EXPRESS-21",
+    "travel_date":  "2130-01-09",
+    "class":  "ECO",
+    "seat":  "C-05",
+    "is_valid":  "true",
+    "error_note":  ""
+}

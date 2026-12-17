@@ -1,0 +1,13 @@
+{
+    "document_type":  "passport",
+    "document_id":  "SYL-9110-B",
+    "name":  "Bram Ironhide",
+    "gender":  "M",
+    "birth_date":  "2094-05-29",
+    "species":  "orc",
+    "issuing_country":  "Khanate",
+    "expiry_date":  "2137-12-12",
+    "avatar_file":  "res://Assets/Sprites/Characters/ragnar_bloodtusk_avatar.png",
+    "is_valid":  "true",
+    "error_note":  ""
+}

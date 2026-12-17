@@ -1,0 +1,11 @@
+{
+  "document_type": "train_ticket",
+  "document_id": "KHA-7720-U",
+  "passenger_name": "Ulaanbaatar Tusk",
+  "train_id": "EXPRESS-03",
+  "travel_date": "2134-10-19",
+  "class": "First",
+  "seat": "A-02",
+  "is_valid": "true",
+  "error_note": ""
+}

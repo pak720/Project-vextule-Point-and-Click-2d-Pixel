@@ -1,0 +1,11 @@
+{
+    "document_type":  "train_ticket",
+    "document_id":  "ELD-1112-G",
+    "passenger_name":  "Gideon Frost",
+    "train_id":  "EXPRESS-18",
+    "travel_date":  "2130-01-11",
+    "class":  "ECO",
+    "seat":  "B-08",
+    "is_valid":  "true",
+    "error_note":  ""
+}

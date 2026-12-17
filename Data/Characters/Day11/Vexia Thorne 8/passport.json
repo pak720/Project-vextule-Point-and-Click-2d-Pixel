@@ -1,0 +1,13 @@
+{
+    "document_type":  "passport",
+    "document_id":  "ELD-1108-V",
+    "name":  "Vexia Thorne",
+    "gender":  "F",
+    "birth_date":  "2079-12-04",
+    "species":  "elf",
+    "issuing_country":  "Eldoria",
+    "expiry_date":  "2141-12-04",
+    "avatar_file":  "res://Assets/Sprites/Characters/wanted_day11_02_avatar.png",
+    "is_valid":  "true",
+    "error_note":  ""
+}

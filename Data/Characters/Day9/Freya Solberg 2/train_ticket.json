@@ -1,0 +1,11 @@
+{
+    "document_type":  "train_ticket",
+    "document_id":  "ELD-9102-F",
+    "passenger_name":  "Freya Solberg",
+    "train_id":  "EXPRESS-12",
+    "travel_date":  "2130-01-10",
+    "class":  "ECO",
+    "seat":  "B-04",
+    "is_valid":  "true",
+    "error_note":  ""
+}

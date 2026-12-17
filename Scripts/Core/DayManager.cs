@@ -15,14 +15,26 @@ public partial class DayManager : Node
     public static int TotalCredits { get; private set; } = 0;
     public static int CreditsBeforeToday { get; private set; } = 0;
 
+    // Luật kinh tế & phạt có thể tùy biến theo từng ngày (mặc định bằng hằng số chuẩn)
+    public static int ActiveCreditsPerNpc { get; private set; } = CreditsPerProcessedNpc;
+    public static int ActiveFreeWarningCount { get; private set; } = FreeWarningCount;
+    public static int ActivePenaltyPerMistake { get; private set; } = PenaltyPerExtraMistake;
+
     public static int ProcessedCount { get; private set; } = 0;
     public static int CorrectCount { get; private set; } = 0;
     public static int MistakeCount { get; private set; } = 0;
+    public static bool EndedByTimeout { get; private set; } = false;
 
-    public static int WarningCount => Math.Min(MistakeCount, FreeWarningCount);
-    public static int PenalizedMistakeCount => Math.Max(0, MistakeCount - FreeWarningCount);
-    public static int SalaryEarned => ProcessedCount * CreditsPerProcessedNpc;
-    public static int PenaltyDeducted => PenalizedMistakeCount * PenaltyPerExtraMistake;
+    // Trạng thái Game Over (ví dụ: cho lọt tội phạm truy nã ở Day 5)
+    public static bool IsGameOver { get; private set; } = false;
+    public static string GameOverTitle { get; private set; } = "";
+    public static string GameOverReason { get; private set; } = "";
+    public static string GameOverOffender { get; private set; } = "";
+
+    public static int WarningCount => Math.Min(MistakeCount, ActiveFreeWarningCount);
+    public static int PenalizedMistakeCount => Math.Max(0, MistakeCount - ActiveFreeWarningCount);
+    public static int SalaryEarned => ProcessedCount * ActiveCreditsPerNpc;
+    public static int PenaltyDeducted => PenalizedMistakeCount * ActivePenaltyPerMistake;
     public static int NetDayCredits => SalaryEarned - PenaltyDeducted;
     public static int ProjectedTotalCredits => _dayFinalized ? TotalCredits : CreditsBeforeToday + NetDayCredits;
 
@@ -33,21 +45,33 @@ public partial class DayManager : Node
         CurrentDay = 1;
         TotalCredits = 0;
         CreditsBeforeToday = 0;
+        ActiveCreditsPerNpc = CreditsPerProcessedNpc;
+        ActiveFreeWarningCount = FreeWarningCount;
+        ActivePenaltyPerMistake = PenaltyPerExtraMistake;
         ResetDailyCounters();
         GD.Print("[DayManager]: Game reset to Day 1 | TotalCredits = 0");
     }
 
-    public static void StartCurrentDay()
+    public static void StartCurrentDay(
+        int creditsPerNpc = CreditsPerProcessedNpc,
+        int freeWarningCount = FreeWarningCount,
+        int penaltyPerMistake = PenaltyPerExtraMistake)
     {
+        ActiveCreditsPerNpc = Math.Max(1, creditsPerNpc);
+        ActiveFreeWarningCount = Math.Max(0, freeWarningCount);
+        ActivePenaltyPerMistake = Math.Max(0, penaltyPerMistake);
         CreditsBeforeToday = TotalCredits;
         ResetDailyCounters();
-        GD.Print($"[DayManager]: Started Day {CurrentDay} | Starting Balance = {CreditsBeforeToday} CR");
+        GD.Print(
+            $"[DayManager]: Started Day {CurrentDay} | Balance = {CreditsBeforeToday} CR | " +
+            $"Pay = +{ActiveCreditsPerNpc} CR | Free Warnings = {ActiveFreeWarningCount} | Penalty = -{ActivePenaltyPerMistake} CR"
+        );
     }
 
     /// <summary>
     /// Records one processed entrant.
-    /// Rule: +5 Credits per processed NPC (even if wrong); 1st-2nd mistake free warning, 3rd+ mistake -5 Credits.
-    /// Returns the credit penalty incurred by this decision (0 or 5).
+    /// Rule: +ActiveCreditsPerNpc per processed NPC; first ActiveFreeWarningCount mistakes are free warnings,
+    /// extra mistakes deduct ActivePenaltyPerMistake.
     /// </summary>
     public static int RecordNpcProcessed(bool wasCorrect)
     {
@@ -61,9 +85,9 @@ public partial class DayManager : Node
         else
         {
             MistakeCount++;
-            if (MistakeCount > FreeWarningCount)
+            if (MistakeCount > ActiveFreeWarningCount)
             {
-                penalty = PenaltyPerExtraMistake;
+                penalty = ActivePenaltyPerMistake;
             }
         }
 
@@ -76,6 +100,30 @@ public partial class DayManager : Node
         return penalty;
     }
 
+    public static void MarkTimeoutEnd()
+    {
+        EndedByTimeout = true;
+    }
+
+    public static void TriggerGameOver(string title, string reason, string offenderName = "")
+    {
+        IsGameOver = true;
+        GameOverTitle = string.IsNullOrWhiteSpace(title) ? "GAME OVER" : title;
+        GameOverReason = reason ?? "";
+        GameOverOffender = offenderName ?? "";
+        GD.PrintErr($"[DayManager]: GAME OVER triggered on Day {CurrentDay} | {GameOverTitle} | {GameOverReason}");
+    }
+
+    /// <summary>
+    /// Khôi phục số dư tín dụng về đầu ngày hiện tại để người chơi thử lại đúng màn vừa thua.
+    /// </summary>
+    public static void PrepareRetryCurrentDay()
+    {
+        TotalCredits = CreditsBeforeToday;
+        ResetDailyCounters();
+        GD.Print($"[DayManager]: Retrying Day {CurrentDay} | Restored Balance = {TotalCredits} CR");
+    }
+
     public static void FinalizeDay()
     {
         if (_dayFinalized)
@@ -85,7 +133,7 @@ public partial class DayManager : Node
         TotalCredits = CreditsBeforeToday + NetDayCredits;
         GD.Print(
             $"[DayManager]: Finalized Day {CurrentDay} | Processed: {ProcessedCount} | Mistakes: {MistakeCount} | " +
-            $"Net: {NetDayCredits} CR | New Balance: {TotalCredits} CR"
+            $"Net: {NetDayCredits} CR | New Balance: {TotalCredits} CR | Timeout: {EndedByTimeout}"
         );
     }
 
@@ -98,11 +146,27 @@ public partial class DayManager : Node
         GD.Print($"[DayManager]: Advancing to Day {CurrentDay} | Balance: {TotalCredits} CR");
     }
 
+    /// <summary>
+    /// [DEV] Nhảy thẳng đến một ngày bất kỳ để test nhanh (Day 1..5+).
+    /// </summary>
+    public static void JumpToDay(int targetDay)
+    {
+        CurrentDay = Math.Max(1, targetDay);
+        CreditsBeforeToday = TotalCredits;
+        ResetDailyCounters();
+        GD.Print($"[DayManager]: [DEV] Jumped directly to Day {CurrentDay} | Balance: {TotalCredits} CR");
+    }
+
     private static void ResetDailyCounters()
     {
         ProcessedCount = 0;
         CorrectCount = 0;
         MistakeCount = 0;
+        EndedByTimeout = false;
+        IsGameOver = false;
+        GameOverTitle = "";
+        GameOverReason = "";
+        GameOverOffender = "";
         _dayFinalized = false;
         StatsUpdated?.Invoke();
     }

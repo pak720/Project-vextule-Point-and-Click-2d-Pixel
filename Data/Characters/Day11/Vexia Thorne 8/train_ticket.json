@@ -1,0 +1,11 @@
+{
+    "document_type":  "train_ticket",
+    "document_id":  "ELD-1108-V",
+    "passenger_name":  "Vexia Thorne",
+    "train_id":  "EXPRESS-02",
+    "travel_date":  "2130-01-11",
+    "class":  "First",
+    "seat":  "A-03",
+    "is_valid":  "true",
+    "error_note":  ""
+}

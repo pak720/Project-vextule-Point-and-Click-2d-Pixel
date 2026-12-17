@@ -1,0 +1,13 @@
+{
+  "document_type": "passport",
+  "document_id": "ELD-5530-V",
+  "name": "Vespera Dawnstrider",
+  "gender": "F",
+  "birth_date": "2082-09-14",
+  "species": "elf",
+  "issuing_country": "Eldoria",
+  "expiry_date": "2140-07-01",
+  "avatar_file": "res://Assets/Sprites/Characters/lyra_vance_solis_avatar.png",
+  "is_valid": "true",
+  "error_note": ""
+}

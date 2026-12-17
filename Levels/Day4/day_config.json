@@ -1,0 +1,38 @@
+{
+  "day_number": 4,
+  "day_title": "DAY 4",
+  "difficulty_label": "MEDIUM HARD",
+  "description": "Ca trực ngày 4 (12 NPC - khó vừa, đồng hồ 03:30, nhịp nhanh, chỉ 1 cảnh cáo / phạt -8 CR / lương +6 CR): Cấm vận Khanate (trừ Ngoại giao), cấm vé FIRST nếu không phải Ngoại giao, kiểm tra hạn giấy tờ phụ & tiền tố mã quốc gia.",
+  "game_date": "2130-01-04",
+  "next_npc_delay": 1.6,
+  "npc_walk_duration": 1.45,
+  "npc_exit_duration": 1.45,
+  "shift_duration_seconds": 210.0,
+  "enforce_time_limit": true,
+  "clock_warning_seconds": 45.0,
+  "credits_per_npc": 6,
+  "free_warning_count": 1,
+  "penalty_per_mistake": 8,
+  "directive_lines": [
+    "KHANATE EMBARGO: DENY Khanate citizens UNLESS they hold valid Diplomatic Auth.",
+    "ECO CLASS ONLY: Non-diplomats with FIRST-class Train Tickets must be DENIED.",
+    "SECONDARY EXPIRY: Asylum & Diplomat expiry dates must be >= 2130-01-04.",
+    "ID PREFIX AUDIT: Passport ID prefix must match Issuing Country + all docs.",
+    "TIMED SHIFT (03:30): Only 1 Free Warning | +6 CR Pay / -8 CR Fine."
+  ],
+  "wanted_names": [],
+  "npc_folders": [
+    "res://Data/Characters/Character_data_p2/Sora Takahashi 10",
+    "res://Data/Characters/Day4/Korgath Ironjaw 1",
+    "res://Data/Characters/Day4/Vespera Dawnstrider 2",
+    "res://Data/Characters/Day4/Caleb Mercer 3",
+    "res://Data/Characters/Day4/Ulaanbaatar Tusk 4",
+    "res://Data/Characters/Day4/Linnea Frostbloom 10",
+    "res://Data/Characters/Day4/Selene Moonshadow 5",
+    "res://Data/Characters/Day4/Aldric Vance 6",
+    "res://Data/Characters/Day4/Hana Kuroda 7",
+    "res://Data/Characters/Day4/Nyra Swiftclaw 8",
+    "res://Data/Characters/Day4/Cassius Corvus 9",
+    "res://Data/Characters/Character_data_p2/Mireille Laurent 20"
+  ]
+}

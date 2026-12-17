@@ -1,0 +1,12 @@
+{
+  "document_type": "asylum_paper",
+  "document_id": "KRP-3391-V",
+  "applicant_name": "Valkor Draven",
+  "reason_for_asylum": "Political Persecution",
+  "approval_code": "ALPHA-992-SEC",
+  "issue_date": "2129-07-04",
+  "expiry_date": "2130-01-04",
+  "fingerprint_id": "FP_HUMAN_31",
+  "is_valid": "false",
+  "error_note": "Đơn xin tị nạn vừa hết hạn hôm qua (2130-01-04 < 2130-01-05)."
+}

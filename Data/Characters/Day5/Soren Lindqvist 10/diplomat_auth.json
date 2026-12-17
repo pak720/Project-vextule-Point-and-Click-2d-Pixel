@@ -1,0 +1,13 @@
+{
+  "document_type": "diplomat_auth",
+  "document_id": "KRP-7325-S",
+  "diplomat_name": "Soren Lindqvist",
+  "issuing_authority": "Foreign Ministry - Kuseropia Repubationtopia",
+  "mission_rank": "Consul General",
+  "immunity": "FULL IMMUNITY",
+  "issue_date": "2129-09-01",
+  "expiry_date": "2136-09-01",
+  "official_seal_code": "MOFA-OTH-04",
+  "is_valid": "false",
+  "error_note": "Mã con dấu ngoại giao 'MOFA-OTH-04' không khớp quốc gia 'Kuseropia Repubationtopia' (phải là 'MOFA-KRP-xx')."
+}

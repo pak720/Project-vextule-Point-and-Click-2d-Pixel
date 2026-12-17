@@ -1,0 +1,13 @@
+{
+  "document_type": "passport",
+  "document_id": "KHA-8802-M",
+  "name": "Morgath Vex",
+  "gender": "M",
+  "birth_date": "2090-12-01",
+  "species": "orc",
+  "issuing_country": "Khanate",
+  "expiry_date": "2140-12-01",
+  "avatar_file": "res://Assets/Sprites/Characters/ragnar_bloodtusk_avatar.png",
+  "is_valid": "true",
+  "error_note": ""
+}

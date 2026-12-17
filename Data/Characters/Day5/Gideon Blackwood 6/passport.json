@@ -1,0 +1,13 @@
+{
+  "document_type": "passport",
+  "document_id": "OTH-9301-G",
+  "name": "Gideon Blackwood",
+  "gender": "M",
+  "birth_date": "2093-02-26",
+  "species": "human",
+  "issuing_country": "Othrys",
+  "expiry_date": "2130-01-04",
+  "avatar_file": "res://Assets/Sprites/Characters/arthur_pendelton_avatar.png",
+  "is_valid": "false",
+  "error_note": "Hộ chiếu vừa hết hạn hôm qua (2130-01-04 < 2130-01-05)."
+}

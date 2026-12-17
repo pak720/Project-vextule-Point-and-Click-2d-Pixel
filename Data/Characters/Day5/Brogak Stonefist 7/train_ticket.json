@@ -1,0 +1,11 @@
+{
+  "document_type": "train_ticket",
+  "document_id": "KHA-2580-B",
+  "passenger_name": "Brogak Stonefist",
+  "train_id": "TRANS-09",
+  "travel_date": "2130-01-05",
+  "class": "ECO",
+  "seat": "D-05",
+  "is_valid": "true",
+  "error_note": ""
+}

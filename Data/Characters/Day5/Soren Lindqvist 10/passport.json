@@ -1,0 +1,13 @@
+{
+  "document_type": "passport",
+  "document_id": "KRP-7325-S",
+  "name": "Soren Lindqvist",
+  "gender": "M",
+  "birth_date": "2092-03-14",
+  "species": "human",
+  "issuing_country": "Kuseropia Repubationtopia",
+  "expiry_date": "2139-04-30",
+  "avatar_file": "res://Assets/Sprites/Characters/julian_thorne_avatar.png",
+  "is_valid": "true",
+  "error_note": ""
+}

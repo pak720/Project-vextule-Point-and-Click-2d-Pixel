@@ -1,0 +1,11 @@
+{
+  "document_type": "train_ticket",
+  "document_id": "KRP-7325-S",
+  "passenger_name": "Soren Lindqvist",
+  "train_id": "EXPRESS-02",
+  "travel_date": "2130-01-05",
+  "class": "First",
+  "seat": "A-08",
+  "is_valid": "true",
+  "error_note": ""
+}

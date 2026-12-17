@@ -136,7 +136,7 @@ public partial class Document2D : Area2D
             }
             else
             {
-                string fallbackAvatar = ResolveFallbackCharacterAvatar(data.Name, data.Gender);
+                string fallbackAvatar = ResolveFallbackCharacterAvatar(data.Name, data.Gender, data.Species);
                 if (!string.IsNullOrEmpty(fallbackAvatar))
                 {
                     _avatarRect.Texture = LoadTextureSafe(fallbackAvatar);
@@ -207,25 +207,58 @@ public partial class Document2D : Area2D
     }
 
     /// <summary>
-    /// Chọn ảnh avatar fallback ổn định theo giới tính và tên NPC khi NPC chưa có sprite riêng,
+    /// Chọn ảnh avatar fallback ổn định theo chủng tộc, giới tính và tên NPC khi NPC chưa có sprite riêng,
     /// đảm bảo ảnh trên Hộ chiếu luôn khớp 100% với nhân vật đứng quầy.
     /// </summary>
-    public static string ResolveFallbackCharacterAvatar(string npcName, string gender)
+    public static string ResolveFallbackCharacterAvatar(string npcName, string gender, string species = null)
     {
-        string[] maleAvatars =
-        {
-            "res://Assets/Sprites/Characters/arthur_pendelton_avatar.png",
-            "res://Assets/Sprites/Characters/aleksei_volkov_avatar.png"
-        };
-        string[] femaleAvatars =
-        {
-            "res://Assets/Sprites/Characters/elena_vasquez_avatar.png",
-            "res://Assets/Sprites/Characters/lila_moonwhisper_avatar.png",
-            "res://Assets/Sprites/Characters/seraphina_swiftpaw_avatar.png"
-        };
-
+        string normalizedSpecies = (species ?? "").Trim().ToLowerInvariant();
         bool isFemale = string.Equals(gender?.Trim(), "F", StringComparison.OrdinalIgnoreCase);
-        string[] pool = isFemale ? femaleAvatars : maleAvatars;
+
+        string[] pool;
+        if (normalizedSpecies.Contains("orc"))
+        {
+            pool = new[]
+            {
+                "res://Assets/Sprites/Characters/ragnar_bloodtusk_avatar.png"
+            };
+        }
+        else if (normalizedSpecies.Contains("beast"))
+        {
+            pool = new[]
+            {
+                "res://Assets/Sprites/Characters/seraphina_swiftpaw_avatar.png"
+            };
+        }
+        else if (normalizedSpecies.Contains("elf"))
+        {
+            pool = new[]
+            {
+                "res://Assets/Sprites/Characters/thalia_silverleaf_avatar.png",
+                "res://Assets/Sprites/Characters/elowen_starweaver_avatar.png",
+                "res://Assets/Sprites/Characters/lyra_vance_solis_avatar.png",
+                "res://Assets/Sprites/Characters/elena_vasquez_avatar.png"
+            };
+        }
+        else if (isFemale)
+        {
+            pool = new[]
+            {
+                "res://Assets/Sprites/Characters/nadia_al_mansoor_avatar.png",
+                "res://Assets/Sprites/Characters/lila_moonwhisper_avatar.png"
+            };
+        }
+        else
+        {
+            pool = new[]
+            {
+                "res://Assets/Sprites/Characters/arthur_pendelton_avatar.png",
+                "res://Assets/Sprites/Characters/aleksei_volkov_avatar.png",
+                "res://Assets/Sprites/Characters/viktor_morozov_avatar.png",
+                "res://Assets/Sprites/Characters/marcus_sterling_avatar.png",
+                "res://Assets/Sprites/Characters/julian_thorne_avatar.png"
+            };
+        }
 
         int hash = 0;
         if (!string.IsNullOrEmpty(npcName))

@@ -1,0 +1,13 @@
+{
+  "document_type": "passport",
+  "document_id": "KRP-3841-C",
+  "name": "Caleb Mercer",
+  "gender": "M",
+  "birth_date": "2098-06-22",
+  "species": "human",
+  "issuing_country": "Kuseropia Repubationtopia",
+  "expiry_date": "2138-04-12",
+  "avatar_file": "res://Assets/Sprites/Characters/viktor_morozov_avatar.png",
+  "is_valid": "true",
+  "error_note": ""
+}

@@ -1,0 +1,13 @@
+{
+    "document_type":  "passport",
+    "document_id":  "SYL-1114-H",
+    "name":  "Elowen Hart",
+    "gender":  "F",
+    "birth_date":  "2083-07-30",
+    "species":  "elf",
+    "issuing_country":  "Sylvaria",
+    "expiry_date":  "2139-07-30",
+    "avatar_file":  "res://Assets/Sprites/Characters/thalia_silverleaf_avatar.png",
+    "is_valid":  "true",
+    "error_note":  ""
+}

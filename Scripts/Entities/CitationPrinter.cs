@@ -2,6 +2,7 @@ namespace Game.Entities;
 
 using Godot;
 using System;
+using Game.Core;
 
 public partial class CitationPrinter : Node2D
 {
@@ -73,9 +74,11 @@ public partial class CitationPrinter : Node2D
     {
         CitationCount++;
 
-        string penaltyText = CitationCount <= 2
+        int freeWarnings = DayManager.ActiveFreeWarningCount;
+        int penaltyCredits = DayManager.ActivePenaltyPerMistake;
+        string penaltyText = CitationCount <= freeWarnings
             ? "WARNING - NO PENALTY"
-            : "-5 CREDITS";
+            : $"-{penaltyCredits} CREDITS";
 
         if (_citationSlip == null)
         {

@@ -1,0 +1,49 @@
+{
+  "day_number": 10,
+  "day_title": "DAY 10",
+  "theme_title": "Diplomatic Crisis & Identity Spoofing",
+  "difficulty_label": "VERY HARD",
+  "description": "Foreign diplomatic privileges are heavily restricted and impostors have been spotted at the border. Verify FULL IMMUNITY status, filter asylum reasons strictly, compare faces carefully, and watch for mid-shift emergency bulletins.",
+  "game_date": "2130-01-10",
+  "next_npc_delay": 1.35,
+  "npc_walk_duration": 1.3,
+  "npc_exit_duration": 1.3,
+  "shift_duration_seconds": 270.0,
+  "enforce_time_limit": true,
+  "clock_warning_seconds": 55.0,
+  "credits_per_npc": 8,
+  "free_warning_count": 1,
+  "penalty_per_mistake": 10,
+  "directive_lines": [
+    "DIPLOMAT RANK: Only FULL IMMUNITY (no Observer/Attache) gets FIRST or Khanate pass.",
+    "ASYLUM FILTER: Accept ONLY 'Political Persecution' or 'War Refugee' (NO Eldoria/Sylvaria).",
+    "FACE MATCH: Compare booth entrant's face against Passport portrait carefully!",
+    "EXACT DATE (2130-01-10) + Seat Class + Seal Code + Fingerprint + ID Prefix.",
+    "TIMED SHIFT (04:30): 1 Free Warning | +8 CR Pay / -10 CR Fine."
+  ],
+  "wanted_names": [],
+  "suspended_trains": [],
+  "mid_shift_alert_npc_index": 5,
+  "mid_shift_alert_text": "FLASH ALERT (#6+): EXPRESS-25 HIJACKED — DENY ALL EXPRESS-25 PASSENGERS NOW!",
+  "mid_shift_suspended_train": "EXPRESS-25",
+  "impostor_folders": [
+    "res://Data/Characters/Day10/Ronan Mercer 5",
+    "res://Data/Characters/Day10/Nadia Okafor 10"
+  ],
+  "npc_folders": [
+    "res://Data/Characters/Day10/Henrik Lind 1",
+    "res://Data/Characters/Day10/Torgar Bloodfist 2",
+    "res://Data/Characters/Day10/Camille Moreau 3",
+    "res://Data/Characters/Day10/Cassian Rourke 4",
+    "res://Data/Characters/Day10/Ronan Mercer 5",
+    "res://Data/Characters/Day10/Lyris Dawnwhisper 6",
+    "res://Data/Characters/Day10/Amara Siddiq 7",
+    "res://Data/Characters/Day10/Borek Stonejaw 8",
+    "res://Data/Characters/Day10/Sylphie Starleaf 9",
+    "res://Data/Characters/Day10/Nadia Okafor 10",
+    "res://Data/Characters/Day10/Darius Fenwick 11",
+    "res://Data/Characters/Day10/Garrick Voss 12",
+    "res://Data/Characters/Day10/Talia Swiftclaw 13",
+    "res://Data/Characters/Day10/Julian Mercer 14"
+  ]
+}

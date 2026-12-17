@@ -1,0 +1,11 @@
+{
+  "document_type": "train_ticket",
+  "document_id": "OTH-9301-G",
+  "passenger_name": "Gideon Blackwood",
+  "train_id": "EXPRESS-01",
+  "travel_date": "2130-01-05",
+  "class": "ECO",
+  "seat": "C-04",
+  "is_valid": "true",
+  "error_note": ""
+}

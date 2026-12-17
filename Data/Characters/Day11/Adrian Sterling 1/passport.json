@@ -1,0 +1,13 @@
+{
+    "document_type":  "passport",
+    "document_id":  "KRP-1101-A",
+    "name":  "Adrian Sterling",
+    "gender":  "M",
+    "birth_date":  "2091-04-08",
+    "species":  "human",
+    "issuing_country":  "Kuseropia Repubationtopia",
+    "expiry_date":  "2138-04-08",
+    "avatar_file":  "res://Assets/Sprites/Characters/marcus_sterling_avatar.png",
+    "is_valid":  "true",
+    "error_note":  ""
+}

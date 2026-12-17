@@ -1,0 +1,11 @@
+{
+  "document_type": "train_ticket",
+  "document_id": "KUS-8410-N",
+  "passenger_name": "Nyra Swiftclaw",
+  "train_id": "TRANS-04",
+  "travel_date": "2134-10-19",
+  "class": "ECO",
+  "seat": "B-22",
+  "is_valid": "true",
+  "error_note": ""
+}

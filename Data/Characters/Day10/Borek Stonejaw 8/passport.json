@@ -1,0 +1,13 @@
+{
+    "document_type":  "passport",
+    "document_id":  "KHA-1008-B",
+    "name":  "Borek Stonejaw",
+    "gender":  "M",
+    "birth_date":  "2087-01-19",
+    "species":  "orc",
+    "issuing_country":  "Khanate",
+    "expiry_date":  "2137-04-04",
+    "avatar_file":  "res://Assets/Sprites/Characters/ragnar_bloodtusk_avatar.png",
+    "is_valid":  "true",
+    "error_note":  ""
+}

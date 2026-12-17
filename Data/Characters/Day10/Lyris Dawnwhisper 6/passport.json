@@ -1,0 +1,13 @@
+{
+    "document_type":  "passport",
+    "document_id":  "ELD-1006-L",
+    "name":  "Lyris Dawnwhisper",
+    "gender":  "F",
+    "birth_date":  "2082-09-25",
+    "species":  "elf",
+    "issuing_country":  "Eldoria",
+    "expiry_date":  "2140-09-25",
+    "avatar_file":  "res://Assets/Sprites/Characters/elena_vasquez_avatar.png",
+    "is_valid":  "true",
+    "error_note":  ""
+}

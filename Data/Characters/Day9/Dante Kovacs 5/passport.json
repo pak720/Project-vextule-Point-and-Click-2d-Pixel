@@ -1,0 +1,13 @@
+{
+    "document_type":  "passport",
+    "document_id":  "KUS-9105-D",
+    "name":  "Dante Kovacs",
+    "gender":  "M",
+    "birth_date":  "2099-09-12",
+    "species":  "human",
+    "issuing_country":  "Kusestan",
+    "expiry_date":  "2137-08-19",
+    "avatar_file":  "res://Assets/Sprites/Characters/viktor_morozov_avatar.png",
+    "is_valid":  "true",
+    "error_note":  ""
+}

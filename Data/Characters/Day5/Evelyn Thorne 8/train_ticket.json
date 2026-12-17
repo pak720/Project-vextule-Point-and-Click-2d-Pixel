@@ -1,0 +1,11 @@
+{
+  "document_type": "train_ticket",
+  "document_id": "ELD-4190-E",
+  "passenger_name": "Evelyn Thorne",
+  "train_id": "TRANS-12",
+  "travel_date": "2130-01-05",
+  "class": "ECO",
+  "seat": "B-17",
+  "is_valid": "true",
+  "error_note": ""
+}

@@ -1,0 +1,11 @@
+{
+    "document_type":  "train_ticket",
+    "document_id":  "KRP-1102-M",
+    "passenger_name":  "Malakor Vance",
+    "train_id":  "EXPRESS-09",
+    "travel_date":  "2130-01-11",
+    "class":  "ECO",
+    "seat":  "B-10",
+    "is_valid":  "true",
+    "error_note":  ""
+}

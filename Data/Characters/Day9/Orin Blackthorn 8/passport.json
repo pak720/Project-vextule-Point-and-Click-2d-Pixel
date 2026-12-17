@@ -1,0 +1,13 @@
+{
+    "document_type":  "passport",
+    "document_id":  "OTH-9108-O",
+    "name":  "Orin Blackthorn",
+    "gender":  "M",
+    "birth_date":  "2091-02-11",
+    "species":  "human",
+    "issuing_country":  "Othrys",
+    "expiry_date":  "2136-04-25",
+    "avatar_file":  "res://Assets/Sprites/Characters/marcus_sterling_avatar.png",
+    "is_valid":  "true",
+    "error_note":  ""
+}

@@ -1,0 +1,11 @@
+{
+    "document_type":  "train_ticket",
+    "document_id":  "OTH-1107-O",
+    "passenger_name":  "Oren Blackwood",
+    "train_id":  "EXPRESS-14",
+    "travel_date":  "2130-01-11",
+    "class":  "ECO",
+    "seat":  "C-07",
+    "is_valid":  "true",
+    "error_note":  ""
+}

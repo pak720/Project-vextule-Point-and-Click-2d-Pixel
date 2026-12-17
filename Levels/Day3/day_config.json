@@ -1,0 +1,33 @@
+{
+  "day_number": 3,
+  "day_title": "DAY 3",
+  "difficulty_label": "ELEVATED",
+  "description": "Ca trực ngày 3 (10 NPC - khó hơn nhẹ): Siết chặt kiểm tra mã số Document ID (XXX-NNNN-X), danh sách 6 quốc gia công nhận và bắt buộc Vé tàu còn hạn.",
+  "game_date": "2130-01-03",
+  "next_npc_delay": 2.5,
+  "shift_duration_seconds": 300.0,
+  "enforce_time_limit": false,
+  "clock_warning_seconds": 45.0,
+  "credits_per_npc": 5,
+  "free_warning_count": 2,
+  "penalty_per_mistake": 5,
+  "directive_lines": [
+    "TRAIN TICKET REQUIRED for every entrant (travel date must be >= 2130-01-03).",
+    "RECOGNIZED NATIONS ONLY: Verify Passport nation against the 6 RuleBook nations.",
+    "STRICT DOC ID AUDIT: Match Document ID across all papers (format XXX-NNNN-X).",
+    "VERIFY NAME SPELLING carefully across Ticket, Asylum, and Diplomat documents."
+  ],
+  "wanted_names": [],
+  "npc_folders": [
+    "res://Data/Characters/Character_data_p2/Grommash Ironhide 3",
+    "res://Data/Characters/Character_data_p2/Torin Oakenshield 17",
+    "res://Data/Characters/Character_data_p2/Fenris Nightclaw 5",
+    "res://Data/Characters/Character_data_p2/Zara Shadowpelt 14",
+    "res://Data/Characters/Character_data_p2/Batuulan Erdene 7",
+    "res://Data/Characters/Character_data_p2/Sylas Vane 18",
+    "res://Data/Characters/Character_data_p2/Kira Ashford 8",
+    "res://Data/Characters/Character_data_p2/Draka Skullcrusher 19",
+    "res://Data/Characters/Character_data_p2/Dorian Cassian 9",
+    "res://Data/Characters/Character_data_p2/Valeria Orlova 16"
+  ]
+}

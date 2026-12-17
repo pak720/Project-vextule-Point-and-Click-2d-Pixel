@@ -1,0 +1,13 @@
+{
+  "document_type": "passport",
+  "document_id": "SYL-7814-A",
+  "name": "Aurelia Starlight",
+  "gender": "F",
+  "birth_date": "2086-07-12",
+  "species": "elf",
+  "issuing_country": "Sylvaria",
+  "expiry_date": "2140-03-10",
+  "avatar_file": "res://Assets/Sprites/Characters/thalia_silverleaf_avatar.png",
+  "is_valid": "true",
+  "error_note": ""
+}
