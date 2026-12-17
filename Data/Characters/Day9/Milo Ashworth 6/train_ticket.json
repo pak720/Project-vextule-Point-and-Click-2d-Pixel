@@ -1,0 +1,11 @@
+{
+    "document_type":  "train_ticket",
+    "document_id":  "KRP-9106-M",
+    "passenger_name":  "Milo Ashworth",
+    "train_id":  "EXPRESS-18",
+    "travel_date":  "2130-01-09",
+    "class":  "ECO",
+    "seat":  "B-21",
+    "is_valid":  "true",
+    "error_note":  ""
+}

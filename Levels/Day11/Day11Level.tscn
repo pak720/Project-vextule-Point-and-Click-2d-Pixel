@@ -1,0 +1,17 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://Levels/Day11/Day11Level.cs" id="1_day11"]
+[ext_resource type="Texture2D" path="res://Assets/Sprites/UI/Levels/Day11_WantedPoster.png" id="2_501r2"]
+
+[node name="Day11Level" type="Node2D" unique_id=809922078]
+script = ExtResource("1_day11")
+_configJsonPath = "res://Levels/Day11/day_config.json"
+_fallbackDayNumber = 11
+_fallbackGameDate = "2130-01-11"
+_fallbackNextNpcDelay = 1.15
+
+[node name="WantedPosterSprite" type="Sprite2D" parent="." unique_id=553847667]
+texture_filter = 1
+position = Vector2(1018, 55)
+scale = Vector2(0.88, 0.88)
+texture = ExtResource("2_501r2")

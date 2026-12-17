@@ -1,0 +1,13 @@
+{
+    "document_type":  "passport",
+    "document_id":  "KRP-1115-N",
+    "name":  "Nora Vance-Korr",
+    "gender":  "F",
+    "birth_date":  "2092-02-06",
+    "species":  "human",
+    "issuing_country":  "Kuseropia Repubationtopia",
+    "expiry_date":  "2139-02-06",
+    "avatar_file":  "res://Assets/Sprites/Characters/elena_vasquez_avatar.png",
+    "is_valid":  "true",
+    "error_note":  ""
+}

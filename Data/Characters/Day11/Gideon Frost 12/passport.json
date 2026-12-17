@@ -1,0 +1,13 @@
+{
+    "document_type":  "passport",
+    "document_id":  "ELD-1112-G",
+    "name":  "Gideon Frost",
+    "gender":  "M",
+    "birth_date":  "2096-10-01",
+    "species":  "human",
+    "issuing_country":  "Eldoria",
+    "expiry_date":  "2138-10-01",
+    "avatar_file":  "res://Assets/Sprites/Characters/julian_thorne_avatar.png",
+    "is_valid":  "true",
+    "error_note":  ""
+}

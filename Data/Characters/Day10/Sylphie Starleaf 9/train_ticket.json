@@ -1,0 +1,11 @@
+{
+    "document_type":  "train_ticket",
+    "document_id":  "ELD-1009-S",
+    "passenger_name":  "Sylphie Starleaf",
+    "train_id":  "EXPRESS-17",
+    "travel_date":  "2130-01-10",
+    "class":  "ECO",
+    "seat":  "C-11",
+    "is_valid":  "true",
+    "error_note":  ""
+}

@@ -1,0 +1,13 @@
+{
+    "document_type":  "passport",
+    "document_id":  "KUS-1013-T",
+    "name":  "Talia Swiftclaw",
+    "gender":  "F",
+    "birth_date":  "2098-03-22",
+    "species":  "beastman",
+    "issuing_country":  "Kusestan",
+    "expiry_date":  "2138-03-22",
+    "avatar_file":  "res://Assets/Sprites/Characters/seraphina_swiftpaw_avatar.png",
+    "is_valid":  "true",
+    "error_note":  ""
+}

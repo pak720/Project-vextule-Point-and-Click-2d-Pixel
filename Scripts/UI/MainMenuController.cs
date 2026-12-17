@@ -3,6 +3,7 @@ namespace Game.UI;
 using Godot;
 using System;
 using Game.Core;
+using Game.Levels;
 
 public partial class MainMenuController : Control
 {
@@ -47,10 +48,17 @@ public partial class MainMenuController : Control
             Key.F3 => 3,
             Key.F4 => 4,
             Key.F5 => 5,
+            Key.F6 => 6,
+            Key.F7 => 7,
+            Key.F8 => 8,
+            Key.F9 => 9,
+            Key.F10 => 10,
+            Key.F11 => 11,
+            Key.F12 => 12,
             _ => 0
         };
 
-        if (targetDay > 0)
+        if (targetDay > 0 && ResourceLoader.Exists(LevelRegistry.GetLevelScenePath(targetDay)))
         {
             JumpDirectlyToDay(targetDay);
             GetViewport().SetInputAsHandled();
@@ -105,14 +113,14 @@ public partial class MainMenuController : Control
         label.AddThemeColorOverride("font_color", new Color(0.92f, 0.82f, 0.56f, 1.0f));
         hbox.AddChild(label);
 
-        int maxDay = Math.Max(1, _devMaxDay);
-        for (int day = 1; day <= maxDay; day++)
+        int[] availableDays = LevelRegistry.GetAvailableDays();
+        foreach (int day in availableDays)
         {
             int capturedDay = day;
             var btn = new Button
             {
                 Text = $"DAY {day}",
-                CustomMinimumSize = new Vector2(58.0f, 30.0f)
+                CustomMinimumSize = new Vector2(54.0f, 30.0f)
             };
             if (font != null) btn.AddThemeFontOverride("font", font);
             btn.AddThemeFontSizeOverride("font_size", 12);

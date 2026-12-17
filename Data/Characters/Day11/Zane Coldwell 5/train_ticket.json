@@ -1,0 +1,11 @@
+{
+    "document_type":  "train_ticket",
+    "document_id":  "KRP-4012-Z",
+    "passenger_name":  "Zane Coldwell",
+    "train_id":  "EXPRESS-12",
+    "travel_date":  "2130-01-11",
+    "class":  "ECO",
+    "seat":  "B-14",
+    "is_valid":  "true",
+    "error_note":  ""
+}

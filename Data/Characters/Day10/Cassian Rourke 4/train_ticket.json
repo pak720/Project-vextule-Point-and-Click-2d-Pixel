@@ -1,0 +1,11 @@
+{
+    "document_type":  "train_ticket",
+    "document_id":  "OTH-1004-C",
+    "passenger_name":  "Cassian Rourke",
+    "train_id":  "EXPRESS-04",
+    "travel_date":  "2130-01-10",
+    "class":  "First",
+    "seat":  "A-04",
+    "is_valid":  "true",
+    "error_note":  ""
+}

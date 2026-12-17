@@ -1,0 +1,13 @@
+{
+    "document_type":  "passport",
+    "document_id":  "OTH-1107-O",
+    "name":  "Oren Blackwood",
+    "gender":  "M",
+    "birth_date":  "2088-03-17",
+    "species":  "human",
+    "issuing_country":  "Othrys",
+    "expiry_date":  "2136-03-17",
+    "avatar_file":  "res://Assets/Sprites/Characters/arthur_pendelton_avatar.png",
+    "is_valid":  "true",
+    "error_note":  ""
+}

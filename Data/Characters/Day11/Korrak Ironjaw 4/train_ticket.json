@@ -1,0 +1,11 @@
+{
+    "document_type":  "train_ticket",
+    "document_id":  "KHA-1104-X",
+    "passenger_name":  "Korrak Ironjaw",
+    "train_id":  "EXPRESS-11",
+    "travel_date":  "2130-01-11",
+    "class":  "ECO",
+    "seat":  "C-04",
+    "is_valid":  "true",
+    "error_note":  ""
+}

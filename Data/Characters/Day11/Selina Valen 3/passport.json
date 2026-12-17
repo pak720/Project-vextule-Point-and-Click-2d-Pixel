@@ -1,0 +1,13 @@
+{
+    "document_type":  "passport",
+    "document_id":  "OTH-1103-S",
+    "name":  "Selina Valen",
+    "gender":  "F",
+    "birth_date":  "2081-02-28",
+    "species":  "elf",
+    "issuing_country":  "Othrys",
+    "expiry_date":  "2140-02-28",
+    "avatar_file":  "res://Assets/Sprites/Characters/lyra_vance_solis_avatar.png",
+    "is_valid":  "true",
+    "error_note":  ""
+}

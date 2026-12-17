@@ -1,0 +1,13 @@
+{
+    "document_type":  "passport",
+    "document_id":  "SYL-1010-N",
+    "name":  "Nadia Okafor",
+    "gender":  "F",
+    "birth_date":  "2091-12-03",
+    "species":  "elf",
+    "issuing_country":  "Sylvaria",
+    "expiry_date":  "2138-05-12",
+    "avatar_file":  "res://Assets/Sprites/Characters/day10_impostor_02_avatar.png",
+    "is_valid":  "true",
+    "error_note":  ""
+}

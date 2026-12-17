@@ -1,0 +1,49 @@
+{
+  "day_number": 11,
+  "day_title": "DAY 11",
+  "theme_title": "Final Lockdown & Counter-Intelligence",
+  "difficulty_label": "EXTREME",
+  "description": "State of maximum border alert. Zero tolerance for mistakes: admitting any Wanted fugitive or stolen passport ID triggers immediate termination. Verify Document ID checksums, enforce the Othrys embargo, and meet the +40 CR shift quota.",
+  "game_date": "2130-01-11",
+  "next_npc_delay": 1.15,
+  "npc_walk_duration": 1.2,
+  "npc_exit_duration": 1.2,
+  "shift_duration_seconds": 300.0,
+  "enforce_time_limit": true,
+  "clock_warning_seconds": 60.0,
+  "credits_per_npc": 10,
+  "free_warning_count": 0,
+  "penalty_per_mistake": 12,
+  "directive_lines": [
+    "STOLEN ID (ADMIT = GAME OVER): KRP-4012-Z | Revoked Asylum: CYBER-009-RAW.",
+    "ID CHECKSUM: Last letter of XXX-NNNN-X MUST match First Name initial!",
+    "OTHRYS EMBARGO: DENY Othrys unless holding FULL IMMUNITY Diplomat Auth.",
+    "EXACT DATE (2130-01-11) | Seat A=FIRST, B/C=ECO | Seal & Fingerprint Audit.",
+    "FINAL QUOTA: End shift with >= +40 CR Net Pay or FIRED! (0 Warnings | +10/-12 CR)."
+  ],
+  "wanted_names": [
+    "Malakor Vance",
+    "Vexia Thorne"
+  ],
+  "stolen_document_ids": [
+    "KRP-4012-Z"
+  ],
+  "min_day_net_credits": 40,
+  "npc_folders": [
+    "res://Data/Characters/Day11/Adrian Sterling 1",
+    "res://Data/Characters/Day11/Malakor Vance 2",
+    "res://Data/Characters/Day11/Selina Valen 3",
+    "res://Data/Characters/Day11/Korrak Ironjaw 4",
+    "res://Data/Characters/Day11/Zane Coldwell 5",
+    "res://Data/Characters/Day11/Miriam Al-Noor 6",
+    "res://Data/Characters/Day11/Oren Blackwood 7",
+    "res://Data/Characters/Day11/Vexia Thorne 8",
+    "res://Data/Characters/Day11/Liora Silverwind 9",
+    "res://Data/Characters/Day11/Vance Korolev 10",
+    "res://Data/Characters/Day11/Sable Nightpaw 11",
+    "res://Data/Characters/Day11/Gideon Frost 12",
+    "res://Data/Characters/Day11/Helena Vane 13",
+    "res://Data/Characters/Day11/Elowen Hart 14",
+    "res://Data/Characters/Day11/Nora Vance-Korr 15"
+  ]
+}

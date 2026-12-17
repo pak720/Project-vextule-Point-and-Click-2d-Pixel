@@ -1,0 +1,11 @@
+{
+    "document_type":  "train_ticket",
+    "document_id":  "OTH-9112-L",
+    "passenger_name":  "Lucian Hale",
+    "train_id":  "EXPRESS-03",
+    "travel_date":  "2130-01-08",
+    "class":  "First",
+    "seat":  "A-05",
+    "is_valid":  "true",
+    "error_note":  ""
+}

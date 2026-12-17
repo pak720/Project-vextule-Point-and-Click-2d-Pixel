@@ -1,0 +1,13 @@
+{
+    "document_type":  "passport",
+    "document_id":  "OTH-1011-D",
+    "name":  "Darius Fenwick",
+    "gender":  "M",
+    "birth_date":  "2083-05-27",
+    "species":  "human",
+    "issuing_country":  "Othrys",
+    "expiry_date":  "2139-08-18",
+    "avatar_file":  "res://Assets/Sprites/Characters/aleksei_volkov_avatar.png",
+    "is_valid":  "true",
+    "error_note":  ""
+}

@@ -1,0 +1,11 @@
+{
+    "document_type":  "train_ticket",
+    "document_id":  "SYL-1109-L",
+    "passenger_name":  "Liora Silverwind",
+    "train_id":  "EXPRESS-15",
+    "travel_date":  "2130-01-11",
+    "class":  "ECO",
+    "seat":  "B-16",
+    "is_valid":  "true",
+    "error_note":  ""
+}

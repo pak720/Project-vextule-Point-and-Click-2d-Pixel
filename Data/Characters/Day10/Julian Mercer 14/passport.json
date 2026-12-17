@@ -1,0 +1,13 @@
+{
+    "document_type":  "passport",
+    "document_id":  "KRP-1014-J",
+    "name":  "Julian Mercer",
+    "gender":  "M",
+    "birth_date":  "2092-10-09",
+    "species":  "human",
+    "issuing_country":  "Kuseropia Repubationtopia",
+    "expiry_date":  "2138-10-09",
+    "avatar_file":  "res://Assets/Sprites/Characters/julian_thorne_avatar.png",
+    "is_valid":  "true",
+    "error_note":  ""
+}

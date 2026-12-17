@@ -1,0 +1,11 @@
+{
+    "document_type":  "train_ticket",
+    "document_id":  "SYL-1003-C",
+    "passenger_name":  "Camille Moreau",
+    "train_id":  "EXPRESS-25",
+    "travel_date":  "2130-01-10",
+    "class":  "ECO",
+    "seat":  "B-19",
+    "is_valid":  "true",
+    "error_note":  ""
+}

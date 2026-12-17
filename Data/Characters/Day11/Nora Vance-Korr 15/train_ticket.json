@@ -1,0 +1,11 @@
+{
+    "document_type":  "train_ticket",
+    "document_id":  "KRP-1115-N",
+    "passenger_name":  "Nora Vance-Korr",
+    "train_id":  "EXPRESS-20",
+    "travel_date":  "2130-01-11",
+    "class":  "ECO",
+    "seat":  "B-29",
+    "is_valid":  "true",
+    "error_note":  ""
+}

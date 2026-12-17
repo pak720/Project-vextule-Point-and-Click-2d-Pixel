@@ -1,0 +1,11 @@
+{
+    "document_type":  "train_ticket",
+    "document_id":  "KHA-1002-T",
+    "passenger_name":  "Torgar Bloodfist",
+    "train_id":  "EXPRESS-02",
+    "travel_date":  "2130-01-10",
+    "class":  "First",
+    "seat":  "A-02",
+    "is_valid":  "true",
+    "error_note":  ""
+}

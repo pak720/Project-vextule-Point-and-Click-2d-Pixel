@@ -1,0 +1,13 @@
+{
+    "document_type":  "passport",
+    "document_id":  "KUS-9107-N",
+    "name":  "Nyla Brightpaw",
+    "gender":  "F",
+    "birth_date":  "2113-08-20",
+    "species":  "beastman",
+    "issuing_country":  "Kusestan",
+    "expiry_date":  "2138-03-11",
+    "avatar_file":  "res://Assets/Sprites/Characters/seraphina_swiftpaw_avatar.png",
+    "is_valid":  "true",
+    "error_note":  ""
+}

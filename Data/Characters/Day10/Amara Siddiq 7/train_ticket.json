@@ -1,0 +1,11 @@
+{
+    "document_type":  "train_ticket",
+    "document_id":  "KUS-1007-A",
+    "passenger_name":  "Amara Siddiq",
+    "train_id":  "EXPRESS-16",
+    "travel_date":  "2130-01-10",
+    "class":  "ECO",
+    "seat":  "B-24",
+    "is_valid":  "true",
+    "error_note":  ""
+}

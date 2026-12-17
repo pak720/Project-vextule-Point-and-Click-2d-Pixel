@@ -14,6 +14,9 @@ public class DayConfigData
     [JsonPropertyName("day_title")]
     public string DayTitle { get; set; } = "DAY 1";
 
+    [JsonPropertyName("theme_title")]
+    public string ThemeTitle { get; set; } = "";
+
     [JsonPropertyName("difficulty_label")]
     public string DifficultyLabel { get; set; } = "";
 
@@ -55,6 +58,27 @@ public class DayConfigData
 
     [JsonPropertyName("wanted_names")]
     public string[] WantedNames { get; set; } = Array.Empty<string>();
+
+    [JsonPropertyName("suspended_trains")]
+    public string[] SuspendedTrains { get; set; } = Array.Empty<string>();
+
+    [JsonPropertyName("mid_shift_alert_npc_index")]
+    public int MidShiftAlertNpcIndex { get; set; } = -1;
+
+    [JsonPropertyName("mid_shift_alert_text")]
+    public string MidShiftAlertText { get; set; } = "";
+
+    [JsonPropertyName("mid_shift_suspended_train")]
+    public string MidShiftSuspendedTrain { get; set; } = "";
+
+    [JsonPropertyName("impostor_folders")]
+    public string[] ImpostorFolders { get; set; } = Array.Empty<string>();
+
+    [JsonPropertyName("stolen_document_ids")]
+    public string[] StolenDocumentIds { get; set; } = Array.Empty<string>();
+
+    [JsonPropertyName("min_day_net_credits")]
+    public int MinDayNetCredits { get; set; } = int.MinValue;
 
     [JsonPropertyName("npc_folders")]
     public string[] NpcFolders { get; set; } = Array.Empty<string>();

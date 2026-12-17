@@ -1,0 +1,11 @@
+{
+    "document_type":  "train_ticket",
+    "document_id":  "KUS-1106-M",
+    "passenger_name":  "Miriam Al-Noor",
+    "train_id":  "EXPRESS-13",
+    "travel_date":  "2130-01-11",
+    "class":  "ECO",
+    "seat":  "B-21",
+    "is_valid":  "true",
+    "error_note":  ""
+}

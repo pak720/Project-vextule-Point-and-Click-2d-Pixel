@@ -1,0 +1,13 @@
+{
+    "document_type":  "passport",
+    "document_id":  "OTH-9112-L",
+    "name":  "Lucian Hale",
+    "gender":  "M",
+    "birth_date":  "2082-01-30",
+    "species":  "human",
+    "issuing_country":  "Othrys",
+    "expiry_date":  "2135-06-15",
+    "avatar_file":  "res://Assets/Sprites/Characters/aleksei_volkov_avatar.png",
+    "is_valid":  "true",
+    "error_note":  ""
+}

@@ -1,0 +1,13 @@
+{
+    "document_type":  "passport",
+    "document_id":  "KRP-1102-M",
+    "name":  "Malakor Vance",
+    "gender":  "M",
+    "birth_date":  "2089-11-19",
+    "species":  "human",
+    "issuing_country":  "Kuseropia Repubationtopia",
+    "expiry_date":  "2137-11-19",
+    "avatar_file":  "res://Assets/Sprites/Characters/wanted_day11_01_avatar.png",
+    "is_valid":  "true",
+    "error_note":  ""
+}

@@ -1,0 +1,13 @@
+{
+    "document_type":  "passport",
+    "document_id":  "KRP-1001-H",
+    "name":  "Henrik Lind",
+    "gender":  "M",
+    "birth_date":  "2090-02-14",
+    "species":  "human",
+    "issuing_country":  "Kuseropia Repubationtopia",
+    "expiry_date":  "2138-01-20",
+    "avatar_file":  "res://Assets/Sprites/Characters/arthur_pendelton_avatar.png",
+    "is_valid":  "true",
+    "error_note":  ""
+}

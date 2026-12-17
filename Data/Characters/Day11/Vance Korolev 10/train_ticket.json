@@ -1,0 +1,11 @@
+{
+    "document_type":  "train_ticket",
+    "document_id":  "KUS-1110-V",
+    "passenger_name":  "Vance Korolev",
+    "train_id":  "EXPRESS-16",
+    "travel_date":  "2130-01-11",
+    "class":  "ECO",
+    "seat":  "B-25",
+    "is_valid":  "true",
+    "error_note":  ""
+}

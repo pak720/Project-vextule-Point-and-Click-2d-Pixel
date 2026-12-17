@@ -173,7 +173,7 @@ public partial class GameManager : Node2D
             _characterFoldersQueue.Enqueue(folder);
         }
 
-        // 6. Kích hoạt hook khởi đầu ngày riêng của Level và gọi NPC đầu tiên
+        // 6. Kích hoạt hook khởi đầu ngày riêng của Level và gọi NPC đầu tiên (hoặc chờ Briefing nếu Level yêu cầu)
         ActiveLevel?.OnDayStart(this);
 
         // 7. Gắn thanh công cụ Dev Skip Day / Skip NPC ở góc trên trái (nhấn F9 để ẩn/hiện)
@@ -182,7 +182,29 @@ public partial class GameManager : Node2D
             MountDevToolsOverlay();
         }
 
-        AdvanceToNextNPC();
+        if (ActiveLevel != null && ActiveLevel.ShouldPauseForBriefing())
+        {
+            if (_shiftClock != null && GodotObject.IsInstanceValid(_shiftClock))
+            {
+                _shiftClock.PauseClock();
+            }
+
+            ActiveLevel.ShowPreShiftBriefing(this, () =>
+            {
+                if (_isDayEnding)
+                    return;
+
+                if (_shiftClock != null && GodotObject.IsInstanceValid(_shiftClock))
+                {
+                    _shiftClock.StartClock();
+                }
+                AdvanceToNextNPC();
+            });
+        }
+        else
+        {
+            AdvanceToNextNPC();
+        }
     }
 
     public override void _Input(InputEvent @event)
@@ -276,15 +298,15 @@ public partial class GameManager : Node2D
         tag.AddThemeColorOverride("font_color", new Color(0.92f, 0.82f, 0.56f, 1.0f));
         dayRow.AddChild(tag);
 
-        int maxDay = Math.Max(1, _devMaxDay);
-        for (int day = 1; day <= maxDay; day++)
+        int[] availableDays = LevelRegistry.GetAvailableDays();
+        foreach (int day in availableDays)
         {
             int capturedDay = day;
             bool isCurrent = (day == DayManager.CurrentDay);
             var btn = new Button
             {
                 Text = isCurrent ? $"[D{day}]" : $"D{day}",
-                CustomMinimumSize = new Vector2(52.0f, 26.0f),
+                CustomMinimumSize = new Vector2(40.0f, 26.0f),
                 FocusMode = Control.FocusModeEnum.None
             };
             if (font != null) btn.AddThemeFontOverride("font", font);
@@ -536,7 +558,6 @@ public partial class GameManager : Node2D
     {
         if (_isDayEnding)
             return;
-        _isDayEnding = true;
 
         _nextNpcTimer?.Stop();
         if (_shiftClock != null && GodotObject.IsInstanceValid(_shiftClock))
@@ -545,8 +566,14 @@ public partial class GameManager : Node2D
             _shiftClock.RotationCompleted -= OnShiftTimeExpired;
         }
 
-        ActiveLevel?.OnDayEnd(this);
         DayManager.FinalizeDay();
+        ActiveLevel?.OnDayEnd(this);
+
+        // Nếu OnDayEnd của màn chơi đã kích hoạt Game Over (ví dụ không đạt KPI cuối ca Day 11) thì dừng lại
+        if (_isDayEnding || DayManager.IsGameOver)
+            return;
+
+        _isDayEnding = true;
 
         // Tạo lớp phủ đen mờ dần trước khi chuyển sang màn hình tổng kết ngày
         var fadeLayer = new CanvasLayer { Layer = 100 };

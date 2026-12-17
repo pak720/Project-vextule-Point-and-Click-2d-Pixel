@@ -1,0 +1,11 @@
+{
+    "document_type":  "train_ticket",
+    "document_id":  "KRP-9101-T",
+    "passenger_name":  "Tomas Lindholm",
+    "train_id":  "EXPRESS-11",
+    "travel_date":  "2130-01-09",
+    "class":  "ECO",
+    "seat":  "B-12",
+    "is_valid":  "true",
+    "error_note":  ""
+}

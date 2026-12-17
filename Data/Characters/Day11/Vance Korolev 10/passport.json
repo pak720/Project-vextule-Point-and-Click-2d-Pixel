@@ -1,0 +1,13 @@
+{
+    "document_type":  "passport",
+    "document_id":  "KUS-1110-V",
+    "name":  "Vance Korolev",
+    "gender":  "M",
+    "birth_date":  "2090-01-23",
+    "species":  "human",
+    "issuing_country":  "Kusestan",
+    "expiry_date":  "2138-01-23",
+    "avatar_file":  "res://Assets/Sprites/Characters/aleksei_volkov_avatar.png",
+    "is_valid":  "true",
+    "error_note":  ""
+}

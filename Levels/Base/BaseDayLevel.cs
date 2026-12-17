@@ -52,6 +52,7 @@ public partial class BaseDayLevel : Node2D
 
     public int DayNumber => Config?.DayNumber ?? _fallbackDayNumber;
     public string DayTitle => !string.IsNullOrWhiteSpace(Config?.DayTitle) ? Config.DayTitle : $"DAY {DayNumber}";
+    public string ThemeTitle => Config?.ThemeTitle ?? "";
     public string DifficultyLabel => Config?.DifficultyLabel ?? "";
     public string CurrentGameDate => !string.IsNullOrWhiteSpace(Config?.GameDate) ? Config.GameDate : _fallbackGameDate;
     public float NextNpcDelaySeconds => (Config != null && Config.NextNpcDelay > 0.0f) ? Config.NextNpcDelay : _fallbackNextNpcDelay;
@@ -65,8 +66,20 @@ public partial class BaseDayLevel : Node2D
     public int PenaltyPerMistake => (Config != null && Config.PenaltyPerMistake >= 0) ? Config.PenaltyPerMistake : DayManager.PenaltyPerExtraMistake;
     public string[] DirectiveLines => Config?.DirectiveLines ?? Array.Empty<string>();
     public string[] WantedNames => Config?.WantedNames ?? Array.Empty<string>();
+    public string[] SuspendedTrains => Config?.SuspendedTrains ?? Array.Empty<string>();
+    public int MidShiftAlertNpcIndex => Config?.MidShiftAlertNpcIndex ?? -1;
+    public string MidShiftAlertText => Config?.MidShiftAlertText ?? "";
+    public string MidShiftSuspendedTrain => Config?.MidShiftSuspendedTrain ?? "";
+    public string[] ImpostorFolders => Config?.ImpostorFolders ?? Array.Empty<string>();
+    public string[] StolenDocumentIds => Config?.StolenDocumentIds ?? Array.Empty<string>();
+    public int MinDayNetCredits => Config?.MinDayNetCredits ?? int.MinValue;
+
+    protected string CurrentNpcFolderPath { get; private set; } = "";
 
     private Label _queueProgressLabel;
+    private PanelContainer _directiveOuter;
+    private VBoxContainer _directiveVBox;
+    private PanelContainer _midShiftAlertPanel;
     private int _totalNpcCount = 0;
 
     /// <summary>
@@ -133,10 +146,559 @@ public partial class BaseDayLevel : Node2D
     }
 
     /// <summary>
+    /// Nếu trả về true, GameManager sẽ tạm dừng đồng hồ và NPC #1 để hiện màn Briefing đầu ca.
+    /// </summary>
+    public virtual bool ShouldPauseForBriefing() => false;
+
+    /// <summary>
+    /// Hiển thị màn hình Briefing tiếng Anh theo trình tự:
+    /// 1) Hiện DAY X + Date -> 2) Hiện THEME + Badge -> 3) Bung thẻ Briefing (Description + Rules)
+    /// + Nếu màn có Wanted (như Day 11), trình chiếu ảnh chân dung Wanted đập vào & nhấn nhá đỏ!
+    /// </summary>
+    public void ShowPreShiftBriefing(GameManager gameManager, Action onStartShift)
+    {
+        FontFile bodyFont = GD.Load<FontFile>("res://Assets/Fonts/Font2.ttf");
+        FontFile titleFont = GD.Load<FontFile>("res://Assets/Fonts/fonts.ttf") ?? bodyFont;
+        bool isHighAlert = DayNumber >= 11 || (WantedNames != null && WantedNames.Length > 0);
+        Color outerBorder = isHighAlert ? AlertCrimson : BorderDark;
+
+        var layer = new CanvasLayer
+        {
+            Name = "PreShiftBriefingLayer",
+            Layer = 90
+        };
+
+        var dimBg = new ColorRect
+        {
+            Color = new Color(0.03f, 0.025f, 0.025f, 0.94f),
+            MouseFilter = Control.MouseFilterEnum.Stop
+        };
+        dimBg.SetAnchorsPreset(Control.LayoutPreset.FullRect);
+        layer.AddChild(dimBg);
+
+        // =====================================================================
+        // GIAI ĐOẠN 1 & 2: INTRO CENTER (DAY X -> DATE -> THEME)
+        // =====================================================================
+        var introCenter = new CenterContainer
+        {
+            MouseFilter = Control.MouseFilterEnum.Ignore
+        };
+        introCenter.SetAnchorsPreset(Control.LayoutPreset.FullRect);
+        layer.AddChild(introCenter);
+
+        var introVBox = new VBoxContainer
+        {
+            MouseFilter = Control.MouseFilterEnum.Ignore
+        };
+        introVBox.AddThemeConstantOverride("separation", 10);
+        introCenter.AddChild(introVBox);
+
+        var introDayLbl = new Label
+        {
+            Text = DayTitle,
+            HorizontalAlignment = HorizontalAlignment.Center,
+            Modulate = new Color(1, 1, 1, 0),
+            PivotOffset = new Vector2(260.0f, 32.0f),
+            Scale = new Vector2(0.86f, 0.86f),
+            CustomMinimumSize = new Vector2(520.0f, 0.0f)
+        };
+        if (titleFont != null) introDayLbl.AddThemeFontOverride("font", titleFont);
+        introDayLbl.AddThemeFontSizeOverride("font_size", 46);
+        introDayLbl.AddThemeColorOverride("font_color", isHighAlert ? new Color(0.95f, 0.28f, 0.24f, 1.0f) : new Color(0.96f, 0.90f, 0.76f, 1.0f));
+        introVBox.AddChild(introDayLbl);
+
+        var introDateLbl = new Label
+        {
+            Text = CurrentGameDate,
+            HorizontalAlignment = HorizontalAlignment.Center,
+            Modulate = new Color(1, 1, 1, 0)
+        };
+        if (bodyFont != null) introDateLbl.AddThemeFontOverride("font", bodyFont);
+        introDateLbl.AddThemeFontSizeOverride("font_size", 20);
+        introDateLbl.AddThemeColorOverride("font_color", new Color(0.80f, 0.74f, 0.62f, 1.0f));
+        introVBox.AddChild(introDateLbl);
+
+        var introLine = new ColorRect
+        {
+            Color = isHighAlert ? AlertCrimson : new Color(0.75f, 0.62f, 0.42f, 1.0f),
+            CustomMinimumSize = new Vector2(520.0f, 3.0f),
+            PivotOffset = new Vector2(260.0f, 1.5f),
+            Scale = new Vector2(0.0f, 1.0f),
+            Modulate = new Color(1, 1, 1, 0)
+        };
+        introVBox.AddChild(introLine);
+
+        string themeDisplay = !string.IsNullOrWhiteSpace(ThemeTitle)
+            ? $"THEME: {ThemeTitle.ToUpperInvariant()}"
+            : (!string.IsNullOrWhiteSpace(DifficultyLabel) ? $"DIRECTIVE [{DifficultyLabel.ToUpperInvariant()}]" : "BORDER CONTROL SHIFT");
+
+        var introThemeLbl = new Label
+        {
+            Text = themeDisplay,
+            HorizontalAlignment = HorizontalAlignment.Center,
+            Modulate = new Color(1, 1, 1, 0)
+        };
+        if (titleFont != null) introThemeLbl.AddThemeFontOverride("font", titleFont);
+        introThemeLbl.AddThemeFontSizeOverride("font_size", 22);
+        introThemeLbl.AddThemeColorOverride("font_color", new Color(0.98f, 0.84f, 0.44f, 1.0f));
+        introVBox.AddChild(introThemeLbl);
+
+        // =====================================================================
+        // GIAI ĐOẠN 3 & 4: BRIEFING CARD + WANTED MUGSHOT SHOWCASE
+        // =====================================================================
+        var center = new CenterContainer
+        {
+            MouseFilter = Control.MouseFilterEnum.Stop
+        };
+        center.SetAnchorsPreset(Control.LayoutPreset.FullRect);
+        layer.AddChild(center);
+
+        var card = new PanelContainer
+        {
+            CustomMinimumSize = new Vector2(790.0f, 0.0f),
+            Visible = false,
+            Modulate = new Color(1, 1, 1, 0),
+            Scale = new Vector2(0.90f, 0.90f)
+        };
+        var cardStyle = new StyleBoxFlat
+        {
+            BgColor = PaperBg,
+            BorderColor = outerBorder,
+            BorderWidthLeft = 4,
+            BorderWidthTop = 4,
+            BorderWidthRight = 4,
+            BorderWidthBottom = 4,
+            ShadowColor = new Color(0.0f, 0.0f, 0.0f, 0.72f),
+            ShadowSize = 14,
+            ShadowOffset = new Vector2(0.0f, 6.0f),
+            ContentMarginLeft = 10,
+            ContentMarginRight = 10,
+            ContentMarginTop = 10,
+            ContentMarginBottom = 10
+        };
+        card.AddThemeStyleboxOverride("panel", cardStyle);
+        center.AddChild(card);
+
+        var inner = new PanelContainer();
+        var innerStyle = new StyleBoxFlat
+        {
+            BgColor = PaperInnerBg,
+            BorderColor = isHighAlert ? new Color(0.64f, 0.24f, 0.22f, 0.85f) : BorderInner,
+            BorderWidthLeft = 2,
+            BorderWidthTop = 2,
+            BorderWidthRight = 2,
+            BorderWidthBottom = 2,
+            ContentMarginLeft = 22,
+            ContentMarginRight = 22,
+            ContentMarginTop = 16,
+            ContentMarginBottom = 16
+        };
+        inner.AddThemeStyleboxOverride("panel", innerStyle);
+        card.AddChild(inner);
+
+        var vbox = new VBoxContainer();
+        vbox.AddThemeConstantOverride("separation", 8);
+        inner.AddChild(vbox);
+
+        // Header: DAY X + Date + Badge
+        var topRow = new HBoxContainer();
+        vbox.AddChild(topRow);
+
+        var dayTitleLbl = new Label
+        {
+            Text = $"{DayTitle}  //  {CurrentGameDate}",
+            SizeFlagsHorizontal = Control.SizeFlags.ExpandFill
+        };
+        if (titleFont != null) dayTitleLbl.AddThemeFontOverride("font", titleFont);
+        dayTitleLbl.AddThemeFontSizeOverride("font_size", 22);
+        dayTitleLbl.AddThemeColorOverride("font_color", isHighAlert ? AlertCrimson : InkDark);
+        topRow.AddChild(dayTitleLbl);
+
+        if (!string.IsNullOrWhiteSpace(DifficultyLabel))
+        {
+            var diffBadge = new Label
+            {
+                Text = $"[{DifficultyLabel.ToUpperInvariant()}]",
+                VerticalAlignment = VerticalAlignment.Center
+            };
+            if (bodyFont != null) diffBadge.AddThemeFontOverride("font", bodyFont);
+            diffBadge.AddThemeFontSizeOverride("font_size", 14);
+            diffBadge.AddThemeColorOverride("font_color", isHighAlert ? AlertCrimson : AlertAmber);
+            topRow.AddChild(diffBadge);
+        }
+
+        if (!string.IsNullOrWhiteSpace(ThemeTitle))
+        {
+            var themeLbl = new Label
+            {
+                Text = $"THEME: {ThemeTitle.ToUpperInvariant()}",
+                AutowrapMode = TextServer.AutowrapMode.WordSmart
+            };
+            if (bodyFont != null) themeLbl.AddThemeFontOverride("font", bodyFont);
+            themeLbl.AddThemeFontSizeOverride("font_size", 15);
+            themeLbl.AddThemeColorOverride("font_color", AlertCrimson);
+            vbox.AddChild(themeLbl);
+        }
+
+        vbox.AddChild(new ColorRect
+        {
+            Color = isHighAlert ? AlertCrimson : BorderDark,
+            CustomMinimumSize = new Vector2(0.0f, 2.0f)
+        });
+
+        // Mission Description
+        var revealItems = new List<Control>();
+        string descText = Config?.Description ?? "";
+        if (!string.IsNullOrWhiteSpace(descText))
+        {
+            var descLbl = new Label
+            {
+                Text = descText,
+                AutowrapMode = TextServer.AutowrapMode.WordSmart,
+                Modulate = new Color(1, 1, 1, 0)
+            };
+            if (bodyFont != null) descLbl.AddThemeFontOverride("font", bodyFont);
+            descLbl.AddThemeFontSizeOverride("font_size", 13);
+            descLbl.AddThemeColorOverride("font_color", InkDark);
+            vbox.AddChild(descLbl);
+            revealItems.Add(descLbl);
+        }
+
+        // WANTED DOSSIER SECTION (Nếu màn có tội phạm truy nã như Day 11 -> hiện ảnh mặt + nhấn nhá đỏ!)
+        var wantedMugshotCards = new List<PanelContainer>();
+        PanelContainer wantedDossierBox = null;
+        if (WantedNames != null && WantedNames.Length > 0)
+        {
+            wantedDossierBox = new PanelContainer { Modulate = new Color(1, 1, 1, 0) };
+            var dossierStyle = new StyleBoxFlat
+            {
+                BgColor = new Color(0.24f, 0.05f, 0.05f, 0.96f),
+                BorderColor = new Color(0.92f, 0.24f, 0.22f, 1.0f),
+                BorderWidthLeft = 2,
+                BorderWidthTop = 2,
+                BorderWidthRight = 2,
+                BorderWidthBottom = 2,
+                ContentMarginLeft = 12,
+                ContentMarginRight = 12,
+                ContentMarginTop = 8,
+                ContentMarginBottom = 8
+            };
+            wantedDossierBox.AddThemeStyleboxOverride("panel", dossierStyle);
+
+            var dVBox = new VBoxContainer();
+            dVBox.AddThemeConstantOverride("separation", 6);
+            wantedDossierBox.AddChild(dVBox);
+
+            var dHeader = new Label
+            {
+                Text = "HIGH-ALERT WANTED DOSSIER — ADMIT = IMMEDIATE GAME OVER!",
+                HorizontalAlignment = HorizontalAlignment.Center
+            };
+            if (bodyFont != null) dHeader.AddThemeFontOverride("font", bodyFont);
+            dHeader.AddThemeFontSizeOverride("font_size", 13);
+            dHeader.AddThemeColorOverride("font_color", new Color(1.0f, 0.88f, 0.72f, 1.0f));
+            dVBox.AddChild(dHeader);
+
+            var mugRow = new HBoxContainer
+            {
+                Alignment = BoxContainer.AlignmentMode.Center
+            };
+            mugRow.AddThemeConstantOverride("separation", 18);
+            dVBox.AddChild(mugRow);
+
+            foreach (string wantedName in WantedNames)
+            {
+                var mugCard = new PanelContainer
+                {
+                    CustomMinimumSize = new Vector2(210.0f, 84.0f),
+                    Modulate = new Color(1, 1, 1, 0),
+                    Scale = new Vector2(1.28f, 1.28f),
+                    PivotOffset = new Vector2(105.0f, 42.0f)
+                };
+                var mugStyle = new StyleBoxFlat
+                {
+                    BgColor = new Color(0.91f, 0.85f, 0.72f, 1.0f),
+                    BorderColor = AlertCrimson,
+                    BorderWidthLeft = 2,
+                    BorderWidthTop = 2,
+                    BorderWidthRight = 2,
+                    BorderWidthBottom = 2,
+                    ContentMarginLeft = 6,
+                    ContentMarginRight = 8,
+                    ContentMarginTop = 5,
+                    ContentMarginBottom = 5
+                };
+                mugCard.AddThemeStyleboxOverride("panel", mugStyle);
+
+                var mHBox = new HBoxContainer();
+                mHBox.AddThemeConstantOverride("separation", 8);
+                mugCard.AddChild(mHBox);
+
+                Texture2D avatarTex = ResolveAvatarTextureForWanted(wantedName);
+                var texRect = new TextureRect
+                {
+                    Texture = avatarTex,
+                    CustomMinimumSize = new Vector2(54.0f, 72.0f),
+                    ExpandMode = TextureRect.ExpandModeEnum.IgnoreSize,
+                    StretchMode = TextureRect.StretchModeEnum.KeepAspectCovered,
+                    TextureFilter = CanvasItem.TextureFilterEnum.Nearest
+                };
+                mHBox.AddChild(texRect);
+
+                var infoVBox = new VBoxContainer { SizeFlagsVertical = Control.SizeFlags.ShrinkCenter };
+                infoVBox.AddThemeConstantOverride("separation", 3);
+                mHBox.AddChild(infoVBox);
+
+                var wTag = new Label { Text = "[WANTED]" };
+                if (bodyFont != null) wTag.AddThemeFontOverride("font", bodyFont);
+                wTag.AddThemeFontSizeOverride("font_size", 11);
+                wTag.AddThemeColorOverride("font_color", AlertCrimson);
+                infoVBox.AddChild(wTag);
+
+                var wName = new Label { Text = wantedName.ToUpperInvariant() };
+                if (titleFont != null) wName.AddThemeFontOverride("font", titleFont);
+                wName.AddThemeFontSizeOverride("font_size", 13);
+                wName.AddThemeColorOverride("font_color", InkDark);
+                infoVBox.AddChild(wName);
+
+                var wAct = new Label { Text = "DENY ON SIGHT" };
+                if (bodyFont != null) wAct.AddThemeFontOverride("font", bodyFont);
+                wAct.AddThemeFontSizeOverride("font_size", 10);
+                wAct.AddThemeColorOverride("font_color", InkMuted);
+                infoVBox.AddChild(wAct);
+
+                mugRow.AddChild(mugCard);
+                wantedMugshotCards.Add(mugCard);
+            }
+
+            if (StolenDocumentIds != null && StolenDocumentIds.Length > 0)
+            {
+                var stolenLbl = new Label
+                {
+                    Text = $"STOLEN PASSPORT ID (ADMIT = GAME OVER): {string.Join("  |  ", StolenDocumentIds)}",
+                    HorizontalAlignment = HorizontalAlignment.Center
+                };
+                if (bodyFont != null) stolenLbl.AddThemeFontOverride("font", bodyFont);
+                stolenLbl.AddThemeFontSizeOverride("font_size", 12);
+                stolenLbl.AddThemeColorOverride("font_color", new Color(1.0f, 0.78f, 0.45f, 1.0f));
+                dVBox.AddChild(stolenLbl);
+            }
+
+            vbox.AddChild(wantedDossierBox);
+            revealItems.Add(wantedDossierBox);
+        }
+
+        // Directives & Rules Box
+        if (DirectiveLines != null && DirectiveLines.Length > 0)
+        {
+            var rulesBox = new PanelContainer { Modulate = new Color(1, 1, 1, 0) };
+            var rulesStyle = new StyleBoxFlat
+            {
+                BgColor = new Color(0.86f, 0.80f, 0.67f, 1.0f),
+                BorderColor = BorderInner,
+                BorderWidthLeft = 1,
+                BorderWidthTop = 1,
+                BorderWidthRight = 1,
+                BorderWidthBottom = 1,
+                ContentMarginLeft = 12,
+                ContentMarginRight = 12,
+                ContentMarginTop = 8,
+                ContentMarginBottom = 8
+            };
+            rulesBox.AddThemeStyleboxOverride("panel", rulesStyle);
+
+            var rulesVBox = new VBoxContainer();
+            rulesVBox.AddThemeConstantOverride("separation", 4);
+            rulesBox.AddChild(rulesVBox);
+
+            var rulesHeader = new Label { Text = "SHIFT DIRECTIVES & RULES:" };
+            if (bodyFont != null) rulesHeader.AddThemeFontOverride("font", bodyFont);
+            rulesHeader.AddThemeFontSizeOverride("font_size", 12);
+            rulesHeader.AddThemeColorOverride("font_color", InkMuted);
+            rulesVBox.AddChild(rulesHeader);
+
+            foreach (string line in DirectiveLines)
+            {
+                var lineLbl = new Label
+                {
+                    Text = $"• {line}",
+                    AutowrapMode = TextServer.AutowrapMode.WordSmart
+                };
+                if (bodyFont != null) lineLbl.AddThemeFontOverride("font", bodyFont);
+                lineLbl.AddThemeFontSizeOverride("font_size", 12);
+                lineLbl.AddThemeColorOverride("font_color", InkDark);
+                rulesVBox.AddChild(lineLbl);
+            }
+
+            vbox.AddChild(rulesBox);
+            revealItems.Add(rulesBox);
+        }
+
+        // Shift Summary Strip
+        int totalNpcs = GetNpcFolders().Length;
+        int mins = (int)(ShiftDurationSeconds / 60.0f);
+        int secs = (int)(ShiftDurationSeconds % 60.0f);
+        var statsLbl = new Label
+        {
+            Text = $"ENTRANTS: {totalNpcs}   |   TIMER: {mins:00}:{secs:00}   |   PAY: +{CreditsPerNpc} CR   |   WARNINGS: {FreeWarningCount}   |   PENALTY: -{PenaltyPerMistake} CR",
+            HorizontalAlignment = HorizontalAlignment.Center,
+            Modulate = new Color(1, 1, 1, 0)
+        };
+        if (bodyFont != null) statsLbl.AddThemeFontOverride("font", bodyFont);
+        statsLbl.AddThemeFontSizeOverride("font_size", 12);
+        statsLbl.AddThemeColorOverride("font_color", InkMuted);
+        vbox.AddChild(statsLbl);
+        revealItems.Add(statsLbl);
+
+        // Start Shift Button
+        var btnContainer = new CenterContainer { Modulate = new Color(1, 1, 1, 0) };
+        vbox.AddChild(btnContainer);
+        revealItems.Add(btnContainer);
+
+        var startBtn = new Button
+        {
+            Text = "START SHIFT",
+            CustomMinimumSize = new Vector2(220.0f, 42.0f)
+        };
+        if (titleFont != null) startBtn.AddThemeFontOverride("font", titleFont);
+        startBtn.AddThemeFontSizeOverride("font_size", 16);
+        btnContainer.AddChild(startBtn);
+
+        AddChild(layer);
+
+        // =====================================================================
+        // CHUỖI ANIMATION: DAY -> DATE -> THEME -> BUNG CARD -> WANTED SLAM!
+        // =====================================================================
+        Tween seq = CreateTween();
+        seq.SetParallel(false);
+
+        // Step 1: Hiện DAY X
+        seq.TweenProperty(introDayLbl, "modulate:a", 1.0f, 0.35f)
+           .SetTrans(Tween.TransitionType.Cubic).SetEase(Tween.EaseType.Out);
+        seq.Parallel().TweenProperty(introDayLbl, "scale", Vector2.One, 0.35f)
+           .SetTrans(Tween.TransitionType.Back).SetEase(Tween.EaseType.Out);
+
+        // Hiện Date ngay dưới
+        seq.TweenProperty(introDateLbl, "modulate:a", 1.0f, 0.25f);
+
+        // Step 2: Gạch ngang chạy ra + hiện THEME
+        seq.TweenProperty(introLine, "modulate:a", 1.0f, 0.05f);
+        seq.Parallel().TweenProperty(introLine, "scale:x", 1.0f, 0.32f)
+           .SetTrans(Tween.TransitionType.Cubic).SetEase(Tween.EaseType.Out);
+        seq.TweenProperty(introThemeLbl, "modulate:a", 1.0f, 0.35f)
+           .SetTrans(Tween.TransitionType.Quad).SetEase(Tween.EaseType.Out);
+        seq.TweenInterval(0.75f);
+
+        // Ẩn màn chữ Intro để bung tờ Công văn Briefing
+        seq.TweenProperty(introCenter, "modulate:a", 0.0f, 0.25f);
+        seq.TweenCallback(Callable.From(() =>
+        {
+            introCenter.Visible = false;
+            card.Visible = true;
+            card.PivotOffset = card.Size * 0.5f;
+        }));
+
+        // Step 3: Bung Card Briefing
+        seq.TweenProperty(card, "modulate:a", 1.0f, 0.28f);
+        seq.Parallel().TweenProperty(card, "scale", Vector2.One, 0.32f)
+           .SetTrans(Tween.TransitionType.Back).SetEase(Tween.EaseType.Out);
+
+        // Step 4: Hiện từng mục tuần tự + nếu có Wanted thì đập từng ảnh Mugshot vào & nhấn nhá!
+        foreach (Control item in revealItems)
+        {
+            seq.TweenProperty(item, "modulate:a", 1.0f, 0.16f);
+
+            if (item == wantedDossierBox && wantedMugshotCards.Count > 0)
+            {
+                foreach (PanelContainer mug in wantedMugshotCards)
+                {
+                    seq.TweenProperty(mug, "modulate:a", 1.0f, 0.12f);
+                    seq.Parallel().TweenProperty(mug, "scale", Vector2.One, 0.24f)
+                       .SetTrans(Tween.TransitionType.Back).SetEase(Tween.EaseType.Out);
+                }
+
+                // Rung nhẹ khung Truy Nã + nhấp nháy nhấn mạnh liên tục
+                seq.TweenCallback(Callable.From(() =>
+                {
+                    if (!GodotObject.IsInstanceValid(wantedDossierBox))
+                        return;
+
+                    Tween pulse = wantedDossierBox.CreateTween();
+                    pulse.SetLoops();
+                    pulse.TweenProperty(wantedDossierBox, "modulate", new Color(1.12f, 0.86f, 0.86f, 1.0f), 0.75f)
+                         .SetTrans(Tween.TransitionType.Sine).SetEase(Tween.EaseType.InOut);
+                    pulse.TweenProperty(wantedDossierBox, "modulate", Colors.White, 0.75f)
+                         .SetTrans(Tween.TransitionType.Sine).SetEase(Tween.EaseType.InOut);
+                }));
+            }
+        }
+
+        bool started = false;
+        startBtn.Pressed += () =>
+        {
+            if (started)
+                return;
+            started = true;
+            startBtn.Disabled = true;
+            if (seq.IsValid()) seq.Kill();
+
+            Tween exitTween = CreateTween();
+            exitTween.SetParallel(true);
+            exitTween.TweenProperty(card, "modulate:a", 0.0f, 0.22f);
+            exitTween.TweenProperty(dimBg, "color:a", 0.0f, 0.22f);
+            exitTween.Finished += () =>
+            {
+                if (GodotObject.IsInstanceValid(layer))
+                {
+                    layer.QueueFree();
+                }
+                onStartShift?.Invoke();
+            };
+        };
+    }
+
+    private Texture2D ResolveAvatarTextureForWanted(string wantedName)
+    {
+        if (string.IsNullOrWhiteSpace(wantedName))
+            return null;
+
+        foreach (string folder in GetNpcFolders())
+        {
+            string passportPath = folder.PathJoin("passport.json");
+            if (!FileAccess.FileExists(passportPath))
+                continue;
+
+            try
+            {
+                using var f = FileAccess.Open(passportPath, FileAccess.ModeFlags.Read);
+                using JsonDocument doc = JsonDocument.Parse(f.GetAsText());
+                JsonElement root = doc.RootElement;
+                if (root.TryGetProperty("name", out JsonElement nameProp) &&
+                    string.Equals(nameProp.GetString()?.Trim(), wantedName.Trim(), StringComparison.OrdinalIgnoreCase) &&
+                    root.TryGetProperty("avatar_file", out JsonElement avProp))
+                {
+                    string avPath = avProp.GetString();
+                    if (!string.IsNullOrEmpty(avPath) && ResourceLoader.Exists(avPath))
+                    {
+                        return GD.Load<Texture2D>(avPath);
+                    }
+                }
+            }
+            catch
+            {
+                // Ignore malformed folder
+            }
+        }
+
+        return null;
+    }
+
+    /// <summary>
     /// Chạy sau khi nạp hồ sơ JSON của NPC thứ npcIndex và trước khi đối chiếu chéo.
     /// </summary>
     public virtual void OnBeforeNpcEnter(GameManager gameManager, int npcIndex, string folderPath)
     {
+        CurrentNpcFolderPath = folderPath ?? "";
         UpdateQueueCounter(npcIndex + 1, _totalNpcCount);
     }
 
@@ -481,6 +1043,75 @@ public partial class BaseDayLevel : Node2D
         }
 
         AddChild(outer);
+        _directiveOuter = outer;
+        _directiveVBox = vbox;
+    }
+
+    /// <summary>
+    /// Chèn biểu ngữ cảnh báo khẩn giữa ca (Mid-Shift Alert) vào Bảng Chỉ Thị tường
+    /// kèm hiệu ứng Tween rung + chớp đỏ (dùng cho biến cố giữa ca Day 10+).
+    /// </summary>
+    protected void ShowMidShiftAlertBanner(string alertText)
+    {
+        if (string.IsNullOrWhiteSpace(alertText) || _directiveVBox == null || !GodotObject.IsInstanceValid(_directiveVBox))
+            return;
+
+        if (_midShiftAlertPanel != null && GodotObject.IsInstanceValid(_midShiftAlertPanel))
+        {
+            _midShiftAlertPanel.QueueFree();
+            _midShiftAlertPanel = null;
+        }
+
+        FontFile bodyFont = GD.Load<FontFile>("res://Assets/Fonts/Font2.ttf");
+
+        var alertPanel = new PanelContainer { MouseFilter = Control.MouseFilterEnum.Ignore };
+        var alertStyle = new StyleBoxFlat
+        {
+            BgColor = AlertCrimson,
+            BorderColor = new Color(0.98f, 0.85f, 0.55f, 1.0f),
+            BorderWidthLeft = 2,
+            BorderWidthTop = 2,
+            BorderWidthRight = 2,
+            BorderWidthBottom = 2,
+            ContentMarginLeft = 8,
+            ContentMarginRight = 8,
+            ContentMarginTop = 3,
+            ContentMarginBottom = 3
+        };
+        alertPanel.AddThemeStyleboxOverride("panel", alertStyle);
+
+        var alertLabel = new Label
+        {
+            Text = alertText.Trim(),
+            AutowrapMode = TextServer.AutowrapMode.WordSmart,
+            MouseFilter = Control.MouseFilterEnum.Ignore
+        };
+        if (bodyFont != null) alertLabel.AddThemeFontOverride("font", bodyFont);
+        alertLabel.AddThemeFontSizeOverride("font_size", 11);
+        alertLabel.AddThemeColorOverride("font_color", new Color(0.99f, 0.95f, 0.86f, 1.0f));
+        alertPanel.AddChild(alertLabel);
+
+        _directiveVBox.AddChild(alertPanel);
+        _directiveVBox.MoveChild(alertPanel, Math.Min(2, _directiveVBox.GetChildCount() - 1));
+        _midShiftAlertPanel = alertPanel;
+
+        // Hiệu ứng Tween: Pop-in + rung bảng chỉ thị + nhấp nháy báo động đỏ
+        if (_directiveOuter != null && GodotObject.IsInstanceValid(_directiveOuter))
+        {
+            Vector2 basePos = _directiveOuter.Position;
+            Tween shakeTween = CreateTween();
+            shakeTween.SetParallel(false);
+            shakeTween.TweenProperty(_directiveOuter, "position", basePos + new Vector2(-7.0f, 0.0f), 0.05f);
+            shakeTween.TweenProperty(_directiveOuter, "position", basePos + new Vector2(7.0f, 0.0f), 0.05f);
+            shakeTween.TweenProperty(_directiveOuter, "position", basePos + new Vector2(-5.0f, 0.0f), 0.05f);
+            shakeTween.TweenProperty(_directiveOuter, "position", basePos + new Vector2(5.0f, 0.0f), 0.05f);
+            shakeTween.TweenProperty(_directiveOuter, "position", basePos, 0.06f);
+        }
+
+        Tween flashTween = CreateTween();
+        flashTween.SetLoops(3);
+        flashTween.TweenProperty(alertPanel, "modulate", new Color(1.25f, 0.72f, 0.72f, 1.0f), 0.16f);
+        flashTween.TweenProperty(alertPanel, "modulate", Colors.White, 0.16f);
     }
 
     protected void UpdateQueueCounter(int currentNumber, int totalCount)
@@ -847,6 +1478,382 @@ public partial class BaseDayLevel : Node2D
             AddUniqueDiscrepancy(
                 discrepancies,
                 $"Mã vân tay Đơn tị nạn '{fp}' không khớp chủng tộc '{gm.CurrentPassport.Species}' trên Hộ chiếu."
+            );
+        }
+    }
+
+    // =========================================================================
+    // BỘ HÀM KIỂM TRA LUẬT NÂNG CAO CHO DAY 9, DAY 10, DAY 11
+    // =========================================================================
+
+    /// <summary>
+    /// Kiểm tra ngày đi trên Vé tàu phải TRÙNG CHÍNH XÁC với ngày hiện tại trong game (Day 9+).
+    /// </summary>
+    protected static void ValidateTicketExactTravelDate(GameManager gm, List<string> discrepancies)
+    {
+        if (gm.CurrentTicket == null || string.IsNullOrWhiteSpace(gm.CurrentTicket.TravelDate))
+            return;
+
+        if (DateTime.TryParse(gm.CurrentTicket.TravelDate, out DateTime travelDate) &&
+            DateTime.TryParse(gm.CurrentGameDate, out DateTime gameDate))
+        {
+            if (travelDate.Date != gameDate.Date)
+            {
+                AddUniqueDiscrepancy(
+                    discrepancies,
+                    $"Vé tàu sai ngày khởi hành ({gm.CurrentTicket.TravelDate} phải đúng ngày {gm.CurrentGameDate})."
+                );
+            }
+        }
+    }
+
+    /// <summary>
+    /// Kiểm tra khớp Hạng vé (First/ECO) với Số ghế (A-xx dành cho First; B-xx/C-xx dành cho ECO).
+    /// </summary>
+    protected static void ValidateTicketSeatClassConsistency(GameManager gm, List<string> discrepancies)
+    {
+        if (gm.CurrentTicket == null)
+            return;
+
+        string ticketClass = (gm.CurrentTicket.TicketClass ?? "").Trim();
+        string seat = (gm.CurrentTicket.SeatNumber ?? "").Trim().ToUpperInvariant();
+        if (string.IsNullOrEmpty(seat))
+            return;
+
+        bool isFirstSeat = seat.StartsWith("A-", StringComparison.OrdinalIgnoreCase);
+        bool isEcoSeat = seat.StartsWith("B-", StringComparison.OrdinalIgnoreCase) ||
+                         seat.StartsWith("C-", StringComparison.OrdinalIgnoreCase);
+
+        if (ticketClass.Equals("First", StringComparison.OrdinalIgnoreCase) && !isFirstSeat)
+        {
+            AddUniqueDiscrepancy(
+                discrepancies,
+                $"Vé hạng FIRST nhưng ghi số ghế '{seat}' (hạng FIRST phải ngồi ghế dãy A-xx)."
+            );
+        }
+        else if (ticketClass.Equals("ECO", StringComparison.OrdinalIgnoreCase) && !isEcoSeat)
+        {
+            AddUniqueDiscrepancy(
+                discrepancies,
+                $"Vé hạng ECO nhưng ghi số ghế '{seat}' (hạng ECO chỉ được ngồi ghế dãy B-xx / C-xx)."
+            );
+        }
+    }
+
+    /// <summary>
+    /// Chặn các tuyến tàu đang bị phong tỏa / đình chỉ trong ngày (ví dụ TRANS-04 hoặc EXPRESS-25).
+    /// </summary>
+    protected static void ValidateSuspendedTrains(
+        GameManager gm,
+        List<string> discrepancies,
+        IEnumerable<string> suspendedTrains)
+    {
+        if (gm.CurrentTicket == null || suspendedTrains == null)
+            return;
+
+        string trainId = (gm.CurrentTicket.TrainId ?? "").Trim();
+        if (string.IsNullOrEmpty(trainId))
+            return;
+
+        foreach (string suspended in suspendedTrains)
+        {
+            if (!string.IsNullOrWhiteSpace(suspended) &&
+                trainId.Contains(suspended.Trim(), StringComparison.OrdinalIgnoreCase))
+            {
+                AddUniqueDiscrepancy(
+                    discrepancies,
+                    $"Tuyến tàu '{trainId}' đang bị ĐÌNH CHỈ / PHONG TỎA theo chỉ thị hôm nay."
+                );
+                return;
+            }
+        }
+    }
+
+    /// <summary>
+    /// Kiểm tra logic ngày cấp (issue_date <= gameDate và < expiry_date) và tuổi tối thiểu (mặc định 18 tuổi).
+    /// </summary>
+    protected static void ValidateDocumentChronologyAndMinAge(
+        GameManager gm,
+        List<string> discrepancies,
+        int minAgeYears = 18,
+        bool allowSupportingDocExceptionForMinor = true)
+    {
+        if (!DateTime.TryParse(gm.CurrentGameDate, out DateTime gameDate))
+            return;
+
+        // 1. Kiểm tra độ tuổi từ ngày sinh trên Hộ chiếu
+        if (gm.CurrentPassport != null &&
+            DateTime.TryParse(gm.CurrentPassport.BirthDate, out DateTime birthDate))
+        {
+            if (birthDate.Date > gameDate.Date)
+            {
+                AddUniqueDiscrepancy(
+                    discrepancies,
+                    $"Ngày sinh trên Hộ chiếu không hợp lệ ({gm.CurrentPassport.BirthDate} > {gm.CurrentGameDate})."
+                );
+            }
+            else if (minAgeYears > 0)
+            {
+                int age = gameDate.Year - birthDate.Year;
+                if (birthDate.Date > gameDate.Date.AddYears(-age))
+                    age--;
+
+                bool hasException = allowSupportingDocExceptionForMinor &&
+                                    (gm.CurrentAsylumPaper != null || gm.CurrentDiplomatAuth != null);
+                if (age < minAgeYears && !hasException)
+                {
+                    AddUniqueDiscrepancy(
+                        discrepancies,
+                        $"Công dân chưa đủ {minAgeYears} tuổi ({age} tuổi, sinh {gm.CurrentPassport.BirthDate}) và không có giấy bảo hộ/ngoại giao/tị nạn."
+                    );
+                }
+            }
+        }
+
+        // 2. Kiểm tra ngày cấp Đơn tị nạn
+        if (gm.CurrentAsylumPaper != null &&
+            DateTime.TryParse(gm.CurrentAsylumPaper.issue_date, out DateTime asylumIssue))
+        {
+            if (asylumIssue.Date > gameDate.Date)
+            {
+                AddUniqueDiscrepancy(
+                    discrepancies,
+                    $"Ngày cấp Đơn tị nạn ở tương lai ({gm.CurrentAsylumPaper.issue_date} > {gm.CurrentGameDate})."
+                );
+            }
+            if (DateTime.TryParse(gm.CurrentAsylumPaper.expiry_date, out DateTime asylumExp) &&
+                asylumIssue.Date >= asylumExp.Date)
+            {
+                AddUniqueDiscrepancy(
+                    discrepancies,
+                    $"Ngày cấp Đơn tị nạn ({gm.CurrentAsylumPaper.issue_date}) không hợp lệ so với ngày hết hạn ({gm.CurrentAsylumPaper.expiry_date})."
+                );
+            }
+        }
+
+        // 3. Kiểm tra ngày cấp Giấy ngoại giao
+        if (gm.CurrentDiplomatAuth != null &&
+            DateTime.TryParse(gm.CurrentDiplomatAuth.IssueDate, out DateTime dipIssue))
+        {
+            if (dipIssue.Date > gameDate.Date)
+            {
+                AddUniqueDiscrepancy(
+                    discrepancies,
+                    $"Ngày cấp Giấy ngoại giao ở tương lai ({gm.CurrentDiplomatAuth.IssueDate} > {gm.CurrentGameDate})."
+                );
+            }
+            if (DateTime.TryParse(gm.CurrentDiplomatAuth.ExpiryDate, out DateTime dipExp) &&
+                dipIssue.Date >= dipExp.Date)
+            {
+                AddUniqueDiscrepancy(
+                    discrepancies,
+                    $"Ngày cấp Giấy ngoại giao ({gm.CurrentDiplomatAuth.IssueDate}) không hợp lệ so với ngày hết hạn ({gm.CurrentDiplomatAuth.ExpiryDate})."
+                );
+            }
+        }
+    }
+
+    /// <summary>
+    /// Xác định xem NPC có đặc quyền ngoại giao đầy đủ hay không (FULL IMMUNITY + cấp High Envoy / Ambassador / Envoy / Consul).
+    /// </summary>
+    protected static bool HasFullDiplomaticPrivilege(GameManager gm)
+    {
+        if (gm.CurrentDiplomatAuth == null)
+            return false;
+
+        string immunity = (gm.CurrentDiplomatAuth.Immunity ?? "").Trim();
+        string rank = (gm.CurrentDiplomatAuth.MissionRank ?? "").Trim();
+
+        bool hasFullImmunity =
+            immunity.Contains("FULL", StringComparison.OrdinalIgnoreCase) &&
+            !immunity.Contains("LIMITED", StringComparison.OrdinalIgnoreCase) &&
+            !immunity.Contains("NONE", StringComparison.OrdinalIgnoreCase);
+
+        bool isRestrictedLowRank =
+            rank.Contains("Observer", StringComparison.OrdinalIgnoreCase) ||
+            rank.Contains("Attaché", StringComparison.OrdinalIgnoreCase) ||
+            rank.Contains("Attache", StringComparison.OrdinalIgnoreCase) ||
+            rank.Contains("Clerk", StringComparison.OrdinalIgnoreCase);
+
+        return hasFullImmunity && !isRestrictedLowRank;
+    }
+
+    /// <summary>
+    /// Kiểm tra đặc quyền Ngoại giao (Day 10+): Chỉ FULL IMMUNITY (không phải Observer/Attaché) mới được đi vé FIRST hoặc qua lệnh cấm vận.
+    /// </summary>
+    protected static void ValidateDiplomatImmunityPrivileges(
+        GameManager gm,
+        List<string> discrepancies,
+        string embargoedCountry = null)
+    {
+        bool hasFullPrivilege = HasFullDiplomaticPrivilege(gm);
+
+        if (gm.CurrentTicket != null)
+        {
+            string ticketClass = (gm.CurrentTicket.TicketClass ?? "").Trim();
+            if (ticketClass.Equals("First", StringComparison.OrdinalIgnoreCase) && !hasFullPrivilege)
+            {
+                string detail = gm.CurrentDiplomatAuth == null
+                    ? "Vé tàu hạng FIRST yêu cầu Giấy ngoại giao có FULL IMMUNITY."
+                    : $"Giấy ngoại giao cấp '{gm.CurrentDiplomatAuth.MissionRank}' ({gm.CurrentDiplomatAuth.Immunity}) không đủ đặc quyền đi vé hạng FIRST.";
+                AddUniqueDiscrepancy(discrepancies, detail);
+            }
+        }
+
+        if (!string.IsNullOrWhiteSpace(embargoedCountry) && gm.CurrentPassport != null)
+        {
+            string country = gm.CurrentPassport.IssuingCountry ?? "";
+            if (country.Contains(embargoedCountry, StringComparison.OrdinalIgnoreCase) && !hasFullPrivilege)
+            {
+                AddUniqueDiscrepancy(
+                    discrepancies,
+                    $"Lệnh cấm vận '{embargoedCountry}': Bắt buộc có Giấy ngoại giao FULL IMMUNITY (cấp cao)."
+                );
+            }
+        }
+    }
+
+    /// <summary>
+    /// Sàng lọc lý do tị nạn được chấp nhận và chặn công dân các nước hòa bình nộp đơn xin tị nạn (Day 10+).
+    /// </summary>
+    protected static void ValidateAsylumReasonsAndPeacefulNations(
+        GameManager gm,
+        List<string> discrepancies,
+        string[] allowedReasons,
+        string[] peacefulNations)
+    {
+        if (gm.CurrentAsylumPaper == null)
+            return;
+
+        string reason = (gm.CurrentAsylumPaper.reason_for_asylum ?? "").Trim();
+        if (allowedReasons != null && allowedReasons.Length > 0)
+        {
+            bool matched = false;
+            foreach (string allowed in allowedReasons)
+            {
+                if (!string.IsNullOrWhiteSpace(allowed) &&
+                    reason.Equals(allowed.Trim(), StringComparison.OrdinalIgnoreCase))
+                {
+                    matched = true;
+                    break;
+                }
+            }
+
+            if (!matched)
+            {
+                AddUniqueDiscrepancy(
+                    discrepancies,
+                    $"Lý do xin tị nạn '{reason}' không thuộc diện được tiếp nhận theo chỉ thị hôm nay."
+                );
+            }
+        }
+
+        if (gm.CurrentPassport != null && peacefulNations != null && peacefulNations.Length > 0)
+        {
+            string country = gm.CurrentPassport.IssuingCountry ?? "";
+            foreach (string nation in peacefulNations)
+            {
+                if (!string.IsNullOrWhiteSpace(nation) &&
+                    country.Contains(nation.Trim(), StringComparison.OrdinalIgnoreCase))
+                {
+                    AddUniqueDiscrepancy(
+                        discrepancies,
+                        $"Quốc gia '{country}' thuộc diện hòa bình — không chấp nhận Đơn xin tị nạn từ công dân nước này."
+                    );
+                    break;
+                }
+            }
+        }
+    }
+
+    /// <summary>
+    /// Kiểm tra xem thư mục NPC hiện tại có được đánh dấu là kẻ mạo danh ảnh mặt (Impostor Face) hay không.
+    /// </summary>
+    protected bool IsImpostorFolder(string folderPath)
+    {
+        if (string.IsNullOrWhiteSpace(folderPath) || ImpostorFolders == null || ImpostorFolders.Length == 0)
+            return false;
+
+        string normalized = folderPath.Trim().Replace("\\", "/");
+        foreach (string impostor in ImpostorFolders)
+        {
+            if (string.IsNullOrWhiteSpace(impostor))
+                continue;
+
+            string normImpostor = impostor.Trim().Replace("\\", "/");
+            if (normalized.Equals(normImpostor, StringComparison.OrdinalIgnoreCase) ||
+                normalized.EndsWith("/" + normImpostor, StringComparison.OrdinalIgnoreCase))
+            {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    protected void ValidateImpostorFaceMismatch(GameManager gm, List<string> discrepancies, string folderPath)
+    {
+        if (IsImpostorFolder(folderPath))
+        {
+            AddUniqueDiscrepancy(
+                discrepancies,
+                "MẠO DANH NHÂN THÂN: Ảnh chân dung trên Hộ chiếu KHÔNG KHỚP với khuôn mặt người đứng trước quầy!"
+            );
+        }
+    }
+
+    /// <summary>
+    /// Kiểm tra ký tự cuối cùng của Document ID (XXX-NNNN-X) phải khớp chữ cái đầu của Tên (First Name) trên Hộ chiếu (Day 11).
+    /// </summary>
+    protected static void ValidateDocumentIdLastCharMatchesFirstName(GameManager gm, List<string> discrepancies)
+    {
+        if (gm.CurrentPassport == null)
+            return;
+
+        string passId = (gm.CurrentPassport.DocumentId ?? "").Trim().ToUpperInvariant();
+        string name = (gm.CurrentPassport.Name ?? "").Trim().ToUpperInvariant();
+
+        if (!DocIdFormatRegex.IsMatch(passId) || string.IsNullOrEmpty(name))
+            return;
+
+        char expectedInitial = name[0];
+        char actualLastChar = passId[passId.Length - 1];
+        if (actualLastChar != expectedInitial)
+        {
+            AddUniqueDiscrepancy(
+                discrepancies,
+                $"Sai ký tự kiểm chứng cuối Document ID '{passId}' (phải kết thúc bằng '{expectedInitial}' theo tên '{gm.CurrentPassport.Name}')."
+            );
+        }
+    }
+
+    /// <summary>
+    /// Kiểm tra Document ID có nằm trong danh sách hộ chiếu bị đánh cắp (StolenDocumentIds) hay không.
+    /// </summary>
+    protected bool IsStolenDocumentId(string documentId)
+    {
+        if (string.IsNullOrWhiteSpace(documentId) || StolenDocumentIds == null || StolenDocumentIds.Length == 0)
+            return false;
+
+        string trimmed = documentId.Trim();
+        foreach (string stolen in StolenDocumentIds)
+        {
+            if (string.Equals(trimmed, stolen?.Trim(), StringComparison.OrdinalIgnoreCase))
+                return true;
+        }
+        return false;
+    }
+
+    protected void ValidateStolenDocumentIds(GameManager gm, List<string> discrepancies)
+    {
+        if (gm.CurrentPassport == null)
+            return;
+
+        string passId = (gm.CurrentPassport.DocumentId ?? "").Trim();
+        if (IsStolenDocumentId(passId))
+        {
+            AddUniqueDiscrepancy(
+                discrepancies,
+                $"HỘ CHIẾU ĐÁNH CẮP: Mã '{passId}' nằm trong danh sách hộ chiếu bị báo mất cắp khẩn cấp!"
             );
         }
     }

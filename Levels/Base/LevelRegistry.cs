@@ -1,6 +1,7 @@
 namespace Game.Levels;
 
 using Godot;
+using System.Collections.Generic;
 
 /// <summary>
 /// Tự động tìm và khởi tạo màn chơi tương ứng với số ngày hiện tại theo quy ước:
@@ -14,6 +15,28 @@ public static class LevelRegistry
     public static string GetLevelScenePath(int dayNumber)
     {
         return $"{LevelsRoot}/Day{dayNumber}/Day{dayNumber}Level.tscn";
+    }
+
+    /// <summary>
+    /// Quét danh sách các ngày chơi đang tồn tại trong res://Levels/Day{N}/Day{N}Level.tscn.
+    /// </summary>
+    public static int[] GetAvailableDays(int maxScanDay = 20)
+    {
+        var days = new List<int>();
+        for (int day = 1; day <= maxScanDay; day++)
+        {
+            if (ResourceLoader.Exists(GetLevelScenePath(day)))
+            {
+                days.Add(day);
+            }
+        }
+
+        if (days.Count == 0)
+        {
+            days.Add(1);
+        }
+
+        return days.ToArray();
     }
 
     /// <summary>

@@ -1,0 +1,11 @@
+{
+    "document_type":  "train_ticket",
+    "document_id":  "SYL-1114-H",
+    "passenger_name":  "Elowen Hart",
+    "train_id":  "EXPRESS-19",
+    "travel_date":  "2130-01-11",
+    "class":  "ECO",
+    "seat":  "A-07",
+    "is_valid":  "true",
+    "error_note":  ""
+}
