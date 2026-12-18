@@ -1,0 +1,11 @@
+{
+    "travel_date":  "2130-01-12",
+    "error_note":  "",
+    "document_type":  "train_ticket",
+    "document_id":  "SYL-9024-I",
+    "is_valid":  "true",
+    "passenger_name":  "Isadora Lune",
+    "class":  "FIRST",
+    "seat":  "A-05",
+    "train_id":  "EXPRESS-02"
+}

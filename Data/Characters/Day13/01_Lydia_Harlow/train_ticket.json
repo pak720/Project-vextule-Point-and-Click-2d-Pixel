@@ -1,0 +1,11 @@
+{
+    "travel_date":  "2130-01-13",
+    "error_note":  "",
+    "document_type":  "train_ticket",
+    "document_id":  "ELD-2104-L",
+    "is_valid":  "true",
+    "passenger_name":  "Lydia Harlow",
+    "class":  "ECO",
+    "seat":  "B-03",
+    "train_id":  "EXPRESS-05"
+}

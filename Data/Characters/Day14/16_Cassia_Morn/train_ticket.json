@@ -1,0 +1,11 @@
+{
+    "travel_date":  "2130-01-15",
+    "error_note":  "",
+    "document_type":  "train_ticket",
+    "document_id":  "KUS-8419-C",
+    "is_valid":  "true",
+    "passenger_name":  "Cassia Morn",
+    "class":  "ECO",
+    "seat":  "B-25",
+    "train_id":  "EXPRESS-18"
+}

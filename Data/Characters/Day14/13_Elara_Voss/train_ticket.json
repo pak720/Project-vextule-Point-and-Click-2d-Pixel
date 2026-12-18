@@ -1,0 +1,11 @@
+{
+    "travel_date":  "2130-01-14",
+    "error_note":  "",
+    "document_type":  "train_ticket",
+    "document_id":  "SYL-6021-E",
+    "is_valid":  "true",
+    "passenger_name":  "Elara Voss",
+    "class":  "ECO",
+    "seat":  "B-13",
+    "train_id":  "EXPRESS-16"
+}

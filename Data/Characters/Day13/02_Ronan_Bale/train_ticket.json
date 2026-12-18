@@ -1,0 +1,11 @@
+{
+    "travel_date":  "2130-01-14",
+    "error_note":  "",
+    "document_type":  "train_ticket",
+    "document_id":  "KUS-5091-R",
+    "is_valid":  "true",
+    "passenger_name":  "Ronan Bale",
+    "class":  "ECO",
+    "seat":  "C-12",
+    "train_id":  "TRANS-02"
+}

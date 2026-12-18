@@ -1,0 +1,13 @@
+{
+    "avatar_file":  "res://Assets/Sprites/Characters/arthur_pendelton_avatar.png",
+    "species":  "human",
+    "error_note":  "",
+    "document_type":  "passport",
+    "document_id":  "KUP-7540-J",
+    "is_valid":  "true",
+    "birth_date":  "2097-03-27",
+    "name":  "Jorin West",
+    "issuing_country":  "Kuseropia Repubationtopia",
+    "gender":  "M",
+    "expiry_date":  "2138-04-12"
+}

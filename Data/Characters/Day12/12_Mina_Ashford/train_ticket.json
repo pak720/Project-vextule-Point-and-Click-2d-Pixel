@@ -1,0 +1,11 @@
+{
+    "travel_date":  "2130-01-12",
+    "error_note":  "",
+    "document_type":  "train_ticket",
+    "document_id":  "OTH-2291-M",
+    "is_valid":  "true",
+    "passenger_name":  "Mina Ashford",
+    "class":  "ECO",
+    "seat":  "B-27",
+    "train_id":  "EXPRESS-19"
+}

@@ -1,0 +1,11 @@
+{
+    "travel_date":  "2130-01-14",
+    "error_note":  "",
+    "document_type":  "train_ticket",
+    "document_id":  "KHA-7704-M",
+    "is_valid":  "true",
+    "passenger_name":  "Marek Tusk",
+    "class":  "FIRST",
+    "seat":  "A-08",
+    "train_id":  "EXPRESS-02"
+}

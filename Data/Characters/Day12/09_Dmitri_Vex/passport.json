@@ -1,0 +1,13 @@
+{
+    "avatar_file":  "res://Assets/Sprites/Characters/viktor_morozov_avatar.png",
+    "species":  "human",
+    "error_note":  "",
+    "document_type":  "passport",
+    "document_id":  "KUS-6601-D",
+    "is_valid":  "true",
+    "birth_date":  "2096-05-30",
+    "name":  "Dmitri Vex",
+    "issuing_country":  "Kusestan",
+    "gender":  "M",
+    "expiry_date":  "2136-06-12"
+}

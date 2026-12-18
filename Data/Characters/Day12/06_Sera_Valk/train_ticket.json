@@ -1,0 +1,11 @@
+{
+    "travel_date":  "2130-01-12",
+    "error_note":  "",
+    "document_type":  "train_ticket",
+    "document_id":  "KUP-6219-S",
+    "is_valid":  "true",
+    "passenger_name":  "Sera Valk",
+    "class":  "ECO",
+    "seat":  "B-19",
+    "train_id":  "EXPRESS-11"
+}

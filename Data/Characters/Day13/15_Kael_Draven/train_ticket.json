@@ -1,0 +1,11 @@
+{
+    "travel_date":  "2130-01-13",
+    "error_note":  "",
+    "document_type":  "train_ticket",
+    "document_id":  "OTH-9921-K",
+    "is_valid":  "true",
+    "passenger_name":  "Kael Draven",
+    "class":  "FIRST",
+    "seat":  "A-07",
+    "train_id":  "EXPRESS-06"
+}

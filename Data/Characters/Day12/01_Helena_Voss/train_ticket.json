@@ -1,0 +1,11 @@
+{
+    "travel_date":  "2130-01-12",
+    "error_note":  "",
+    "document_type":  "train_ticket",
+    "document_id":  "SYL-4102-H",
+    "is_valid":  "true",
+    "passenger_name":  "Helena Voss",
+    "class":  "ECO",
+    "seat":  "B-04",
+    "train_id":  "EXPRESS-08"
+}

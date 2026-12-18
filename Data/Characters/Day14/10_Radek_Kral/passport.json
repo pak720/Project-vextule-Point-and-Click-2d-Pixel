@@ -1,0 +1,13 @@
+{
+    "avatar_file":  "res://Assets/Sprites/Characters/aleksei_volkov_avatar.png",
+    "species":  "human",
+    "error_note":  "",
+    "document_type":  "passport",
+    "document_id":  "KHA-1192-R",
+    "is_valid":  "true",
+    "birth_date":  "2094-05-03",
+    "name":  "Radek Kral",
+    "issuing_country":  "Khanate",
+    "gender":  "M",
+    "expiry_date":  "2137-06-15"
+}

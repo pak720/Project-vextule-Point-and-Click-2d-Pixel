@@ -1,0 +1,11 @@
+{
+    "travel_date":  "2130-01-14",
+    "error_note":  "",
+    "document_type":  "train_ticket",
+    "document_id":  "SYL-2041-V",
+    "is_valid":  "true",
+    "passenger_name":  "Vera Lind",
+    "class":  "ECO",
+    "seat":  "B-05",
+    "train_id":  "EXPRESS-04"
+}

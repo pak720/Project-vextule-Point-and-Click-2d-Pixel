@@ -1,0 +1,13 @@
+{
+    "avatar_file":  "res://Assets/Sprites/Characters/lila_moonwhisper_avatar.png",
+    "species":  "human",
+    "error_note":  "",
+    "document_type":  "passport",
+    "document_id":  "ELD-2104-L",
+    "is_valid":  "true",
+    "birth_date":  "2098-03-14",
+    "name":  "Lydia Harlow",
+    "issuing_country":  "Eldoria",
+    "gender":  "F",
+    "expiry_date":  "2136-06-15"
+}

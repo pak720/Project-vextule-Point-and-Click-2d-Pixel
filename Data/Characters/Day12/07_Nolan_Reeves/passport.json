@@ -1,0 +1,13 @@
+{
+    "avatar_file":  "res://Assets/Sprites/Characters/marcus_sterling_avatar.png",
+    "species":  "human",
+    "error_note":  "",
+    "document_type":  "passport",
+    "document_id":  "ELD-5510-N",
+    "is_valid":  "true",
+    "birth_date":  "2099-07-14",
+    "name":  "Nolan Reeves",
+    "issuing_country":  "Eldoria",
+    "gender":  "M",
+    "expiry_date":  "2137-02-22"
+}

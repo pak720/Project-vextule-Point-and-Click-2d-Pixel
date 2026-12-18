@@ -16,7 +16,7 @@ public partial class MainMenuController : Control
 
     [ExportGroup("Công cụ Test (Dev Skip Day)")]
     [Export] private bool _enableDevDaySkip = true;
-    [Export] private int _devMaxDay = 5;
+    [Export] private int _devMaxDay = 14;
 
     public override void _Ready()
     {

@@ -1,0 +1,13 @@
+{
+    "avatar_file":  "res://Assets/Sprites/Characters/lyra_vance_solis_avatar.png",
+    "species":  "elf",
+    "error_note":  "",
+    "document_type":  "passport",
+    "document_id":  "ELD-0001-A",
+    "is_valid":  "true",
+    "birth_date":  "2099-12-01",
+    "name":  "Aria Dawn",
+    "issuing_country":  "Eldoria",
+    "gender":  "F",
+    "expiry_date":  "2129-12-31"
+}

@@ -1,0 +1,11 @@
+{
+    "travel_date":  "2130-01-13",
+    "error_note":  "",
+    "document_type":  "train_ticket",
+    "document_id":  "KUS-1940-V",
+    "is_valid":  "true",
+    "passenger_name":  "Vance Orlov",
+    "class":  "ECO",
+    "seat":  "C-16",
+    "train_id":  "TRANS-04"
+}

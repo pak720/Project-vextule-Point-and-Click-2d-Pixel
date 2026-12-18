@@ -1,0 +1,11 @@
+{
+    "travel_date":  "2130-01-12",
+    "error_note":  "",
+    "document_type":  "train_ticket",
+    "document_id":  "KHA-7712-B",
+    "is_valid":  "true",
+    "passenger_name":  "Bram Ironhelm",
+    "class":  "ECO",
+    "seat":  "B-22",
+    "train_id":  "EXPRESS-25"
+}

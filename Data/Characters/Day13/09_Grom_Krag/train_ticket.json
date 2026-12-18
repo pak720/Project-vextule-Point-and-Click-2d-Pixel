@@ -1,0 +1,11 @@
+{
+    "travel_date":  "2130-01-13",
+    "error_note":  "",
+    "document_type":  "train_ticket",
+    "document_id":  "KHA-4482-G",
+    "is_valid":  "true",
+    "passenger_name":  "Grom Krag",
+    "class":  "ECO",
+    "seat":  "C-21",
+    "train_id":  "TRANS-05"
+}

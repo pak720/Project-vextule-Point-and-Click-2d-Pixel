@@ -1,0 +1,13 @@
+{
+    "avatar_file":  "res://Assets/Sprites/Characters/ragnar_bloodtusk_avatar.png",
+    "species":  "orc",
+    "error_note":  "",
+    "document_type":  "passport",
+    "document_id":  "KHA-3190-V",
+    "is_valid":  "true",
+    "birth_date":  "2093-04-04",
+    "name":  "Varok Dusk",
+    "issuing_country":  "Khanate",
+    "gender":  "M",
+    "expiry_date":  "2136-10-10"
+}

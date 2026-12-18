@@ -1,0 +1,11 @@
+{
+    "travel_date":  "2130-01-14",
+    "error_note":  "",
+    "document_type":  "train_ticket",
+    "document_id":  "KUP-6612-H",
+    "is_valid":  "true",
+    "passenger_name":  "Henrik Sol",
+    "class":  "ECO",
+    "seat":  "C-06",
+    "train_id":  "EXPRESS-09"
+}

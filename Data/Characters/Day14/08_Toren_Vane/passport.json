@@ -1,0 +1,13 @@
+{
+    "avatar_file":  "res://Assets/Sprites/Characters/elowen_starweaver_avatar.png",
+    "species":  "elf",
+    "error_note":  "",
+    "document_type":  "passport",
+    "document_id":  "SYL-4418-T",
+    "is_valid":  "true",
+    "birth_date":  "2101-01-09",
+    "name":  "Toren Vane",
+    "issuing_country":  "Sylvaria",
+    "gender":  "F",
+    "expiry_date":  "2130-01-13"
+}

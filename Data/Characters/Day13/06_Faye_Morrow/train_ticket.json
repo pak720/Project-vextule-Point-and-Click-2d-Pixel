@@ -1,0 +1,11 @@
+{
+    "travel_date":  "2130-01-13",
+    "error_note":  "",
+    "document_type":  "train_ticket",
+    "document_id":  "KHA-6120-F",
+    "is_valid":  "true",
+    "passenger_name":  "Faye Morrow",
+    "class":  "FIRST",
+    "seat":  "A-06",
+    "train_id":  "EXPRESS-02"
+}

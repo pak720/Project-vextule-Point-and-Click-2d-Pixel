@@ -1,0 +1,11 @@
+{
+    "travel_date":  "2130-01-12",
+    "error_note":  "",
+    "document_type":  "train_ticket",
+    "document_id":  "KUS-7315-K",
+    "is_valid":  "true",
+    "passenger_name":  "Klara Solis",
+    "class":  "ECO",
+    "seat":  "B-09",
+    "train_id":  "EXPRESS-14"
+}
