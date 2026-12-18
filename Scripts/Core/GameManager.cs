@@ -258,10 +258,17 @@ public partial class GameManager : Node2D
                     _passportDocument.LoadPassportFromJson(fullPath);
                 }
                 
-                // Đồng bộ ảnh NPC đứng quầy dựa trên Avatar của Passport (tự động fallback đồng bộ nếu chưa có sprite riêng)
-                string npcImagePath = !string.IsNullOrEmpty(CurrentPassport.AvatarFile)
-                    ? CurrentPassport.AvatarFile.Replace("_avatar.png", ".png")
-                    : null;
+                // Đồng bộ ảnh NPC đứng quầy: ưu tiên booth_sprite nếu JSON khai báo (dùng cho ca mạo danh),
+                // ngược lại lấy từ avatar_file của Passport (tự động fallback đồng bộ nếu chưa có sprite riêng)
+                string npcImagePath = null;
+                if (!string.IsNullOrEmpty(CurrentPassport.BoothSprite) && ResourceLoader.Exists(CurrentPassport.BoothSprite))
+                {
+                    npcImagePath = CurrentPassport.BoothSprite;
+                }
+                else if (!string.IsNullOrEmpty(CurrentPassport.AvatarFile))
+                {
+                    npcImagePath = CurrentPassport.AvatarFile.Replace("_avatar.png", ".png");
+                }
 
                 if (string.IsNullOrEmpty(npcImagePath) || !ResourceLoader.Exists(npcImagePath))
                 {
@@ -397,6 +404,12 @@ public partial class GameManager : Node2D
             }
         }
 
+        // Kiểm tra chéo ảnh chân dung trên Hộ chiếu với khuôn mặt NPC đang đứng ngoài quầy
+        if (IsPortraitTextureMismatch(_npcVisual?.Texture, _passportDocument?.AvatarRect?.Texture))
+        {
+            AddDiscrepancy("Mạo danh nhân dạng: Ảnh chân dung trên Hộ chiếu không khớp với khuôn mặt hành khách tại quầy.");
+        }
+
         // Kiểm tra cờ is_valid / error_note khai báo trong hồ sơ JSON (ví dụ: thiếu giấy tờ bắt buộc)
         foreach (var kvp in LoadedDocuments)
         {
@@ -429,6 +442,37 @@ public partial class GameManager : Node2D
         }
 
         PrintValidationSummary();
+    }
+
+    /// <summary>
+    /// So sánh texture NPC đứng quầy với ảnh Avatar trên Hộ chiếu bằng tên nhân vật chuẩn hóa
+    /// (ví dụ: "ragnar_bloodtusk.png" vs "julian_thorne_avatar.png" -> true = lệch ảnh).
+    /// </summary>
+    public static bool IsPortraitTextureMismatch(Texture2D npcTexture, Texture2D avatarTexture)
+    {
+        string npcKey = ExtractCharacterKey(npcTexture);
+        string avatarKey = ExtractCharacterKey(avatarTexture);
+
+        if (string.IsNullOrEmpty(npcKey) || string.IsNullOrEmpty(avatarKey))
+            return false;
+
+        // Bỏ qua nếu avatar dùng ảnh fallback toàn trang passport.png
+        if (avatarKey == "passport")
+            return false;
+
+        return !string.Equals(npcKey, avatarKey, StringComparison.OrdinalIgnoreCase);
+    }
+
+    public static string ExtractCharacterKey(Texture2D tex)
+    {
+        string path = tex?.ResourcePath;
+        if (string.IsNullOrWhiteSpace(path))
+            return "";
+
+        string baseName = Path.GetFileNameWithoutExtension(path).Trim().ToLowerInvariant();
+        if (baseName.EndsWith("_avatar"))
+            baseName = baseName.Substring(0, baseName.Length - "_avatar".Length);
+        return baseName;
     }
 
     private static bool IsMarkedInvalid(JsonElement validProp)

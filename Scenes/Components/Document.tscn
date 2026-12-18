@@ -40,7 +40,7 @@ offset_left = -120.0
 offset_top = 28.0
 offset_right = -52.0
 offset_bottom = 122.0
-mouse_filter = 0
+mouse_filter = 2
 expand_mode = 1
 stretch_mode = 6
 

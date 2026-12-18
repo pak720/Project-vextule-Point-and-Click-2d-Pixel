@@ -113,9 +113,6 @@ public partial class Day14Level : LateGameDayLevel
         ValidateDiplomatSealAndImmunity(gameManager, discrepancies, requireFullImmunity: true);
         ValidateAsylumDeepCheck(gameManager, discrepancies);
 
-        if (CurrentNpcHasFaceMismatch)
-            AddUnique(discrepancies, "Mạo danh nhân dạng: Khuôn mặt NPC tại quầy KHÔNG khớp ảnh trên Hộ chiếu.");
-
         if (IsAliasFugitive(gameManager))
             AddUnique(discrepancies, $"KẺ ĐÁNH BOM TRUY NÃ ẨN DANH (Vân tay {AliasFugitiveFingerprint})!");
     }

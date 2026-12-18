@@ -37,11 +37,13 @@ public partial class DiscrepancyInspector : Node2D
 
     private class Target
     {
-        public string Id;        // vd: "passport/NameLabel", "system/DateBoard", "npc/Portrait"
+        public string Id;        // vd: "passport/NameLabel", "system/DateBoard", "npc/Portrait", "passport/AvatarRect"
         public string Text;      // nội dung hiển thị (nếu là Label)
+        public string TagLabel;  // nhãn nhỏ hiện góc khung cho ảnh/sprite (vd: "NPC PORTRAIT", "PASSPORT PHOTO")
         public bool IsSprite;    // true nếu là ảnh/bảng ngày (không phủ nền đục che mất hình)
+        public Texture2D Texture;// texture gốc để đối chiếu trực tiếp chân dung NPC <-> ảnh Hộ chiếu <-> ảnh Truy nã
         public Node2D OwnerNode; // dùng để rung khi phát hiện lỗi
-        public Rect2 Rect;       // vùng trong tọa độ local của DiscrepancyInspector
+        public Rect2 Rect;       // vùng trong tọa độ màn hình (CanvasLayer)
     }
 
     private static readonly string[] DocPaths =
@@ -55,8 +57,10 @@ public partial class DiscrepancyInspector : Node2D
     // Assets & UI
     private Font _pixelFont;
     private Texture2D _texIdle, _texHover, _texActive, _texActiveHover;
+    private Texture2D _iconAlert, _iconOk;
     private CanvasLayer _ui;
     private ColorRect _dim;
+    private Control _drawOverlay;
     private TextureButton _inspectButton;
     private Label _modeLabel;
     private Button _interrogateButton;
@@ -85,6 +89,8 @@ public partial class DiscrepancyInspector : Node2D
         _texHover = Tex("btn_inspect_hover.png");
         _texActive = Tex("btn_inspect_active.png");
         _texActiveHover = Tex("btn_inspect_active_hover.png");
+        _iconAlert = Tex("icon_alert.png");
+        _iconOk = Tex("icon_ok.png");
 
         // Ẩn nút placeholder cũ ở góc dưới phải để dùng nút ! mới đúng vị trí đó
         var oldBtn = GetNodeOrNull<CanvasItem>("../Button (Placeholder)");
@@ -124,6 +130,16 @@ public partial class DiscrepancyInspector : Node2D
         };
         _dim.SetAnchorsPreset(Control.LayoutPreset.FullRect);
         _ui.AddChild(_dim);
+
+        // Lớp vẽ overlay nằm TRÊN _dim (và trên Wall HUD) để khung soi, đường nối & tag luôn sáng rõ
+        _drawOverlay = new Control
+        {
+            MouseFilter = Control.MouseFilterEnum.Ignore,
+            TextureFilter = TextureFilterEnum.Nearest
+        };
+        _drawOverlay.SetAnchorsPreset(Control.LayoutPreset.FullRect);
+        _drawOverlay.Draw += DrawInspectOverlay;
+        _ui.AddChild(_drawOverlay);
 
         // Nút đỏ ! / X góc dưới phải (giống Papers, Please)
         _inspectButton = new TextureButton
@@ -239,7 +255,12 @@ public partial class DiscrepancyInspector : Node2D
         _interrogateButton.Visible = false;
         UpdateButtonTextures();
         Input.SetDefaultCursorShape(on ? Input.CursorShape.Cross : Input.CursorShape.Arrow);
-        QueueRedraw();
+        RedrawOverlay();
+    }
+
+    private void RedrawOverlay()
+    {
+        _drawOverlay?.QueueRedraw();
     }
 
     // =============================================================== Targets
@@ -247,7 +268,7 @@ public partial class DiscrepancyInspector : Node2D
     {
         var list = new List<Target>();
 
-        // 1. Bảng ngày hiện tại 2130-01-01 trên tường
+        // 1. Bảng ngày hiện tại trên tường
         var dateBoard = GetNodeOrNull<Sprite2D>("../DocumentDeskArea/Sprite2D");
         if (dateBoard != null && dateBoard.IsVisibleInTree() && dateBoard.Texture != null)
         {
@@ -255,27 +276,55 @@ public partial class DiscrepancyInspector : Node2D
             {
                 Id = "system/DateBoard",
                 Text = GameManager.Instance?.CurrentGameDate ?? "2130-01-01",
+                TagLabel = "CURRENT DATE",
                 IsSprite = true,
+                Texture = dateBoard.Texture,
                 OwnerNode = dateBoard,
                 Rect = SpriteRect(dateBoard)
             });
         }
 
-        // 2. NPC đứng ở quầy (để so sánh ảnh mặt nếu cần)
+        // 2. NPC đứng ở quầy (chân dung & phần thân trong khung kính quầy)
         var npc = GetNodeOrNull<Sprite2D>("../TEST3");
         if (npc != null && npc.IsVisibleInTree() && npc.Texture != null)
         {
             Rect2 r = SpriteRect(npc);
-            // Lấy phần đầu & vai của NPC trong khung kính
-            var faceRect = new Rect2(r.Position + new Vector2(r.Size.X * 0.15f, r.Size.Y * 0.05f),
-                                     new Vector2(r.Size.X * 0.70f, r.Size.Y * 0.55f));
+            var rawBody = new Rect2(
+                r.Position + new Vector2(r.Size.X * 0.10f, r.Size.Y * 0.04f),
+                new Vector2(r.Size.X * 0.80f, r.Size.Y * 0.88f)
+            );
+            // Giới hạn trong ô cửa kính quầy NPC để không lấn xuống bàn gỗ phía dưới
+            var boothWindow = new Rect2(14, 185, 422, 465);
+            Rect2 clipped = rawBody.Intersection(boothWindow);
+            if (clipped.Size.X > 20 && clipped.Size.Y > 20)
+            {
+                list.Add(new Target
+                {
+                    Id = "npc/Portrait",
+                    Text = "NPC",
+                    TagLabel = "NPC PORTRAIT",
+                    IsSprite = true,
+                    Texture = npc.Texture,
+                    OwnerNode = npc,
+                    Rect = clipped
+                });
+            }
+        }
+
+        // 2b. Ảnh Truy nã gắn tường (Day 14 Alias Fugitive)
+        var wantedPhoto = LateGameDayLevel.ActiveWantedPhotoRect;
+        if (wantedPhoto != null && GodotObject.IsInstanceValid(wantedPhoto)
+            && wantedPhoto.IsVisibleInTree() && wantedPhoto.Texture != null)
+        {
             list.Add(new Target
             {
-                Id = "npc/Portrait",
-                Text = "NPC",
+                Id = "wanted/Photo",
+                Text = "WANTED",
+                TagLabel = "WANTED PHOTO",
                 IsSprite = true,
-                OwnerNode = npc,
-                Rect = faceRect
+                Texture = wantedPhoto.Texture,
+                OwnerNode = null,
+                Rect = ControlRect(wantedPhoto)
             });
         }
 
@@ -309,7 +358,9 @@ public partial class DiscrepancyInspector : Node2D
                     {
                         Id = $"{docKey}/{tr.Name}",
                         Text = "PHOTO",
+                        TagLabel = docKey == "passport" ? "PASSPORT PHOTO" : "PHOTO",
                         IsSprite = true,
+                        Texture = tr.Texture,
                         OwnerNode = doc,
                         Rect = ControlRect(tr)
                     });
@@ -329,24 +380,24 @@ public partial class DiscrepancyInspector : Node2D
         }
     }
 
-    private Rect2 ControlRect(Control c)
+    private static Rect2 ControlRect(Control c)
     {
-        var xf = c.GetGlobalTransform();
+        var xf = c.GetGlobalTransformWithCanvas();
         Vector2 s = c.Size;
         var pts = new[] { Vector2.Zero, new Vector2(s.X, 0), s, new Vector2(0, s.Y) }
-            .Select(p => ToLocal(xf * p)).ToArray();
+            .Select(p => xf * p).ToArray();
         Vector2 min = pts[0], max = pts[0];
         foreach (var p in pts) { min = min.Min(p); max = max.Max(p); }
         return new Rect2(min, max - min);
     }
 
-    private Rect2 SpriteRect(Sprite2D s)
+    private static Rect2 SpriteRect(Sprite2D s)
     {
-        var xf = s.GetGlobalTransform();
+        var xf = s.GetGlobalTransformWithCanvas();
         Vector2 sz = s.Texture.GetSize();
         Vector2 tl = s.Centered ? -sz * 0.5f : Vector2.Zero;
         var pts = new[] { tl, tl + new Vector2(sz.X, 0), tl + sz, tl + new Vector2(0, sz.Y) }
-            .Select(p => ToLocal(xf * p)).ToArray();
+            .Select(p => xf * p).ToArray();
         Vector2 min = pts[0], max = pts[0];
         foreach (var p in pts) { min = min.Min(p); max = max.Max(p); }
         return new Rect2(min, max - min);
@@ -367,7 +418,7 @@ public partial class DiscrepancyInspector : Node2D
 
         if (_hasResult) _resultTimer += delta;
 
-        Vector2 mouse = GetLocalMousePosition();
+        Vector2 mouse = GetViewport().GetMousePosition();
         var targets = CollectTargets();
         _hovered = targets.LastOrDefault(t => t.Rect.Grow(4).HasPoint(mouse));
 
@@ -375,7 +426,7 @@ public partial class DiscrepancyInspector : Node2D
         if (_first != null) _first = targets.FirstOrDefault(t => t.Id == _first.Id) ?? _first;
         if (_second != null) _second = targets.FirstOrDefault(t => t.Id == _second.Id) ?? _second;
 
-        QueueRedraw();
+        RedrawOverlay();
     }
 
     public override void _Input(InputEvent @event)
@@ -398,7 +449,9 @@ public partial class DiscrepancyInspector : Node2D
 
         if (!_inspectMode) return;
         if (@event is not InputEventMouseButton mb) return;
-        if (GetViewport().GuiGetHoveredControl() != null) return; // đang bấm nút ! / X / INTERROGATE
+        // Chỉ bỏ qua khi chuột đang nằm trên nút bấm UI (! / X / INTERROGATE / HIDE),
+        // KHÔNG chặn khi bấm vào TextureRect như ảnh Avatar trên Hộ chiếu!
+        if (GetViewport().GuiGetHoveredControl() is BaseButton) return;
 
         if (mb.ButtonIndex == MouseButton.Right && mb.Pressed)
         {
@@ -437,7 +490,7 @@ public partial class DiscrepancyInspector : Node2D
                 _second = _hovered;
                 ResolvePair(_first, _second);
             }
-            QueueRedraw();
+            RedrawOverlay();
         }
     }
 
@@ -453,7 +506,7 @@ public partial class DiscrepancyInspector : Node2D
     {
         if (_first != null || _hasResult) ClearSelection();
         else SetInspectMode(false);
-        QueueRedraw();
+        RedrawOverlay();
     }
 
     // =============================================================== Compare
@@ -527,9 +580,24 @@ public partial class DiscrepancyInspector : Node2D
         // 3. So sánh Ảnh chân dung (Avatar trên Hộ chiếu <-> NPC đứng quầy)
         if (ids.Contains("passport/AvatarRect") && ids.Contains("npc/Portrait"))
         {
-            return LateGameDayLevel.CurrentNpcHasFaceMismatch
+            Target npcTarget = a.Id == "npc/Portrait" ? a : b;
+            Target avatarTarget = a.Id == "passport/AvatarRect" ? a : b;
+            bool mismatch = LateGameDayLevel.CurrentNpcHasFaceMismatch ||
+                            GameManager.IsPortraitTextureMismatch(npcTarget.Texture, avatarTarget.Texture);
+            return mismatch
                 ? (ReportResult.Discrepancy, "PHOTO MISMATCH")
                 : (ReportResult.Match, "MATCHING DATA");
+        }
+
+        // 3b. So sánh Ảnh Truy nã trên tường <-> NPC đứng quầy hoặc Ảnh Hộ chiếu
+        if (ids.Contains("wanted/Photo") && (ids.Contains("npc/Portrait") || ids.Contains("passport/AvatarRect")))
+        {
+            Target wantedTarget = a.Id == "wanted/Photo" ? a : b;
+            Target personTarget = a.Id == "wanted/Photo" ? b : a;
+            bool isWantedMatch = !GameManager.IsPortraitTextureMismatch(wantedTarget.Texture, personTarget.Texture);
+            return isWantedMatch
+                ? (ReportResult.Discrepancy, "WANTED FUGITIVE MATCH!")
+                : (ReportResult.NoCorrelation, "NOT WANTED TARGET");
         }
 
         // 4. So sánh Ngày trên giấy tờ với Bảng ngày hiện tại
@@ -662,46 +730,47 @@ public partial class DiscrepancyInspector : Node2D
     }
 
     // ================================================================== Draw
-    public override void _Draw()
+    private void DrawInspectOverlay()
     {
-        if (!_inspectMode) return;
+        if (!_inspectMode || _drawOverlay == null) return;
 
+        var canvas = _drawOverlay;
         Vector2 vp = GetViewportRect().Size;
 
         // 1. Viền nét đứt màu đỏ gạch quanh khung làm việc (đúng phong cách Papers, Please)
-        DrawDashedRect(new Rect2(14, 14, vp.X - 28, vp.Y - 28), new Color(0.78f, 0.24f, 0.20f, 0.85f), 2f, 6f);
+        DrawDashedRect(canvas, new Rect2(14, 14, vp.X - 28, vp.Y - 28), new Color(0.84f, 0.28f, 0.22f, 0.90f), 2f, 6f);
 
         // 2. Đường scanline đỏ quét nhanh khi vừa kiểm tra
         if (_scanY >= 0f)
         {
-            DrawRect(new Rect2(16, _scanY - 4, vp.X - 32, 8), new Color(0.85f, 0.25f, 0.22f, 0.28f), true);
-            DrawLine(new Vector2(16, _scanY), new Vector2(vp.X - 16, _scanY), new Color(1f, 0.45f, 0.40f, 0.75f), 2f);
+            canvas.DrawRect(new Rect2(16, _scanY - 4, vp.X - 32, 8), new Color(0.85f, 0.25f, 0.22f, 0.30f), true);
+            canvas.DrawLine(new Vector2(16, _scanY), new Vector2(vp.X - 16, _scanY), new Color(1f, 0.45f, 0.40f, 0.85f), 2f);
         }
 
         // 3. Khung hover (có đường gióng mảnh màu trắng kiểu Papers, Please)
         if (_hovered != null && _hovered.Id != _first?.Id && _hovered.Id != _second?.Id)
         {
-            DrawTargetHighlight(_hovered, isSelected: false, accent: new Color(0.94f, 0.90f, 0.82f));
+            DrawTargetHighlight(canvas, _hovered, isSelected: false, accent: new Color(0.94f, 0.90f, 0.82f));
         }
 
         // 4. Mục đã chọn 1 & 2
         bool blinkOn = !_hasResult || _result != ReportResult.Discrepancy || ((int)(_resultTimer * 7)) % 2 == 0;
         Color stateColor = !_hasResult ? new Color(0.95f, 0.90f, 0.78f) : _result switch
         {
-            ReportResult.Discrepancy => new Color(0.86f, 0.26f, 0.22f),
-            ReportResult.Match => new Color(0.95f, 0.91f, 0.82f),
-            _ => new Color(0.62f, 0.59f, 0.54f)
+            ReportResult.Discrepancy => new Color(0.90f, 0.28f, 0.24f),
+            ReportResult.Match => new Color(0.76f, 0.94f, 0.76f),
+            _ => new Color(0.68f, 0.65f, 0.60f)
         };
 
-        if (_first != null && blinkOn) DrawTargetHighlight(_first, isSelected: true, accent: stateColor);
-        if (_second != null && blinkOn) DrawTargetHighlight(_second, isSelected: true, accent: stateColor);
+        if (_first != null && blinkOn) DrawTargetHighlight(canvas, _first, isSelected: true, accent: stateColor);
+        if (_second != null && blinkOn) DrawTargetHighlight(canvas, _second, isSelected: true, accent: stateColor);
 
         // 5. Đường chấm trắng nối 2 mục + chữ kết quả ngay giữa đường nối
         if (_first != null && _second != null)
         {
             Vector2 p1 = _first.Rect.GetCenter();
             Vector2 p2 = _second.Rect.GetCenter();
-            DrawDottedLine(p1, p2, stateColor, 3f, 7f);
+            DrawDottedLine(canvas, p1, p2, stateColor, 3f, 7f);
 
             if (_hasResult)
             {
@@ -716,19 +785,19 @@ public partial class DiscrepancyInspector : Node2D
                     _ => "NO CORRELATION"
                 };
 
-                DrawPixelTag(mid, title, stateColor, 20);
+                DrawPixelTag(canvas, mid, title, stateColor, 20);
                 if (_result == ReportResult.Discrepancy && !string.IsNullOrEmpty(_resultReason))
                 {
-                    DrawPixelTag(mid + new Vector2(0, 26), _resultReason, new Color(0.96f, 0.88f, 0.76f), 14);
+                    DrawPixelTag(canvas, mid + new Vector2(0, 26), _resultReason, new Color(0.96f, 0.88f, 0.76f), 14);
                 }
             }
         }
     }
 
-    private void DrawTargetHighlight(Target t, bool isSelected, Color accent)
+    private void DrawTargetHighlight(CanvasItem canvas, Target t, bool isSelected, Color accent)
     {
         Rect2 r = t.Rect.Grow(4);
-        Color darkBorder = new Color(0.14f, 0.08f, 0.07f);
+        Color darkBorder = new Color(0.12f, 0.07f, 0.06f);
 
         if (!t.IsSprite)
         {
@@ -736,23 +805,48 @@ public partial class DiscrepancyInspector : Node2D
             Color fill = isSelected && _hasResult && _result == ReportResult.Discrepancy
                 ? new Color(0.96f, 0.86f, 0.82f)
                 : new Color(0.94f, 0.90f, 0.81f);
-            DrawRect(r.Grow(2), darkBorder, true);
-            DrawRect(r, fill, true);
-            DrawRect(r, accent, false, 2f);
+            canvas.DrawRect(r.Grow(2), darkBorder, true);
+            canvas.DrawRect(r, fill, true);
+            canvas.DrawRect(r, accent, false, 2f);
 
             Color txtCol = isSelected && _hasResult && _result == ReportResult.Discrepancy
                 ? new Color(0.72f, 0.14f, 0.14f)
                 : new Color(0.18f, 0.11f, 0.09f);
             int fontSize = Mathf.Clamp((int)(t.Rect.Size.Y * 0.72f), 11, 20);
             Vector2 pos = new Vector2(r.Position.X + 4, r.Position.Y + r.Size.Y * 0.5f + fontSize * 0.35f);
-            DrawString(_pixelFont, pos, t.Text, HorizontalAlignment.Left, r.Size.X - 6, fontSize, txtCol);
+            canvas.DrawString(_pixelFont, pos, t.Text, HorizontalAlignment.Left, r.Size.X - 6, fontSize, txtCol);
         }
         else
         {
-            // Với ảnh / bảng ngày: chỉ vẽ viền sáng + nền mờ để không che hình
-            DrawRect(r, new Color(accent, 0.16f), true);
-            DrawRect(r.Grow(2), darkBorder, false, 3f);
-            DrawRect(r, accent, false, 2f);
+            // Với ảnh chân dung / ảnh hộ chiếu / bảng ngày: vẽ khung kính ngắm góc vuông + nhãn rõ ràng
+            canvas.DrawRect(r, new Color(accent, isSelected ? 0.14f : 0.08f), true);
+            canvas.DrawRect(r.Grow(2), darkBorder, false, 3f);
+            canvas.DrawRect(r, accent, false, 2f);
+
+            // 4 góc ngắm pixel dày (reticle brackets) để phân biệt rõ khung soi ảnh
+            float cLen = Mathf.Min(16f, Mathf.Min(r.Size.X, r.Size.Y) * 0.32f);
+            DrawCornerBracket(canvas, r.Position, new Vector2(cLen, 0), new Vector2(0, cLen), accent);
+            DrawCornerBracket(canvas, new Vector2(r.End.X, r.Position.Y), new Vector2(-cLen, 0), new Vector2(0, cLen), accent);
+            DrawCornerBracket(canvas, new Vector2(r.Position.X, r.End.Y), new Vector2(cLen, 0), new Vector2(0, -cLen), accent);
+            DrawCornerBracket(canvas, r.End, new Vector2(-cLen, 0), new Vector2(0, -cLen), accent);
+
+            // Thẻ nhãn nhỏ phía trên khung ảnh (vd: NPC PORTRAIT / PASSPORT PHOTO)
+            if (!string.IsNullOrEmpty(t.TagLabel))
+            {
+                Vector2 tagCenter = new Vector2(r.GetCenter().X, Mathf.Max(26f, r.Position.Y - 12f));
+                DrawPixelTag(canvas, tagCenter, t.TagLabel, accent, 12);
+            }
+
+            // Icon trạng thái nhỏ ở góc trên phải khi đã có kết quả so sánh ảnh
+            if (isSelected && _hasResult)
+            {
+                Texture2D badge = _result == ReportResult.Discrepancy ? _iconAlert
+                                : _result == ReportResult.Match ? _iconOk : null;
+                if (badge != null)
+                {
+                    canvas.DrawTextureRect(badge, new Rect2(r.End.X - 20, r.Position.Y - 4, 24, 24), false);
+                }
+            }
         }
 
         // Đường gióng trắng mảnh khi hover (tinh tế như ảnh tham khảo 3)
@@ -760,24 +854,30 @@ public partial class DiscrepancyInspector : Node2D
         {
             Color guide = new Color(0.96f, 0.94f, 0.88f, 0.45f);
             float g = 18f;
-            DrawLine(new Vector2(r.Position.X - g, r.Position.Y), new Vector2(r.Position.X, r.Position.Y), guide, 1f);
-            DrawLine(new Vector2(r.End.X, r.Position.Y), new Vector2(r.End.X + g, r.Position.Y), guide, 1f);
-            DrawLine(new Vector2(r.Position.X, r.Position.Y - g), new Vector2(r.Position.X, r.Position.Y), guide, 1f);
-            DrawLine(new Vector2(r.Position.X, r.End.Y), new Vector2(r.Position.X, r.End.Y + g), guide, 1f);
+            canvas.DrawLine(new Vector2(r.Position.X - g, r.Position.Y), new Vector2(r.Position.X, r.Position.Y), guide, 1f);
+            canvas.DrawLine(new Vector2(r.End.X, r.Position.Y), new Vector2(r.End.X + g, r.Position.Y), guide, 1f);
+            canvas.DrawLine(new Vector2(r.Position.X, r.Position.Y - g), new Vector2(r.Position.X, r.Position.Y), guide, 1f);
+            canvas.DrawLine(new Vector2(r.Position.X, r.End.Y), new Vector2(r.Position.X, r.End.Y + g), guide, 1f);
         }
     }
 
-    private void DrawPixelTag(Vector2 center, string text, Color color, int size)
+    private static void DrawCornerBracket(CanvasItem canvas, Vector2 corner, Vector2 dx, Vector2 dy, Color color)
+    {
+        canvas.DrawLine(corner, corner + dx, color, 4f);
+        canvas.DrawLine(corner, corner + dy, color, 4f);
+    }
+
+    private void DrawPixelTag(CanvasItem canvas, Vector2 center, string text, Color color, int size)
     {
         Vector2 sz = _pixelFont.GetStringSize(text, HorizontalAlignment.Center, -1, size);
         Vector2 pos = new Vector2(center.X - sz.X * 0.5f, center.Y + sz.Y * 0.32f);
         Rect2 bg = new Rect2(center.X - sz.X * 0.5f - 8, center.Y - sz.Y * 0.5f - 2, sz.X + 16, sz.Y + 6);
-        DrawRect(bg, new Color(0.08f, 0.04f, 0.04f, 0.82f), true);
-        DrawString(_pixelFont, pos + new Vector2(2, 2), text, HorizontalAlignment.Left, -1, size, new Color(0.06f, 0.03f, 0.03f));
-        DrawString(_pixelFont, pos, text, HorizontalAlignment.Left, -1, size, color);
+        canvas.DrawRect(bg, new Color(0.08f, 0.04f, 0.04f, 0.88f), true);
+        canvas.DrawString(_pixelFont, pos + new Vector2(2, 2), text, HorizontalAlignment.Left, -1, size, new Color(0.06f, 0.03f, 0.03f));
+        canvas.DrawString(_pixelFont, pos, text, HorizontalAlignment.Left, -1, size, color);
     }
 
-    private void DrawDottedLine(Vector2 from, Vector2 to, Color color, float dotSize, float step)
+    private static void DrawDottedLine(CanvasItem canvas, Vector2 from, Vector2 to, Color color, float dotSize, float step)
     {
         float dist = from.DistanceTo(to);
         if (dist < 1f) return;
@@ -785,18 +885,18 @@ public partial class DiscrepancyInspector : Node2D
         for (float d = 0; d <= dist; d += step)
         {
             Vector2 p = from + dir * d;
-            DrawRect(new Rect2(p - Vector2.One * (dotSize * 0.5f + 1f), Vector2.One * (dotSize + 2f)), new Color(0.08f, 0.04f, 0.04f, 0.7f), true);
-            DrawRect(new Rect2(p - Vector2.One * (dotSize * 0.5f), Vector2.One * dotSize), color, true);
+            canvas.DrawRect(new Rect2(p - Vector2.One * (dotSize * 0.5f + 1f), Vector2.One * (dotSize + 2f)), new Color(0.08f, 0.04f, 0.04f, 0.75f), true);
+            canvas.DrawRect(new Rect2(p - Vector2.One * (dotSize * 0.5f), Vector2.One * dotSize), color, true);
         }
     }
 
-    private void DrawDashedRect(Rect2 r, Color c, float width, float dash)
+    private static void DrawDashedRect(CanvasItem canvas, Rect2 r, Color c, float width, float dash)
     {
         Vector2 tl = r.Position, tr = new(r.End.X, r.Position.Y), br = r.End, bl = new(r.Position.X, r.End.Y);
-        DrawDashedLine(tl, tr, c, width, dash);
-        DrawDashedLine(tr, br, c, width, dash);
-        DrawDashedLine(br, bl, c, width, dash);
-        DrawDashedLine(bl, tl, c, width, dash);
+        canvas.DrawDashedLine(tl, tr, c, width, dash);
+        canvas.DrawDashedLine(tr, br, c, width, dash);
+        canvas.DrawDashedLine(br, bl, c, width, dash);
+        canvas.DrawDashedLine(bl, tl, c, width, dash);
     }
 
     // =============================================================== Effects
@@ -804,8 +904,8 @@ public partial class DiscrepancyInspector : Node2D
     {
         _scanY = 20f;
         var tw = CreateTween();
-        tw.TweenMethod(Callable.From<float>(y => { _scanY = y; QueueRedraw(); }), 20f, GetViewportRect().Size.Y - 20f, 0.22f);
-        tw.TweenCallback(Callable.From(() => { _scanY = -1f; QueueRedraw(); }));
+        tw.TweenMethod(Callable.From<float>(y => { _scanY = y; RedrawOverlay(); }), 20f, GetViewportRect().Size.Y - 20f, 0.22f);
+        tw.TweenCallback(Callable.From(() => { _scanY = -1f; RedrawOverlay(); }));
     }
 
     private void ShakeOwner(Node2D node)

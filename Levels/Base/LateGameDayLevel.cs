@@ -26,6 +26,7 @@ public abstract partial class LateGameDayLevel : BaseDayLevel
     public static string CurrentNpcClonedIdSource { get; protected set; } = "";
     public static HashSet<string> ActiveBannedTrains { get; } = new(StringComparer.OrdinalIgnoreCase);
     public static HashSet<string> ActiveRevokedAsylumCodes { get; } = new(StringComparer.OrdinalIgnoreCase);
+    public static TextureRect ActiveWantedPhotoRect { get; protected set; }
 
     protected static readonly Dictionary<string, string> RecognizedNationPrefixes = new(StringComparer.OrdinalIgnoreCase)
     {
@@ -106,6 +107,7 @@ public abstract partial class LateGameDayLevel : BaseDayLevel
         CurrentNpcClonedIdSource = "";
         ActiveBannedTrains.Clear();
         ActiveRevokedAsylumCodes.Clear();
+        ActiveWantedPhotoRect = null;
     }
 
     protected void ResetPerNpcDynamicFlags()
@@ -219,6 +221,7 @@ public abstract partial class LateGameDayLevel : BaseDayLevel
                 TextureFilter = TextureFilterEnum.Nearest
             };
             wCol.AddChild(_wantedPhoto);
+            ActiveWantedPhotoRect = _wantedPhoto;
 
             _wantedCaption = MakePixelLabel(wantedCaption ?? "ALIAS TARGET", 10, new Color(0.96f, 0.88f, 0.76f));
             _wantedCaption.HorizontalAlignment = HorizontalAlignment.Center;
@@ -257,8 +260,8 @@ public abstract partial class LateGameDayLevel : BaseDayLevel
         var datePanel = new PanelContainer
         {
             MouseFilter = Control.MouseFilterEnum.Ignore,
-            Position = new Vector2(582, 34),
-            Size = new Vector2(296, 66)
+            Position = new Vector2(562, 32),
+            Size = new Vector2(336, 68)
         };
         datePanel.AddThemeStyleboxOverride("panel", new StyleBoxFlat
         {

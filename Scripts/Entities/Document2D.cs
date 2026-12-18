@@ -17,6 +17,7 @@ public class PassportJsonData
     [JsonPropertyName("issuing_country")] public string IssuingCountry { get; set; }
     [JsonPropertyName("expiry_date")] public string ExpiryDate { get; set; }
     [JsonPropertyName("avatar_file")] public string AvatarFile { get; set; }
+    [JsonPropertyName("booth_sprite")] public string BoothSprite { get; set; }
     [JsonPropertyName("is_valid")] public object IsValidRaw { get; set; }
     [JsonPropertyName("error_note")] public string ErrorNote { get; set; }
 }
@@ -48,6 +49,7 @@ public partial class Document2D : Area2D
     [Export] private float _dropOffsetBelowMouse = 20.0f;
     
     public PassportJsonData CurrentData { get; private set; }
+    public TextureRect AvatarRect => _avatarRect;
     
     private bool _isDragging = false;
     private bool _isOpen = false;
@@ -66,6 +68,7 @@ public partial class Document2D : Area2D
         if (_coverSprite != null) _defaultCoverTexture = _coverSprite.Texture;
         
         if (_avatarRect == null) _avatarRect = GetNodeOrNull<TextureRect>("AvatarRect") ?? GetNodeOrNull<TextureRect>("FieldsContainer/AvatarRect");
+        if (_avatarRect != null) _avatarRect.MouseFilter = Control.MouseFilterEnum.Ignore;
         if (_idLabel == null) _idLabel = GetNodeOrNull<Label>("FieldsContainer/IdLabel") ?? GetNodeOrNull<Label>("IdLabel");
         if (_nameLabel == null) _nameLabel = GetNodeOrNull<Label>("FieldsContainer/NameLabel") ?? GetNodeOrNull<Label>("NameLabel");
         if (_genderLabel == null) _genderLabel = GetNodeOrNull<Label>("FieldsContainer/GenderLabel") ?? GetNodeOrNull<Label>("GenderLabel");

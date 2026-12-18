@@ -108,9 +108,6 @@ public partial class Day12Level : LateGameDayLevel
         ValidateDiplomatSealAndImmunity(gameManager, discrepancies);
         ValidateAsylumDeepCheck(gameManager, discrepancies);
 
-        if (CurrentNpcHasFaceMismatch)
-            AddUnique(discrepancies, "Mạo danh nhân dạng: Khuôn mặt NPC tại quầy KHÔNG khớp ảnh trên Hộ chiếu.");
-
         if (CurrentNpcHasClonedId)
             AddUnique(discrepancies, $"Hộ chiếu nhân bản: Document ID '{gameManager.CurrentPassport?.DocumentId}' đã được '{CurrentNpcClonedIdSource}' sử dụng trước đó trong ca!");
 
