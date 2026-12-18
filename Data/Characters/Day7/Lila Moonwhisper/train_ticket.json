@@ -1,0 +1,11 @@
+{
+  "document_type": "train_ticket",
+  "document_id": "BQF-9802-R",
+  "passenger_name": "Lila Moonwhisper",
+  "train_id": "EXPRESS-10",
+  "travel_date": "2134-11-07",
+  "class": "ECO",
+  "seat": "C-20",
+  "is_valid": "true",
+  "error_note": ""
+}

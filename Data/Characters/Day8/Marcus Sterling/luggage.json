@@ -1,0 +1,8 @@
+{
+  "document_type": "luggage",
+  "items": [
+    { "name": "Suitcase", "shape": "box" },
+    { "name": "Sunglasses", "shape": "small" },
+    { "name": "Map", "shape": "box" }
+  ]
+}

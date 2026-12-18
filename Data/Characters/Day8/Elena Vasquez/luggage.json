@@ -1,0 +1,8 @@
+{
+  "document_type": "luggage",
+  "items": [
+    { "name": "Journal", "shape": "box" },
+    { "name": "Shawl", "shape": "long" },
+    { "name": "Locket", "shape": "small" }
+  ]
+}

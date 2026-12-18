@@ -1,0 +1,8 @@
+{
+  "document_type": "luggage",
+  "items": [
+    { "name": "Diplomatic Pouch", "shape": "box" },
+    { "name": "Cufflinks", "shape": "small" },
+    { "name": "Overcoat", "shape": "long" }
+  ]
+}

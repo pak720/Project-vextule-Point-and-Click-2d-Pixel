@@ -1,0 +1,7 @@
+{
+  "document_type": "luggage",
+  "items": [
+    { "name": "Silk Scarf", "shape": "long" },
+    { "name": "Perfume", "shape": "small" }
+  ]
+}

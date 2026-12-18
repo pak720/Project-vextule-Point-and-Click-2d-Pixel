@@ -1,0 +1,11 @@
+{
+  "document_type": "train_ticket",
+  "document_id": "KUS-8812-V",
+  "passenger_name": "Aleksei Volkov",
+  "train_id": "EXPRESS-18",
+  "travel_date": "2134-11-07",
+  "class": "ECO",
+  "seat": "C-03",
+  "is_valid": "true",
+  "error_note": ""
+}

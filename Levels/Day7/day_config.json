@@ -1,0 +1,19 @@
+{
+  "day_number": 7,
+  "day_title": "DAY 7",
+  "description": "Intel & Espionage: Wanted/BOLO Corkboard + Cultural Spy Quiz + Ticket Date Check.",
+  "game_date": "2134-11-07",
+  "next_npc_delay": 2.5,
+  "npc_folders": [
+    "res://Data/Characters/Day7/Julian Thorne",
+    "res://Data/Characters/Day7/Elowen Starweaver",
+    "res://Data/Characters/Day7/Arthur Pendelton",
+    "res://Data/Characters/Day7/Nadia Al-Mansoor",
+    "res://Data/Characters/Day7/Ragnar Bloodtusk",
+    "res://Data/Characters/Day7/Lyra Vance-Solis",
+    "res://Data/Characters/Day7/Thalia Silverleaf",
+    "res://Data/Characters/Day7/Aleksei Volkov",
+    "res://Data/Characters/Day7/Marcus Sterling",
+    "res://Data/Characters/Day7/Lila Moonwhisper"
+  ]
+}

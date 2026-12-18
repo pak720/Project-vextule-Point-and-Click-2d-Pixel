@@ -1,0 +1,11 @@
+{
+  "document_type": "train_ticket",
+  "document_id": "KUS-1084-S",
+  "passenger_name": "Seraphina Swiftpaw",
+  "train_id": "EXPRESS-17",
+  "travel_date": "2134-11-08",
+  "class": "ECO",
+  "seat": "B-18",
+  "is_valid": "true",
+  "error_note": ""
+}

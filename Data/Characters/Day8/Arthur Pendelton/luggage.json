@@ -1,0 +1,7 @@
+{
+  "document_type": "luggage",
+  "items": [
+    { "name": "Hat Box", "shape": "box" },
+    { "name": "Cane", "shape": "long" }
+  ]
+}

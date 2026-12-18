@@ -1,0 +1,11 @@
+{
+  "document_type": "train_ticket",
+  "document_id": "SYL-3318-E",
+  "passenger_name": "Thalia Silverleaf",
+  "train_id": "EXPRESS-13",
+  "travel_date": "2134-11-06",
+  "class": "ECO",
+  "seat": "A-09",
+  "is_valid": "true",
+  "error_note": ""
+}

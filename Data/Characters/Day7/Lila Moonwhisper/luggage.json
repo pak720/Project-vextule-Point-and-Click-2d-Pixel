@@ -1,0 +1,8 @@
+{
+  "document_type": "luggage",
+  "items": [
+    { "name": "Spore Tea", "shape": "round" },
+    { "name": "Novel", "shape": "box" },
+    { "name": "Scarf", "shape": "long" }
+  ]
+}

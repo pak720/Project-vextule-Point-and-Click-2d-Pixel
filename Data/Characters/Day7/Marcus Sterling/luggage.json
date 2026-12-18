@@ -1,0 +1,9 @@
+{
+  "document_type": "luggage",
+  "items": [
+    { "name": "Briefcase", "shape": "box" },
+    { "name": "Laptop", "shape": "box" },
+    { "name": "Unregistered Drone", "shape": "box" },
+    { "name": "Charger", "shape": "small" }
+  ]
+}

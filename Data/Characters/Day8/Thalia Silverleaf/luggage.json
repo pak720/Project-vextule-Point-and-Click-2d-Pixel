@@ -1,0 +1,8 @@
+{
+  "document_type": "luggage",
+  "items": [
+    { "name": "Canvas Roll", "shape": "long" },
+    { "name": "Brushes", "shape": "small" },
+    { "name": "Tea Tin", "shape": "round" }
+  ]
+}

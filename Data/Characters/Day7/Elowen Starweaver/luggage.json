@@ -1,0 +1,9 @@
+{
+  "document_type": "luggage",
+  "items": [
+    { "name": "Spell Book", "shape": "box" },
+    { "name": "Herbal Tea", "shape": "round" },
+    { "name": "Mana Crystal", "shape": "small" },
+    { "name": "Cloak", "shape": "long" }
+  ]
+}

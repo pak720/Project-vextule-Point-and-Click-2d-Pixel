@@ -1,0 +1,7 @@
+{
+  "document_type": "luggage",
+  "items": [
+    { "name": "Umbrella", "shape": "long" },
+    { "name": "Newspaper", "shape": "box" }
+  ]
+}

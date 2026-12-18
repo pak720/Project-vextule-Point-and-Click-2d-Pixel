@@ -1,0 +1,8 @@
+{
+  "document_type": "luggage",
+  "items": [
+    { "name": "Novel", "shape": "box", "x": 0.26, "y": 0.42 },
+    { "name": "Unregistered Drone", "shape": "box", "x": 0.60, "y": 0.68 },
+    { "name": "Scarf", "shape": "long", "x": 0.78, "y": 0.36 }
+  ]
+}

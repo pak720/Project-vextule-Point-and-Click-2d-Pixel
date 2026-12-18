@@ -1,0 +1,8 @@
+{
+  "document_type": "luggage",
+  "items": [
+    { "name": "Crystal Lamp", "shape": "round" },
+    { "name": "Sketchbook", "shape": "box" },
+    { "name": "Paint Set", "shape": "box" }
+  ]
+}

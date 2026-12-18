@@ -1,0 +1,11 @@
+{
+  "document_type": "interview",
+  "purpose": "diplomatic",
+  "stay_days": 30,
+  "home_country": "Eldoria",
+  "answers": {
+    "purpose": "Official diplomatic mission for the embassy.",
+    "duration": "30 days for the trade summit.",
+    "origin": "My home country is Eldoria."
+  }
+}

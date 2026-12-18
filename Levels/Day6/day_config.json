@@ -1,0 +1,18 @@
+{
+  "day_number": 6,
+  "day_title": "DAY 6",
+  "description": "Physical Inspection: Booth Weight Scale + Interactive Suitcase X-Ray.",
+  "game_date": "2134-11-06",
+  "next_npc_delay": 3.0,
+  "npc_folders": [
+    "res://Data/Characters/Day6/Aleksei Volkov",
+    "res://Data/Characters/Day6/Nadia Al-Mansoor",
+    "res://Data/Characters/Day6/Thalia Silverleaf",
+    "res://Data/Characters/Day6/Ragnar Bloodtusk",
+    "res://Data/Characters/Day6/Elena Vasquez",
+    "res://Data/Characters/Day6/Viktor Morozov",
+    "res://Data/Characters/Day6/Lila Moonwhisper",
+    "res://Data/Characters/Day6/Marcus Sterling",
+    "res://Data/Characters/Day6/Seraphina Swiftpaw"
+  ]
+}

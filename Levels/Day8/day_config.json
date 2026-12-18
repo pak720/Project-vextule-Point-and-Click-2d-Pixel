@@ -1,0 +1,20 @@
+{
+  "day_number": 8,
+  "day_title": "DAY 8",
+  "description": "Red Alert Climax: Live Shortwave Radio Mid-Shift Bans + Moral Dilemmas & Bribes.",
+  "game_date": "2134-11-08",
+  "next_npc_delay": 2.0,
+  "npc_folders": [
+    "res://Data/Characters/Day8/Viktor Morozov",
+    "res://Data/Characters/Day8/Elena Vasquez",
+    "res://Data/Characters/Day8/Marcus Sterling",
+    "res://Data/Characters/Day8/Thalia Silverleaf",
+    "res://Data/Characters/Day8/Julian Thorne",
+    "res://Data/Characters/Day8/Ragnar Bloodtusk",
+    "res://Data/Characters/Day8/Seraphina Swiftpaw",
+    "res://Data/Characters/Day8/Lyra Vance-Solis",
+    "res://Data/Characters/Day8/Arthur Pendelton",
+    "res://Data/Characters/Day8/Nadia Al-Mansoor",
+    "res://Data/Characters/Day8/Elowen Starweaver"
+  ]
+}

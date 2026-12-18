@@ -1,0 +1,8 @@
+{
+  "document_type": "dilemma",
+  "type": "bribe",
+  "prompt": "Diplomat Lyra slides a heavy envelope across the counter: '15 Credits if you overlook what your X-Ray found in my luggage. Nobody needs to know.'",
+  "bribe_amount": 15,
+  "accept_reply": "Wise choice, officer. The 15 Credits are yours — stamp APPROVE and we're done.",
+  "refuse_reply": "Hmph! Do you know who I represent? You'll hear from the ministry!"
+}

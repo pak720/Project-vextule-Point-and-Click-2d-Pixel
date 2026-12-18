@@ -1,0 +1,11 @@
+{
+  "document_type": "train_ticket",
+  "document_id": "SYL-6409-W",
+  "passenger_name": "Elowen Starweaver",
+  "train_id": "EXPRESS-11",
+  "travel_date": "2134-11-09",
+  "class": "ECO",
+  "seat": "D-09",
+  "is_valid": "true",
+  "error_note": ""
+}
