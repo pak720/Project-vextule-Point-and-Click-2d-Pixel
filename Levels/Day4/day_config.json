@@ -1,8 +1,9 @@
 {
   "day_number": 4,
   "day_title": "DAY 4",
+  "theme_title": "Khanate Embargo & ECO-Class Restriction",
   "difficulty_label": "MEDIUM HARD",
-  "description": "Ca trực ngày 4 (12 NPC - khó vừa, đồng hồ 03:30, nhịp nhanh, chỉ 1 cảnh cáo / phạt -8 CR / lương +6 CR): Cấm vận Khanate (trừ Ngoại giao), cấm vé FIRST nếu không phải Ngoại giao, kiểm tra hạn giấy tờ phụ & tiền tố mã quốc gia.",
+  "description": "An embargo has been declared against Khanate and shift time is strictly enforced (03:30). Deny Khanate citizens unless they carry Diplomatic Auth, reject non-diplomats holding FIRST-class tickets, verify secondary expiry dates, and audit country ID prefixes.",
   "game_date": "2130-01-04",
   "next_npc_delay": 1.6,
   "npc_walk_duration": 1.45,

@@ -1,9 +1,25 @@
 {
   "day_number": 1,
   "day_title": "DAY 1",
-  "description": "Ca trực đầu tiên tại Trạm biên giới Kusetan (5 NPC cơ bản: Hộ chiếu, Vé tàu, Đơn tị nạn).",
+  "theme_title": "First Shift - Border Orientation",
+  "difficulty_label": "STANDARD",
+  "description": "Welcome to Kusetan Border Control. Inspect each entrant's Passport, Train Ticket, and Political Asylum Grant carefully. Verify expiration dates, cross-check names across all papers, and confirm official Asylum approval codes in the RuleBook before stamping.",
   "game_date": "2130-01-01",
   "next_npc_delay": 3.0,
+  "shift_duration_seconds": 300.0,
+  "enforce_time_limit": false,
+  "clock_warning_seconds": 45.0,
+  "credits_per_npc": 5,
+  "free_warning_count": 2,
+  "penalty_per_mistake": 5,
+  "directive_lines": [
+    "PASSPORT REQUIRED: Verify Passport expiry date is >= 2130-01-01.",
+    "NAME MATCH: Cross-check Passport name against Train Ticket & Asylum Paper.",
+    "ASYLUM CODES: Confirm approval_code against the 6 official RuleBook codes.",
+    "MISSING PAPERS: DENY entrants who fail to present required supporting documents.",
+    "STANDARD SHIFT: 2 Free Warnings | +5 CR Pay / -5 CR Fine (Stamp & Return)."
+  ],
+  "wanted_names": [],
   "npc_folders": [
     "res://Data/Characters/Arthur Pendelton 1",
     "res://Data/Characters/Aleksei Volkov 3",

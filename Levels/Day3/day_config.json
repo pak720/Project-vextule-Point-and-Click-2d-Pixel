@@ -1,8 +1,9 @@
 {
   "day_number": 3,
   "day_title": "DAY 3",
+  "theme_title": "Elevated Border Audit",
   "difficulty_label": "ELEVATED",
-  "description": "Ca trực ngày 3 (10 NPC - khó hơn nhẹ): Siết chặt kiểm tra mã số Document ID (XXX-NNNN-X), danh sách 6 quốc gia công nhận và bắt buộc Vé tàu còn hạn.",
+  "description": "Border inspections have been tightened today. Every entrant must present a valid Train Ticket, hold a Passport from one of the 6 Recognized Nations, and have matching Document IDs (XXX-NNNN-X) across all papers.",
   "game_date": "2130-01-03",
   "next_npc_delay": 2.5,
   "shift_duration_seconds": 300.0,

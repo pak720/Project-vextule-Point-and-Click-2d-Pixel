@@ -1,9 +1,17 @@
 {
   "day_number": 12,
   "day_title": "DAY 12",
-  "description": "Đổi luật giữa ca (sau NPC #6), tráo mặt mạo danh (soi bằng nút !) và hộ chiếu nhân bản trùng Document ID.",
+  "theme_title": "Shifting Rules & Stolen Identities",
+  "difficulty_label": "VERY HARD",
+  "description": "Expect a mid-shift emergency rule amendment after entrant #6. Watch carefully for face-swapped impostors (use the Inspect tool) and cloned Document IDs reused by later entrants.",
   "game_date": "2130-01-12",
   "next_npc_delay": 1.1,
+  "directive_lines": [
+    "STRICT ID AUDIT: Match XXX-NNNN-X + Country Prefix across ALL papers.",
+    "TRAIN LOCKDOWN: DENY any passenger on train EXPRESS-25.",
+    "CLASS RULE: FIRST class allowed ONLY with valid Diplomatic Auth.",
+    "IDENTITY WATCH: Check NPC face vs Passport Photo & watch for CLONED IDs."
+  ],
   "npc_folders": [
     "res://Data/Characters/Day12/01_Helena_Voss",
     "res://Data/Characters/Day12/02_Tomas_Kral",

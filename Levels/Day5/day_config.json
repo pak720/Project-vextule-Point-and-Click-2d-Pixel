@@ -1,8 +1,9 @@
 {
   "day_number": 5,
   "day_title": "DAY 5",
+  "theme_title": "State of Emergency - Red Lockdown",
   "difficulty_label": "SUPER HARD",
-  "description": "Ca trực ngày 5 (14 NPC - BÁO ĐỘNG ĐỎ, 03:30, nhịp cực nhanh, 0 cảnh cáo miễn phí, phạt ngay -10 CR / thưởng +8 CR): Cho lọt tội phạm truy nã = GAME OVER NGAY LẬP TỨC, đình chỉ mã REBEL-041-BOOT, cách ly Kusestan, kiểm tra con dấu ngoại giao & vân tay chủng tộc.",
+  "description": "Red Alert lockdown is in effect with zero free warnings (03:30 timer). Admitting any Wanted fugitive triggers immediate Game Over. Asylum code REBEL-041-BOOT is revoked, Kusestan entrants require supporting papers, and deep Seal/Fingerprint audits are mandatory.",
   "game_date": "2130-01-05",
   "next_npc_delay": 1.2,
   "npc_walk_duration": 1.25,

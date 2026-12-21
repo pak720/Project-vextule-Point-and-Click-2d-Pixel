@@ -1,9 +1,17 @@
 {
   "day_number": 13,
   "day_title": "DAY 13",
-  "description": "Mất điện định kỳ (soi bằng đèn pin chuột), kiểm tra logic ngày cấp & tuổi ngoại giao, bẫy hối lộ và giới hạn tối đa 3 lỗi.",
+  "theme_title": "Blackout Sabotage & Corruption",
+  "difficulty_label": "EXTREME",
+  "description": "Saboteurs are triggering periodic power blackouts across the checkpoint. Verify exact travel dates, secondary document chronology, diplomat minimum age (>= 25), and refuse illegal bribes. Exceeding 3 mistakes results in suspension.",
   "game_date": "2130-01-13",
   "next_npc_delay": 1.0,
+  "directive_lines": [
+    "EXACT TRAVEL DATE: Ticket travel_date MUST equal 2130-01-13.",
+    "CHRONOLOGY AUDIT: Secondary issue_date <= 2130-01-13 <= expiry_date.",
+    "DIPLOMAT AGE: Diplomatic Auth holders must be >= 25 years old (DOB <= 2105-01-13).",
+    "[!] SABOTAGE WARNING: Expect power blackouts. Max 3 mistakes = SUSPENDED."
+  ],
   "npc_folders": [
     "res://Data/Characters/Day13/01_Lydia_Harlow",
     "res://Data/Characters/Day13/02_Ronan_Bale",

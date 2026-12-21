@@ -75,6 +75,13 @@ public partial class BaseDayLevel : Node2D
     public int MinDayNetCredits => Config?.MinDayNetCredits ?? int.MinValue;
 
     protected string CurrentNpcFolderPath { get; private set; } = "";
+    public bool IsBriefingActive { get; private set; } = false;
+
+    /// <summary>
+    /// Cho biết ngày hiện tại có dùng giao diện Báo Động Đỏ (High Alert) trong Intro Briefing hay không.
+    /// </summary>
+    protected virtual bool IsHighAlertDay =>
+        DayNumber == 5 || DayNumber == 11 || DayNumber >= 14 || (WantedNames != null && WantedNames.Length > 0);
 
     private Label _queueProgressLabel;
     private PanelContainer _directiveOuter;
@@ -147,19 +154,22 @@ public partial class BaseDayLevel : Node2D
 
     /// <summary>
     /// Nếu trả về true, GameManager sẽ tạm dừng đồng hồ và NPC #1 để hiện màn Briefing đầu ca.
+    /// Đồng bộ mặc định = true cho toàn bộ các ngày theo chuẩn Day 9–11.
     /// </summary>
-    public virtual bool ShouldPauseForBriefing() => false;
+    public virtual bool ShouldPauseForBriefing() => true;
 
     /// <summary>
     /// Hiển thị màn hình Briefing tiếng Anh theo trình tự:
     /// 1) Hiện DAY X + Date -> 2) Hiện THEME + Badge -> 3) Bung thẻ Briefing (Description + Rules)
-    /// + Nếu màn có Wanted (như Day 11), trình chiếu ảnh chân dung Wanted đập vào & nhấn nhá đỏ!
+    /// + Nếu màn có Wanted (như Day 5 / Day 11), trình chiếu ảnh chân dung Wanted đập vào & nhấn nhá đỏ!
     /// </summary>
     public void ShowPreShiftBriefing(GameManager gameManager, Action onStartShift)
     {
+        IsBriefingActive = true;
+        GD.Print($"[{GetType().Name}]: Hiển thị màn Intro Briefing đầu ca ({DayTitle} - {ThemeTitle}).");
         FontFile bodyFont = GD.Load<FontFile>("res://Assets/Fonts/Font2.ttf");
         FontFile titleFont = GD.Load<FontFile>("res://Assets/Fonts/fonts.ttf") ?? bodyFont;
-        bool isHighAlert = DayNumber >= 11 || (WantedNames != null && WantedNames.Length > 0);
+        bool isHighAlert = IsHighAlertDay;
         Color outerBorder = isHighAlert ? AlertCrimson : BorderDark;
 
         var layer = new CanvasLayer
@@ -538,9 +548,10 @@ public partial class BaseDayLevel : Node2D
         int totalNpcs = GetNpcFolders().Length;
         int mins = (int)(ShiftDurationSeconds / 60.0f);
         int secs = (int)(ShiftDurationSeconds % 60.0f);
+        string timerText = EnforceTimeLimit ? $"{mins:00}:{secs:00}" : "UNTIMED";
         var statsLbl = new Label
         {
-            Text = $"ENTRANTS: {totalNpcs}   |   TIMER: {mins:00}:{secs:00}   |   PAY: +{CreditsPerNpc} CR   |   WARNINGS: {FreeWarningCount}   |   PENALTY: -{PenaltyPerMistake} CR",
+            Text = $"ENTRANTS: {totalNpcs}   |   TIMER: {timerText}   |   PAY: +{CreditsPerNpc} CR   |   WARNINGS: {FreeWarningCount}   |   PENALTY: -{PenaltyPerMistake} CR",
             HorizontalAlignment = HorizontalAlignment.Center,
             Modulate = new Color(1, 1, 1, 0)
         };
@@ -648,6 +659,7 @@ public partial class BaseDayLevel : Node2D
             exitTween.TweenProperty(dimBg, "color:a", 0.0f, 0.22f);
             exitTween.Finished += () =>
             {
+                IsBriefingActive = false;
                 if (GodotObject.IsInstanceValid(layer))
                 {
                     layer.QueueFree();
@@ -744,7 +756,7 @@ public partial class BaseDayLevel : Node2D
         }
     }
 
-    private void MountDynamicDateBoard(GameManager gameManager, string dateText)
+    protected void MountDynamicDateBoard(GameManager gameManager, string dateText)
     {
         if (GetNodeOrNull<Control>("DynamicDateBoard") != null)
             return;

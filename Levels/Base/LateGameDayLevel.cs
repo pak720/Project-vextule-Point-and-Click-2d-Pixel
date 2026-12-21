@@ -15,9 +15,19 @@ using Game.Entities;
 /// </summary>
 public abstract partial class LateGameDayLevel : BaseDayLevel
 {
-    private const string FontPath = "res://Assets/Fonts/fonts.ttf";
+    private const string FontPath = "res://Assets/Fonts/Font2.ttf";
+    private const string TitleFontPath = "res://Assets/Fonts/fonts.ttf";
     private const string MainMenuScene = "res://Scenes/UI/MainMenu.tscn";
     private const string GameplayScene = "res://Scenes/Gameplay.tscn";
+
+    private static readonly Color LatePaperBg = new(0.906f, 0.851f, 0.725f, 0.98f);
+    private static readonly Color LatePaperInnerBg = new(0.929f, 0.882f, 0.773f, 1.0f);
+    private static readonly Color LateBorderDark = new(0.24f, 0.18f, 0.13f, 1.0f);
+    private static readonly Color LateBorderInner = new(0.58f, 0.49f, 0.36f, 1.0f);
+    private static readonly Color LateInkDark = new(0.149f, 0.102f, 0.071f, 1.0f);
+    private static readonly Color LateInkMuted = new(0.38f, 0.29f, 0.21f, 1.0f);
+    private static readonly Color LateAlertCrimson = new(0.64f, 0.14f, 0.14f, 1.0f);
+    private static readonly Color LateAlertAmber = new(0.68f, 0.41f, 0.09f, 1.0f);
 
     /// <summary>Trạng thái chia sẻ để DiscrepancyInspector nhận biết lỗi động của màn hiện tại.</summary>
     public static bool CurrentNpcHasFaceMismatch { get; protected set; }
@@ -51,6 +61,7 @@ public abstract partial class LateGameDayLevel : BaseDayLevel
     private static readonly Regex SealCodeRegex = new(@"^MOFA-([A-Z]{3})-\d{2}$", RegexOptions.Compiled);
 
     protected Font _font;
+    protected Font _titleFont;
     protected CanvasLayer _hudLayer;
     protected PanelContainer _wallBoard;
     protected Label _headerLabel;
@@ -132,6 +143,7 @@ public abstract partial class LateGameDayLevel : BaseDayLevel
     {
         ResetSharedStaticState();
         _font = ResourceLoader.Exists(FontPath) ? GD.Load<Font>(FontPath) : ThemeDB.FallbackFont;
+        _titleFont = ResourceLoader.Exists(TitleFontPath) ? GD.Load<Font>(TitleFontPath) : _font;
         _shiftTimeRemaining = shiftDurationSeconds;
         _enforceTimer = enforceTimer;
         _shiftEnded = false;
@@ -140,87 +152,133 @@ public abstract partial class LateGameDayLevel : BaseDayLevel
         _hudLayer = new CanvasLayer { Layer = 15 };
         AddChild(_hudLayer);
 
-        // 1. Ghi đè ngày thực của màn (2130-01-12 / 13 / 14) ngay trên bảng ngày trên tường
-        BuildDateOverlay();
+        // 1. Bảng lật số ngày hiện tại (đồng bộ chuẩn split-flap Day 9–11)
+        MountDynamicDateBoard(gm, CurrentGameDate);
 
-        // 2. Bảng chỉ thị gắn tường (vùng tường trống giữa bảng ngày và đồng hồ)
+        // 2. Bảng chỉ thị gắn tường đồng bộ 100% đồ họa giấy parchment chuẩn Day 9–11
+        Color frameBorder = highAlert ? LateAlertCrimson : LateBorderDark;
+        Color badgeColor = highAlert ? LateAlertCrimson : LateAlertAmber;
+
         _wallBoard = new PanelContainer
         {
+            Name = "DailyDirectiveBulletin",
             MouseFilter = Control.MouseFilterEnum.Ignore,
-            Position = new Vector2(468, 108),
-            Size = new Vector2(698, 200)
+            Position = new Vector2(496f, 108f),
+            Size = new Vector2(624f, 246f)
         };
-        var boardStyle = new StyleBoxFlat
+        var outerStyle = new StyleBoxFlat
         {
-            BgColor = highAlert ? new Color(0.18f, 0.08f, 0.08f, 0.92f) : new Color(0.16f, 0.14f, 0.12f, 0.92f),
-            BorderColor = highAlert ? new Color(0.80f, 0.24f, 0.20f) : new Color(0.45f, 0.38f, 0.30f),
+            BgColor = LatePaperBg,
+            BorderColor = frameBorder,
             BorderWidthLeft = 3, BorderWidthRight = 3, BorderWidthTop = 3, BorderWidthBottom = 3,
-            ContentMarginLeft = 12, ContentMarginRight = 12, ContentMarginTop = 8, ContentMarginBottom = 8
+            ShadowColor = new Color(0.04f, 0.03f, 0.02f, 0.45f),
+            ShadowSize = 5,
+            ShadowOffset = new Vector2(3f, 4f),
+            ContentMarginLeft = 6, ContentMarginRight = 6, ContentMarginTop = 5, ContentMarginBottom = 5
         };
-        _wallBoard.AddThemeStyleboxOverride("panel", boardStyle);
+        _wallBoard.AddThemeStyleboxOverride("panel", outerStyle);
         _hudLayer.AddChild(_wallBoard);
 
-        var rootHBox = new HBoxContainer();
-        rootHBox.AddThemeConstantOverride("separation", 10);
-        _wallBoard.AddChild(rootHBox);
+        var inner = new PanelContainer
+        {
+            MouseFilter = Control.MouseFilterEnum.Ignore,
+            SizeFlagsHorizontal = Control.SizeFlags.ExpandFill,
+            SizeFlagsVertical = Control.SizeFlags.ExpandFill
+        };
+        inner.AddThemeStyleboxOverride("panel", new StyleBoxFlat
+        {
+            BgColor = LatePaperInnerBg,
+            BorderColor = highAlert ? new Color(0.64f, 0.24f, 0.22f, 0.8f) : LateBorderInner,
+            BorderWidthLeft = 1, BorderWidthRight = 1, BorderWidthTop = 1, BorderWidthBottom = 1,
+            ContentMarginLeft = 10, ContentMarginRight = 10, ContentMarginTop = 6, ContentMarginBottom = 6
+        });
+        _wallBoard.AddChild(inner);
 
-        var leftCol = new VBoxContainer { SizeFlagsHorizontal = Control.SizeFlags.ExpandFill };
+        var rootHBox = new HBoxContainer { MouseFilter = Control.MouseFilterEnum.Ignore };
+        rootHBox.AddThemeConstantOverride("separation", 10);
+        inner.AddChild(rootHBox);
+
+        var leftCol = new VBoxContainer
+        {
+            SizeFlagsHorizontal = Control.SizeFlags.ExpandFill,
+            MouseFilter = Control.MouseFilterEnum.Ignore
+        };
         leftCol.AddThemeConstantOverride("separation", 4);
         rootHBox.AddChild(leftCol);
 
-        // Header row: Day Title | Queue | Timer
-        var headerRow = new HBoxContainer();
-        _headerLabel = MakePixelLabel($"{DayTitle} — {subtitle}", 15, highAlert ? new Color(1f, 0.45f, 0.38f) : new Color(0.95f, 0.84f, 0.56f));
-        _headerLabel.SizeFlagsHorizontal = Control.SizeFlags.ExpandFill;
+        // Header row: Day Title | Queue | Timer (đồng bộ typography chuẩn Day 9–11)
+        var headerRow = new HBoxContainer { MouseFilter = Control.MouseFilterEnum.Ignore };
+        headerRow.AddThemeConstantOverride("separation", 8);
+        _headerLabel = new Label
+        {
+            Text = $"{DayTitle} — {subtitle}",
+            SizeFlagsHorizontal = Control.SizeFlags.ExpandFill,
+            MouseFilter = Control.MouseFilterEnum.Ignore
+        };
+        if (_titleFont != null) _headerLabel.AddThemeFontOverride("font", _titleFont);
+        _headerLabel.AddThemeFontSizeOverride("font_size", 14);
+        _headerLabel.AddThemeColorOverride("font_color", highAlert ? LateAlertCrimson : LateInkDark);
         headerRow.AddChild(_headerLabel);
 
-        _queueLabel = MakePixelLabel($"NPC 0/{GetNpcFolders().Length}", 14, new Color(0.86f, 0.84f, 0.78f));
+        _queueLabel = MakePixelLabel($"0/{GetNpcFolders().Length}", 12, LateInkMuted);
         headerRow.AddChild(_queueLabel);
 
-        var sep = MakePixelLabel("  |  ", 14, new Color(0.55f, 0.50f, 0.45f));
+        var sep = MakePixelLabel("|", 12, LateBorderInner);
         headerRow.AddChild(sep);
 
-        _timerLabel = MakePixelLabel(FormatClock(_shiftTimeRemaining), 16, new Color(0.75f, 0.95f, 0.72f));
+        _timerLabel = MakePixelLabel(FormatClock(_shiftTimeRemaining), 13, badgeColor);
         headerRow.AddChild(_timerLabel);
         leftCol.AddChild(headerRow);
 
-        // Dải mã tiền tố 6 quốc gia
-        var prefixStrip = MakePixelLabel("PREFIX: KUP(Kuseropia)  KUS(Kusestan)  ELD(Eldoria)  KHA(Khanate)  OTH(Othrys)  SYL(Sylvaria)", 11, new Color(0.72f, 0.68f, 0.60f));
+        leftCol.AddChild(new ColorRect
+        {
+            Color = highAlert ? LateAlertCrimson : LateBorderDark,
+            CustomMinimumSize = new Vector2(0f, 2f),
+            MouseFilter = Control.MouseFilterEnum.Ignore
+        });
+
+        // Dải mã tiền tố 6 quốc gia (khớp chuẩn Day 9–11)
+        var prefixStrip = MakePixelLabel("ID CODES: KUP(Kuseropia)  KUS(Kusestan)  ELD(Eldoria)  KHA(Khanate)  OTH(Othrys)  SYL(Sylvaria)", 10, LateInkMuted);
         leftCol.AddChild(prefixStrip);
 
-        _directivesBox = new VBoxContainer();
-        _directivesBox.AddThemeConstantOverride("separation", 2);
+        _directivesBox = new VBoxContainer { MouseFilter = Control.MouseFilterEnum.Ignore };
+        _directivesBox.AddThemeConstantOverride("separation", 3);
         leftCol.AddChild(_directivesBox);
         UpdateWallDirectives(initialDirectives);
 
-        // Thẻ Truy nã kèm ảnh (nếu có — dùng cho Day 14 Alias Fugitive)
+        // Thẻ Truy nã kèm ảnh (dùng cho Day 14 Alias Fugitive — đồng bộ viền đỏ & nền giấy parchment)
         if (!string.IsNullOrEmpty(wantedPhotoPath))
         {
-            _wantedCard = new PanelContainer { CustomMinimumSize = new Vector2(126, 0) };
+            _wantedCard = new PanelContainer
+            {
+                CustomMinimumSize = new Vector2(118, 0),
+                MouseFilter = Control.MouseFilterEnum.Ignore
+            };
             _wantedCard.AddThemeStyleboxOverride("panel", new StyleBoxFlat
             {
-                BgColor = new Color(0.24f, 0.08f, 0.08f, 0.95f),
-                BorderColor = new Color(0.88f, 0.28f, 0.22f),
+                BgColor = new Color(0.55f, 0.12f, 0.12f, 0.96f),
+                BorderColor = LateAlertCrimson,
                 BorderWidthLeft = 2, BorderWidthRight = 2, BorderWidthTop = 2, BorderWidthBottom = 2,
                 ContentMarginLeft = 6, ContentMarginRight = 6, ContentMarginTop = 4, ContentMarginBottom = 4
             });
-            var wCol = new VBoxContainer();
-            wCol.AddThemeConstantOverride("separation", 2);
-            var wTitle = MakePixelLabel("WANTED", 13, new Color(1f, 0.35f, 0.30f));
+            var wCol = new VBoxContainer { MouseFilter = Control.MouseFilterEnum.Ignore };
+            wCol.AddThemeConstantOverride("separation", 3);
+            var wTitle = MakePixelLabel("WANTED", 12, new Color(1f, 0.92f, 0.80f));
             wTitle.HorizontalAlignment = HorizontalAlignment.Center;
             wCol.AddChild(wTitle);
 
             _wantedPhoto = new TextureRect
             {
                 Texture = ResourceLoader.Exists(wantedPhotoPath) ? GD.Load<Texture2D>(wantedPhotoPath) : null,
-                CustomMinimumSize = new Vector2(82, 82),
+                CustomMinimumSize = new Vector2(78, 86),
                 ExpandMode = TextureRect.ExpandModeEnum.IgnoreSize,
-                StretchMode = TextureRect.StretchModeEnum.KeepAspectCentered,
-                TextureFilter = TextureFilterEnum.Nearest
+                StretchMode = TextureRect.StretchModeEnum.KeepAspectCovered,
+                TextureFilter = TextureFilterEnum.Nearest,
+                MouseFilter = Control.MouseFilterEnum.Ignore
             };
             wCol.AddChild(_wantedPhoto);
 
-            _wantedCaption = MakePixelLabel(wantedCaption ?? "ALIAS TARGET", 10, new Color(0.96f, 0.88f, 0.76f));
+            _wantedCaption = MakePixelLabel(wantedCaption ?? "ALIAS TARGET", 10, new Color(1f, 0.92f, 0.82f));
             _wantedCaption.HorizontalAlignment = HorizontalAlignment.Center;
             _wantedCaption.AutowrapMode = TextServer.AutowrapMode.WordSmart;
             wCol.AddChild(_wantedCaption);
@@ -229,12 +287,12 @@ public abstract partial class LateGameDayLevel : BaseDayLevel
             rootHBox.AddChild(_wantedCard);
         }
 
-        // 3. Banner thông báo khẩn (ẩn mặc định)
-        _bulletinBanner = MakePixelLabel("", 18, new Color(1f, 0.92f, 0.75f));
+        // 3. Banner thông báo khẩn (ẩn mặc định, đặt ngay dưới bảng parchment chuẩn)
+        _bulletinBanner = MakePixelLabel("", 14, new Color(1f, 0.92f, 0.75f));
         _bulletinBanner.HorizontalAlignment = HorizontalAlignment.Center;
         _bulletinBanner.VerticalAlignment = VerticalAlignment.Center;
-        _bulletinBanner.Position = new Vector2(468, 314);
-        _bulletinBanner.Size = new Vector2(698, 34);
+        _bulletinBanner.Position = new Vector2(496f, 358f);
+        _bulletinBanner.Size = new Vector2(624f, 30f);
         _bulletinBanner.Visible = false;
         _hudLayer.AddChild(_bulletinBanner);
 
@@ -314,7 +372,7 @@ void fragment() {
         foreach (string line in lines)
         {
             bool isAlert = line.StartsWith("[!]") || line.Contains("EMERGENCY") || line.Contains("WANTED") || line.Contains("AMENDMENT");
-            var l = MakePixelLabel($"• {line}", 12, isAlert ? new Color(1f, 0.50f, 0.42f) : new Color(0.92f, 0.89f, 0.80f));
+            var l = MakePixelLabel($"- {line}", 11, isAlert ? LateAlertCrimson : LateInkDark);
             l.AutowrapMode = TextServer.AutowrapMode.WordSmart;
             _directivesBox.AddChild(l);
         }
@@ -323,7 +381,7 @@ void fragment() {
     protected void UpdateQueueLabel(int current1Based)
     {
         if (_queueLabel != null)
-            _queueLabel.Text = $"NPC {current1Based}/{GetNpcFolders().Length}";
+            _queueLabel.Text = $"{current1Based}/{GetNpcFolders().Length}";
     }
 
     protected void ShowEmergencyBulletin(string text, Color? color = null, float duration = 5.0f)
@@ -474,7 +532,7 @@ void fragment() {
 
     public override void _Process(double delta)
     {
-        if (_shiftEnded) return;
+        if (_shiftEnded || IsBriefingActive) return;
 
         // Cập nhật tọa độ đèn pin theo chuột
         if (_blackoutActive && _blackoutMat != null)

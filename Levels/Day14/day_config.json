@@ -1,9 +1,17 @@
 {
   "day_number": 14,
   "day_title": "DAY 14",
-  "description": "Đêm bạo loạn biên giới (16 NPC, 02:45): Cấm Eldoria, thu hồi SHIELD-553-SAFE, chuyên gia làm giả 1 lỗi siêu nhỏ, Truy nã ẩn danh bằng ảnh & FP_ORC_99, và Mật thư Kháng chiến rẽ 2 Ending.",
+  "theme_title": "Final Stand - Border Collapse",
+  "difficulty_label": "FINAL ALERT",
+  "description": "Martial Law is declared during the border riot (16 entrants, 02:45). Eldoria is under total embargo, SHIELD-553-SAFE is revoked, and an Alias Bomber (FP_ORC_99) is attempting to slip through. Exceeding 2 mistakes or admitting the bomber ends your shift.",
   "game_date": "2130-01-14",
   "next_npc_delay": 0.9,
+  "directive_lines": [
+    "[!] ELDORIA EMBARGO: DENY ALL Eldoria citizens (NO exemptions).",
+    "[!] REVOKED CODE: SHIELD-553-SAFE is INVALID today.",
+    "FULL AUDIT: Exact date 2130-01-14 | Full Immunity | ID / Seal / FP / Face.",
+    "[!] ALIAS BOMBER: Match WANTED PHOTO & FP_ORC_99. Max 2 errors = FIRED."
+  ],
   "npc_folders": [
     "res://Data/Characters/Day14/01_Vera_Lind",
     "res://Data/Characters/Day14/02_Kaelan_Rye",

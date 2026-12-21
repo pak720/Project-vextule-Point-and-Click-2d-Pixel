@@ -19,7 +19,14 @@ public partial class Day1Level : BaseDayLevel
 
     public override void OnDayStart(GameManager gameManager)
     {
+        MountDailyWallUI(gameManager, showCountryCodesStrip: false, highAlertTheme: false);
+        UpdateQueueCounter(0, GetNpcFolders().Length);
         GD.Print("[Day1Level]: Bắt đầu ca trực Day 1.");
+    }
+
+    public override void OnBeforeNpcEnter(GameManager gameManager, int npcIndex, string folderPath)
+    {
+        base.OnBeforeNpcEnter(gameManager, npcIndex, folderPath);
     }
 
     public override void OnValidateNpc(GameManager gameManager, List<string> discrepancies)

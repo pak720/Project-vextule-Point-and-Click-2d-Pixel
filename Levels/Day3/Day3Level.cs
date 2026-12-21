@@ -25,6 +25,7 @@ public partial class Day3Level : BaseDayLevel
     public override void OnDayStart(GameManager gameManager)
     {
         base.OnDayStart(gameManager);
+        UpdateQueueCounter(0, GetNpcFolders().Length);
         GD.Print("[Day3Level]: Bắt đầu ca trực Day 3 (Elevated Audit - 10 NPC).");
     }
 
