@@ -1,0 +1,11 @@
+{
+  "document_type": "train_ticket",
+  "document_id": "LDX-0268-J",
+  "passenger_name": "Elena Vasquez",
+  "train_id": "EXPRESS-12",
+  "travel_date": "2134-11-08",
+  "class": "ECO",
+  "seat": "B-08",
+  "is_valid": "true",
+  "error_note": ""
+}

@@ -1,0 +1,8 @@
+{
+  "document_type": "luggage",
+  "items": [
+    { "name": "Camera", "shape": "box" },
+    { "name": "Guidebook", "shape": "box" },
+    { "name": "Jacket", "shape": "long" }
+  ]
+}

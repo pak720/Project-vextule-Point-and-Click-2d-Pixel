@@ -1,0 +1,7 @@
+{
+  "document_type": "luggage",
+  "items": [
+    { "name": "Satchel", "shape": "box" },
+    { "name": "Herbal Pouch", "shape": "small" }
+  ]
+}

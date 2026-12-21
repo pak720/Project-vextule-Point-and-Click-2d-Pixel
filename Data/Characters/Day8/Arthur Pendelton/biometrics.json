@@ -1,0 +1,5 @@
+{
+  "document_type": "biometric_scan",
+  "scanned_fingerprint_id": "FP_HUMAN_07",
+  "booth_sprite": "res://Assets/Sprites/Characters/aleksei_volkov.png"
+}

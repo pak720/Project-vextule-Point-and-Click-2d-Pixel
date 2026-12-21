@@ -1,0 +1,7 @@
+{
+  "document_type": "luggage",
+  "items": [
+    { "name": "Medkit", "shape": "box", "x": 0.30, "y": 0.50 },
+    { "name": "Cloak", "shape": "long", "x": 0.68, "y": 0.56 }
+  ]
+}

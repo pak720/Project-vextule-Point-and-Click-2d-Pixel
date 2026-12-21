@@ -1,0 +1,8 @@
+{
+  "document_type": "luggage",
+  "items": [
+    { "name": "Blanket", "shape": "long", "x": 0.28, "y": 0.38 },
+    { "name": "Mana Crystal", "shape": "small", "x": 0.72, "y": 0.72 },
+    { "name": "Tea Flask", "shape": "round", "x": 0.52, "y": 0.42 }
+  ]
+}

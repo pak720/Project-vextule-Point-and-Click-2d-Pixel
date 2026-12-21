@@ -1,0 +1,7 @@
+{
+  "document_type": "luggage",
+  "items": [
+    { "name": "Wool Coat", "shape": "long", "x": 0.30, "y": 0.45 },
+    { "name": "Rye Bread", "shape": "box", "x": 0.68, "y": 0.60 }
+  ]
+}

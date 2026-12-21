@@ -1,0 +1,8 @@
+{
+  "document_type": "dilemma",
+  "type": "mercy",
+  "prompt": "Elena whispers through the glass: 'Please, officer! My asylum permit expired YESTERDAY only because the border train broke down. If you send me back, I won't survive.'",
+  "bribe_amount": 0,
+  "accept_reply": "Thank you... I will never forget your kindness. Please stamp my passport APPROVE.",
+  "refuse_reply": "I understand... you are just following orders."
+}

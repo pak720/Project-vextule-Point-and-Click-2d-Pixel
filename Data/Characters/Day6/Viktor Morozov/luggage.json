@@ -1,0 +1,7 @@
+{
+  "document_type": "luggage",
+  "items": [
+    { "name": "Camera", "shape": "box", "x": 0.34, "y": 0.46 },
+    { "name": "Newspaper", "shape": "box", "x": 0.66, "y": 0.62 }
+  ]
+}

@@ -1,0 +1,11 @@
+{
+  "document_type": "interview",
+  "purpose": "asylum",
+  "stay_days": 180,
+  "home_country": "Kusestan",
+  "answers": {
+    "purpose": "I am requesting political asylum. My papers are right here.",
+    "duration": "At least 180 days until the situation settles.",
+    "origin": "My home is in Kusestan."
+  }
+}

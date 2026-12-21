@@ -1,0 +1,12 @@
+{
+  "document_type": "luggage",
+  "items": [
+    { "name": "Bedroll", "shape": "long" },
+    { "name": "Dried Meat", "shape": "box" },
+    { "name": "Whetstone", "shape": "small" },
+    { "name": "Fur Coat", "shape": "long" },
+    { "name": "Flintlock Pistol", "shape": "long" },
+    { "name": "Rope", "shape": "round" },
+    { "name": "Tin Cup", "shape": "round" }
+  ]
+}

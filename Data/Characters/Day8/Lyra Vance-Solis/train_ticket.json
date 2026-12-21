@@ -1,0 +1,11 @@
+{
+  "document_type": "train_ticket",
+  "document_id": "ELD-8512-L",
+  "passenger_name": "Lyra Vance-Solis",
+  "train_id": "EXPRESS-18",
+  "travel_date": "2134-11-08",
+  "class": "ECO",
+  "seat": "A-06",
+  "is_valid": "true",
+  "error_note": ""
+}

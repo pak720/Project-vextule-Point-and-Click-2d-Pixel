@@ -1,0 +1,8 @@
+{
+  "document_type": "luggage",
+  "items": [
+    { "name": "Suit Bag", "shape": "long" },
+    { "name": "Documents Case", "shape": "box" },
+    { "name": "Fountain Pen", "shape": "small" }
+  ]
+}

@@ -1,0 +1,11 @@
+{
+  "document_type": "train_ticket",
+  "document_id": "KUS-4920-N",
+  "passenger_name": "Nadia Al-Mansoor",
+  "train_id": "EXPRESS-14",
+  "travel_date": "2134-11-07",
+  "class": "ECO",
+  "seat": "D-05",
+  "is_valid": "true",
+  "error_note": ""
+}

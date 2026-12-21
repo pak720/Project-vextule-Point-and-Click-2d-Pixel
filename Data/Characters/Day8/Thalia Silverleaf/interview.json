@@ -1,0 +1,11 @@
+{
+  "document_type": "interview",
+  "purpose": "asylum",
+  "stay_days": 365,
+  "home_country": "Sylvaria",
+  "answers": {
+    "purpose": "I am seeking asylum. I had to leave in a hurry.",
+    "duration": "For a full year, 365 days.",
+    "origin": "I come from Sylvaria."
+  }
+}
