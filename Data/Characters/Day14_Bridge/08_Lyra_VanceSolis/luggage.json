@@ -1,0 +1,11 @@
+{
+    "document_type":  "luggage",
+    "items":  [
+                  {
+                      "y":  0.42,
+                      "name":  "Diplomatic Seal Kit",
+                      "shape":  "small",
+                      "x":  0.45
+                  }
+              ]
+}

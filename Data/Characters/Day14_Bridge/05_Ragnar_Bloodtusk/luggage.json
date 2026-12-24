@@ -1,0 +1,17 @@
+{
+    "document_type":  "luggage",
+    "items":  [
+                  {
+                      "y":  0.48,
+                      "name":  "Flintlock Pistol",
+                      "shape":  "long",
+                      "x":  0.55
+                  },
+                  {
+                      "y":  0.62,
+                      "name":  "Ration Tin",
+                      "shape":  "round",
+                      "x":  0.28
+                  }
+              ]
+}

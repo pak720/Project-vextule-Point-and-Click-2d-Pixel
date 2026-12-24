@@ -1,0 +1,11 @@
+{
+    "document_type":  "train_ticket",
+    "document_id":  "KUP-8812-V",
+    "passenger_name":  "Marcus Sterling",
+    "train_id":  "EXPRESS-11",
+    "travel_date":  "2130-01-14",
+    "class":  "ECO",
+    "seat":  "C-09",
+    "is_valid":  "false",
+    "error_note":  "Cloned Document ID (KUP-8812-V)"
+}

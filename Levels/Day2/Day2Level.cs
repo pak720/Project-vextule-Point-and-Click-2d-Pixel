@@ -15,6 +15,7 @@ public partial class Day2Level : BaseDayLevel
     {
         _configJsonPath = "res://Levels/Day2/day_config.json";
         _fallbackDayNumber = 2;
+        _fallbackGameDate = "2130-01-02";
     }
 
     public override void OnDayStart(GameManager gameManager)

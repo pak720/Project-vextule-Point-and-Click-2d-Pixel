@@ -1,0 +1,11 @@
+{
+    "document_type":  "luggage",
+    "items":  [
+                  {
+                      "y":  0.46,
+                      "name":  "Pocket Watch",
+                      "shape":  "small",
+                      "x":  0.48
+                  }
+              ]
+}

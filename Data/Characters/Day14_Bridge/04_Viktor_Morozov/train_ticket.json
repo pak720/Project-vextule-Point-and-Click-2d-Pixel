@@ -1,0 +1,11 @@
+{
+    "document_type":  "train_ticket",
+    "document_id":  "KUP-2041-M",
+    "passenger_name":  "Viktor Morozov",
+    "train_id":  "EXPRESS-09",
+    "travel_date":  "2130-01-13",
+    "class":  "ECO",
+    "seat":  "C-14",
+    "is_valid":  "false",
+    "error_note":  "Wrong travel date (2130-01-13)"
+}

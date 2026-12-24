@@ -1,0 +1,17 @@
+{
+    "document_type":  "luggage",
+    "items":  [
+                  {
+                      "y":  0.48,
+                      "name":  "Tea Tin",
+                      "shape":  "round",
+                      "x":  0.36
+                  },
+                  {
+                      "y":  0.54,
+                      "name":  "Ledger",
+                      "shape":  "box",
+                      "x":  0.68
+                  }
+              ]
+}

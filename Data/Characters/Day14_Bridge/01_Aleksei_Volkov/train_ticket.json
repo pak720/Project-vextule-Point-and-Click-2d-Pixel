@@ -1,0 +1,11 @@
+{
+    "document_type":  "train_ticket",
+    "document_id":  "KUP-8812-V",
+    "passenger_name":  "Aleksei Volkov",
+    "train_id":  "EXPRESS-11",
+    "travel_date":  "2130-01-14",
+    "class":  "ECO",
+    "seat":  "B-04",
+    "is_valid":  "true",
+    "error_note":  ""
+}

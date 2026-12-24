@@ -1,9 +1,12 @@
 {
   "day_number": 12,
+  "chapter_number": 3,
+  "stage_in_chapter": 2,
+  "chapter_title": "MARTIAL LAW",
   "day_title": "DAY 12",
   "theme_title": "Shifting Rules & Stolen Identities",
   "difficulty_label": "VERY HARD",
-  "description": "Expect a mid-shift emergency rule amendment after entrant #6. Watch carefully for face-swapped impostors (use the Inspect tool) and cloned Document IDs reused by later entrants.",
+  "description": "EXPRESS-25 remains locked down since the Day 9 hijacking, but expect a mid-shift emergency amendment after entrant #6. Watch for face-swapped impostors and cloned Document IDs reused by later entrants.",
   "game_date": "2130-01-12",
   "next_npc_delay": 1.1,
   "directive_lines": [

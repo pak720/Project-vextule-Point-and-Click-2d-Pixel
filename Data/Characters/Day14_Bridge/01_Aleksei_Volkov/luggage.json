@@ -1,0 +1,17 @@
+{
+    "document_type":  "luggage",
+    "items":  [
+                  {
+                      "y":  0.45,
+                      "name":  "Folded Coat",
+                      "shape":  "box",
+                      "x":  0.3
+                  },
+                  {
+                      "y":  0.58,
+                      "name":  "Travel Journal",
+                      "shape":  "small",
+                      "x":  0.72
+                  }
+              ]
+}

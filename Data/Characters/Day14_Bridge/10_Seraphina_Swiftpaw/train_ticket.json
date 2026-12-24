@@ -1,0 +1,11 @@
+{
+    "document_type":  "train_ticket",
+    "document_id":  "KUS-1084-S",
+    "passenger_name":  "Seraphina Swiftpaw",
+    "train_id":  "EXPRESS-19",
+    "travel_date":  "2130-01-14",
+    "class":  "ECO",
+    "seat":  "B-18",
+    "is_valid":  "false",
+    "error_note":  "Contraband: Mana Crystal"
+}

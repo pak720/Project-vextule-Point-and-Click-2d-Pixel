@@ -1,19 +1,45 @@
 {
   "day_number": 7,
+  "chapter_number": 2,
+  "stage_in_chapter": 2,
+  "chapter_title": "UNDERGROUND NETWORK",
   "day_title": "DAY 7",
-  "description": "Intel & Espionage: Wanted/BOLO Corkboard + Cultural Spy Quiz + Ticket Date Check.",
-  "game_date": "2134-11-07",
-  "next_npc_delay": 2.5,
+  "theme_title": "Rail Schedule & Chronology Audit",
+  "difficulty_label": "HARD",
+  "description": "Border rail traffic is under strict audit today. Verify exact departure dates (2130-01-07), seat-to-class assignments, the suspended TRANS-04 rail line, document issue dates, and minimum age requirements before stamping.",
+  "game_date": "2130-01-07",
+  "next_npc_delay": 1.6,
+  "npc_walk_duration": 1.45,
+  "npc_exit_duration": 1.45,
+  "shift_duration_seconds": 240.0,
+  "enforce_time_limit": true,
+  "clock_warning_seconds": 50.0,
+  "credits_per_npc": 7,
+  "free_warning_count": 1,
+  "penalty_per_mistake": 8,
+  "directive_lines": [
+    "EXACT TRAVEL DATE: Train Ticket travel_date MUST be exactly 2130-01-07.",
+    "SEAT & CLASS AUDIT: Seat A-xx = FIRST only | Seat B-xx/C-xx = ECO only.",
+    "SUSPENDED LINE: DENY all passengers carrying train TRANS-04 tickets.",
+    "AGE & ISSUE DATE: Minors (<18) need Asylum/Diplomat; issue_date <= 2130-01-07.",
+    "TIMED SHIFT (04:00): 1 Free Warning | +7 CR Pay / -8 CR Fine | Check ID Prefix."
+  ],
+  "wanted_names": [],
+  "suspended_trains": [
+    "TRANS-04"
+  ],
   "npc_folders": [
-    "res://Data/Characters/Day7/Julian Thorne",
-    "res://Data/Characters/Day7/Elowen Starweaver",
-    "res://Data/Characters/Day7/Arthur Pendelton",
-    "res://Data/Characters/Day7/Nadia Al-Mansoor",
-    "res://Data/Characters/Day7/Ragnar Bloodtusk",
-    "res://Data/Characters/Day7/Lyra Vance-Solis",
-    "res://Data/Characters/Day7/Thalia Silverleaf",
-    "res://Data/Characters/Day7/Aleksei Volkov",
-    "res://Data/Characters/Day7/Marcus Sterling",
-    "res://Data/Characters/Day7/Lila Moonwhisper"
+    "res://Data/Characters/Day9/Tomas Lindholm 1",
+    "res://Data/Characters/Day9/Freya Solberg 2",
+    "res://Data/Characters/Day9/Kragor Ironfang 3",
+    "res://Data/Characters/Day9/Elena Varga 4",
+    "res://Data/Characters/Day9/Dante Kovacs 5",
+    "res://Data/Characters/Day9/Milo Ashworth 6",
+    "res://Data/Characters/Day9/Nyla Brightpaw 7",
+    "res://Data/Characters/Day9/Orin Blackthorn 8",
+    "res://Data/Characters/Day9/Sera Windrunner 9",
+    "res://Data/Characters/Day9/Bram Ironhide 10",
+    "res://Data/Characters/Day9/Yara Al-Khatib 11",
+    "res://Data/Characters/Day9/Lucian Hale 12"
   ]
 }

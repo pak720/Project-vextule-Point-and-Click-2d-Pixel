@@ -1,9 +1,12 @@
 {
   "day_number": 1,
+  "chapter_number": 1,
+  "stage_in_chapter": 1,
+  "chapter_title": "FRAGILE ORDER",
   "day_title": "DAY 1",
   "theme_title": "First Shift - Border Orientation",
   "difficulty_label": "STANDARD",
-  "description": "Welcome to Kusetan Border Control. Inspect each entrant's Passport, Train Ticket, and Political Asylum Grant carefully. Verify expiration dates, cross-check names across all papers, and confirm official Asylum approval codes in the RuleBook before stamping.",
+  "description": "Welcome to Kusestan Border Control. Inspect each entrant's Passport, Train Ticket, and Political Asylum Grant carefully. Verify expiration dates, cross-check names across all papers, and confirm official Asylum approval codes in the RuleBook before stamping.",
   "game_date": "2130-01-01",
   "next_npc_delay": 3.0,
   "shift_duration_seconds": 300.0,

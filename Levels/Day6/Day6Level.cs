@@ -21,8 +21,8 @@ public partial class Day6Level : Day6to8LevelBase
     {
         _configJsonPath = "res://Levels/Day6/day_config.json";
         _fallbackDayNumber = 6;
-        _fallbackGameDate = "2134-11-06";
-        _fallbackNextNpcDelay = 3.0f;
+        _fallbackGameDate = "2130-01-06";
+        _fallbackNextNpcDelay = 2.6f;
     }
 
     protected override bool UseWeightScale => true;
@@ -31,8 +31,8 @@ public partial class Day6Level : Day6to8LevelBase
 
     protected override IEnumerable<(string text, bool isNew)> GetBulletinRules()
     {
-        yield return ("Check passport expiry, names, asylum codes, and diplomat authorities.", false);
-        yield return ("Asylum Paper and Diplomatic Auth must not be expired.", false);
+        yield return ("Chapter 1 Core Rules active: Recognized nations, mandatory ticket, matching Document IDs, ECO-only for civilians.", false);
+        yield return ("Asylum Paper and Diplomatic Auth must not be expired (>= 2130-01-06).", false);
         yield return ("Watch the BOOTH SCALE: heavy readings warn of hidden weight (not always illegal!).", true);
         yield return ("Use the interactive X-RAY lens to scan suitcases. Deny: Mana Crystal, Unregistered Drone, Flintlock Pistol, Spore Jar.", true);
     }

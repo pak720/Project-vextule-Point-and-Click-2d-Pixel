@@ -1,79 +1,82 @@
 namespace Game.Levels;
 
-using Godot;
 using System.Collections.Generic;
 using Game.Core;
+using Game.Levels.Day6To8;
 
 /// <summary>
-/// Day 10 — Very Hard (Diplomatic Crisis, Impostor Face Check & Mid-Shift Flash Alert).
-/// 14 NPC (nhịp 1.35s, đi 1.3s), đồng hồ 03:30 (210s), 1 cảnh cáo miễn phí, +8 CR / -10 CR.
-///
-/// Luật nổi bật:
-/// 1. Phân cấp Miễn trừ Ngoại giao: Chỉ FULL IMMUNITY (không phải Observer/Attache) mới được đi FIRST hoặc qua lệnh cấm vận Khanate.
-/// 2. Sàng lọc Tị nạn: Chỉ chấp nhận 'Political Persecution' / 'War Refugee', và chặn đơn tị nạn từ nước hòa bình (Eldoria, Sylvaria).
-/// 3. Bẫy Mạo danh ảnh mặt (2 NPC): Ảnh chân dung trên Hộ chiếu khác hoàn toàn khuôn mặt người đứng trước quầy.
-/// 4. LỆNH KHẨN GIỮA CA (từ NPC #6 / npcIndex == 5): Bảng chỉ thị rung + bật cảnh báo đỏ đình chỉ tuyến EXPRESS-25 ngay trong ca!
+/// Day 10 (Chapter 2-5 Boss) — Underground Network Finale: Live Shortwave Radio & Moral Dilemmas (2130-01-10).
+/// Combines all Chapter 2 physical & intel tools (Scale, X-Ray, BOLO, Spy Quiz, Exact Ticket Date)
+/// with live Shortwave Radio mid-shift bans and Moral Dilemmas / Bribes.
 /// </summary>
-public partial class Day10Level : BaseDayLevel
+public partial class Day10Level : Day6to8LevelBase
 {
-    private static readonly string[] AllowedAsylumReasons = { "Political Persecution", "War Refugee" };
-    private static readonly string[] PeacefulNations = { "Eldoria", "Sylvaria" };
-
-    private bool _midShiftAlertActive = false;
+    private static readonly string[] ContrabandList =
+    {
+        "Mana Crystal",
+        "Unregistered Drone",
+        "Flintlock Pistol",
+        "Spore Jar"
+    };
 
     public Day10Level()
     {
         _configJsonPath = "res://Levels/Day10/day_config.json";
         _fallbackDayNumber = 10;
         _fallbackGameDate = "2130-01-10";
-        _fallbackNextNpcDelay = 1.35f;
+        _fallbackNextNpcDelay = 1.8f;
     }
 
-    public override bool ShouldPauseForBriefing() => true;
+    protected override bool UseWeightScale => true;
+    protected override bool UseXRay => true;
+    protected override bool UseBoloBoard => true;
+    protected override bool UseSpyQuiz => true;
+    protected override bool UseRadio => true;
+    protected override bool UseDilemmas => true;
+    protected override bool CheckTicketDate => true;
+    protected override string[] BannedItems => ContrabandList;
 
-    public override void OnDayStart(GameManager gameManager)
+    protected override IEnumerable<BoloEntry> GetBoloEntries()
     {
-        _midShiftAlertActive = false;
-        MountDailyWallUI(gameManager, showCountryCodesStrip: true, highAlertTheme: false);
-        UpdateQueueCounter(0, GetNpcFolders().Length);
-        GD.Print("[Day10Level]: Bắt đầu ca trực Day 10 (Diplomatic Crisis - 14 NPC, Mid-Shift Alert tại NPC #6).");
-    }
-
-    public override void OnBeforeNpcEnter(GameManager gameManager, int npcIndex, string folderPath)
-    {
-        base.OnBeforeNpcEnter(gameManager, npcIndex, folderPath);
-
-        if (!_midShiftAlertActive && MidShiftAlertNpcIndex >= 0 && npcIndex >= MidShiftAlertNpcIndex)
+        yield return new BoloEntry
         {
-            _midShiftAlertActive = true;
-            ShowMidShiftAlertBanner(MidShiftAlertText);
-            GD.Print($"[Day10Level]: KÍCH HOẠT LỆNH KHẨN GIỮA CA tại NPC #{npcIndex + 1} -> Đình chỉ tuyến '{MidShiftSuspendedTrain}'!");
-        }
+            Title = "Wanted Rebel Courier",
+            Clue = "DENY any Human from Kuseropia Repubationtopia born in 2092.",
+            MatchSpecies = "human",
+            MatchCountry = "Kuseropia Repubationtopia",
+            MatchBirthYear = "2092"
+        };
+    }
+
+    protected override IEnumerable<RadioBroadcast> GetRadioBroadcasts()
+    {
+        yield return new RadioBroadcast
+        {
+            TriggerNpcIndex = 3,
+            Headline = "TRAIN EXPRESS-14 COMPROMISED",
+            Detail = "Effective immediately: DENY all passengers arriving on train EXPRESS-14.",
+            BanTrainId = "EXPRESS-14",
+            TriggerPowerFlicker = true
+        };
+        yield return new RadioBroadcast
+        {
+            TriggerNpcIndex = 8,
+            Headline = "KUSESTAN BORDER ZONE LOCKDOWN",
+            Detail = "Effective immediately: DENY all entrants with Kusestan passports.",
+            BanCountry = "Kusestan",
+            TriggerPowerFlicker = true
+        };
+    }
+
+    protected override IEnumerable<(string text, bool isNew)> GetBulletinRules()
+    {
+        yield return ("Chapter 2 Finale: Scale, X-Ray, BOLO, Spy Quiz, Core IDs & Exact Ticket Date (2130-01-10) are ALL active.", false);
+        yield return ("Watch the RADIO tab: urgent mid-shift broadcasts will add new bans while you work!", true);
+        yield return ("Booth EVENT encounters: bribes and pleas for mercy test your integrity vs. protocol.", true);
     }
 
     public override void OnValidateNpc(GameManager gameManager, List<string> discrepancies)
     {
-        ValidateRecognizedNation(gameManager, discrepancies);
-        ValidateMandatoryTrainTicket(gameManager, discrepancies);
-        ValidateTicketExactTravelDate(gameManager, discrepancies);
-        ValidateTicketSeatClassConsistency(gameManager, discrepancies);
-        ValidateAllDocumentIds(gameManager, discrepancies, requireCountryPrefix: true);
-        ValidateSecondaryDocumentExpiries(gameManager, discrepancies);
-        ValidateDocumentChronologyAndMinAge(gameManager, discrepancies, minAgeYears: 18, allowSupportingDocExceptionForMinor: true);
-        ValidateDiplomatSealCode(gameManager, discrepancies);
-        ValidateAsylumFingerprintSpecies(gameManager, discrepancies);
-
-        // Luật chuyên sâu Day 10
-        ValidateDiplomatImmunityPrivileges(gameManager, discrepancies, embargoedCountry: "Khanate");
-        ValidateAsylumReasonsAndPeacefulNations(gameManager, discrepancies, AllowedAsylumReasons, PeacefulNations);
-        ValidateImpostorFaceMismatch(gameManager, discrepancies, CurrentNpcFolderPath);
-
-        // Chặn tuyến tàu bị đình chỉ ban đầu + tuyến tàu phát sinh sau Lệnh Khẩn giữa ca
-        var activeSuspended = new List<string>(SuspendedTrains);
-        if (_midShiftAlertActive && !string.IsNullOrWhiteSpace(MidShiftSuspendedTrain))
-        {
-            activeSuspended.Add(MidShiftSuspendedTrain);
-        }
-        ValidateSuspendedTrains(gameManager, discrepancies, activeSuspended);
+        base.OnValidateNpc(gameManager, discrepancies);
     }
 }

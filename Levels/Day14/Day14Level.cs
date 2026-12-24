@@ -4,63 +4,82 @@ using Godot;
 using System;
 using System.Collections.Generic;
 using Game.Core;
+using Game.Entities;
+using Game.Levels.Day6To8;
 
 /// <summary>
-/// Day 14 — FINAL STAND: BORDER COLLAPSE (2130-01-14).
-/// - 16 NPC | Đồng hồ 02:45 (165s) | Delay 0.9s | Max 2 lỗi thường = GAME OVER.
-/// - Luật chính phủ:
-///   1. Cấm toàn bộ công dân Eldoria (không ngoại lệ).
-///   2. Thu hồi mã tị nạn SHIELD-553-SAFE.
-///   3. Vé tàu PHẢI đúng ngày 2130-01-14 + kiểm tra toàn diện (ID, tuổi, con dấu, miễn trừ Full, vân tay, tráo mặt).
-///   4. TRUY NÃ ẨN DANH (Alias Fugitive): Không ghi tên thật! Nhận diện bằng Ảnh Truy Nã + vân tay FP_ORC_99 (#15 Borin Gray) -> APPROVE = GAME OVER!
-/// - Mệnh lệnh xung đột (NPC #5 nhận Mật thư Kháng chiến):
-///   + NPC #11 (Aria Dawn — ghế A-01, mã SHIELD-553-SAFE) là đặc vụ Kháng chiến.
-///   + Cho Aria qua -> mở khóa Ending B (Resistance), từ chối Aria -> Ending A (Loyal Gatekeeper).
-/// - Red Alert Finale từ NPC #14-#16 + pha mất điện 4s ngay khi tên Truy nã ẩn danh #15 bước vào!
+/// Day 14 (Chapter 3-4 Bridge) — EVE OF THE RIOT: SABOTAGE & CONTRABAND (2130-01-14).
+/// Bridges Chapter 2's Physical Inspection tools (Booth Weight Scale + Interactive Suitcase X-Ray)
+/// into Chapter 3's Martial Law pressure (Periodic Blackout + Flashlight, Cloned IDs, Exact Date,
+/// and the first Resistance contact warning about tomorrow's Finale).
 /// </summary>
 public partial class Day14Level : LateGameDayLevel
 {
-    private const string AliasFugitiveFingerprint = "FP_ORC_99";
-    private const string WantedPhotoResPath = "res://Assets/Sprites/Characters/ragnar_bloodtusk_avatar.png";
-    private const string ResistanceAgentName = "Aria Dawn";
-
-    private bool _helpedResistance;
-    private bool _noteDelivered;
+    private static readonly string[] ContrabandList =
+    {
+        "Detonator Core",
+        "Mana Crystal",
+        "Flintlock Pistol",
+        "Spore Jar"
+    };
 
     private static readonly string[] Directives =
     {
-        "[!] ELDORIA EMBARGO: DENY ALL Eldoria citizens (NO exemptions).",
-        "[!] REVOKED CODE: SHIELD-553-SAFE is INVALID today.",
-        "FULL AUDIT: Exact date 2130-01-14 | Full Immunity | ID / Seal / FP / Face.",
-        "[!] ALIAS BOMBER: Match WANTED PHOTO & FP_ORC_99. Max 2 errors = FIRED."
+        "EXACT DATE (2130-01-14) + Country ID Prefix + Watch for CLONED IDs.",
+        "X-RAY & SCALE: Deny Detonator Core, Mana Crystal, Flintlock Pistol, Spore Jar.",
+        "DIPLOMAT AUDIT: FULL IMMUNITY only for FIRST class | Age >= 25.",
+        "[!] SABOTAGE: Periodic blackouts active. Max 3 mistakes = SUSPENDED."
     };
+
+    private readonly Dictionary<string, string> _seenDocumentIds = new(StringComparer.OrdinalIgnoreCase);
+
+    private Document2D _passportDoc;
+    private BorderToolkit _toolkit;
+    private WeightScalePanel _scalePanel;
+    private XRayScannerPanel _xrayPanel;
+
+    private WeightData _pendingWeight;
+    private bool _npcActive;
+    private bool _npcAtBooth;
+    private float _arrivalTimer;
+    private bool _warningDelivered;
 
     public Day14Level()
     {
         _configJsonPath = "res://Levels/Day14/day_config.json";
         _fallbackDayNumber = 14;
         _fallbackGameDate = "2130-01-14";
-        _fallbackNextNpcDelay = 0.9f;
+        _fallbackNextNpcDelay = 1.0f;
     }
 
     public override void OnDayStart(GameManager gameManager)
     {
-        _helpedResistance = false;
-        _noteDelivered = false;
-        _maxAllowedMistakes = 2;
+        _seenDocumentIds.Clear();
+        _warningDelivered = false;
+        _maxAllowedMistakes = 3;
+        _passportDoc = gameManager.GetNodeOrNull<Document2D>("DocumentDeskArea/Document2D");
 
         InitializeLateGameHud(
             gameManager,
-            subtitle: "BORDER COLLAPSE",
-            shiftDurationSeconds: 165f,
+            subtitle: "EVE OF THE RIOT",
+            shiftDurationSeconds: 185f,
             enforceTimer: true,
             initialDirectives: Directives,
-            highAlert: true,
-            wantedPhotoPath: WantedPhotoResPath,
-            wantedCaption: "ALIAS BOMBER\nFP_ORC_99"
+            highAlert: true
         );
-        ActiveRevokedAsylumCodes.Add("SHIELD-553-SAFE");
-        GD.Print("[Day14Level]: BÁO ĐỘNG ĐỎ! Bắt đầu ca cuối Day 14 (16 NPC, 02:45, Alias Fugitive FP_ORC_99, Mật thư Kháng chiến).");
+
+        // Re-introduce Chapter 2's Weight Scale & Suitcase X-Ray inside Chapter 3!
+        _toolkit = new BorderToolkit();
+        AddChild(_toolkit);
+
+        _scalePanel = new WeightScalePanel();
+        _toolkit.AddStatusWidget(_scalePanel);
+
+        _xrayPanel = new XRayScannerPanel();
+        _toolkit.AddTab("X-RAY", _xrayPanel);
+
+        EnablePeriodicBlackouts(minInterval: 28f, maxInterval: 40f, duration: 5.0f);
+        GD.Print("[Day14Level]: Started Chapter 3-4 Bridge (Day 14: X-Ray + Blackout + Cloned IDs + Resistance Warning).");
     }
 
     public override void OnBeforeNpcEnter(GameManager gameManager, int npcIndex, string folderPath)
@@ -68,35 +87,62 @@ public partial class Day14Level : LateGameDayLevel
         ResetPerNpcDynamicFlags();
         UpdateQueueLabel(npcIndex + 1);
 
-        // NPC #5 (index 4): Luồn Mật thư Kháng chiến vào quầy
-        if (npcIndex == 4 && !_noteDelivered)
+        // NPC #6 (index 5): Resistance courier slips an advance warning for Day 15 Finale
+        if (npcIndex == 5 && !_warningDelivered)
         {
-            _noteDelivered = true;
+            _warningDelivered = true;
             ShowSecretResistanceNote(
-                "[COVERT NOTE — RESISTANCE]",
-                "Our undercover agent arrives later on SEAT A-01 with code SHIELD-553-SAFE (expired Eldoria passport). Regime orders DENY.\n\nIf you APPROVE her, you will take 1 regime citation — but unlock the RESISTANCE ENDING!"
+                "[COVERT WARNING — RESISTANCE]",
+                "Riots erupt tomorrow. Two critical targets are coming on Day 15:\n1) An ALIAS BOMBER carrying fingerprint FP_ORC_99 — STOP HIM AT ALL COSTS.\n2) Our agent on SEAT A-01 — decide where your loyalty lies."
             );
-            ShowEmergencyBulletin("[COVERT NOTE SLIPPED UNDER THE GLASS — READ BOTTOM LEFT]", new Color(0.96f, 0.84f, 0.45f), 5.0f);
+            ShowEmergencyBulletin("[COVERT WARNING SLIPPED UNDER THE GLASS — READ BOTTOM LEFT]", new Color(0.96f, 0.84f, 0.45f), 5.0f);
         }
 
-        // Tráo mặt ở #10 (Radek Kral)
+        // Cloned Document ID tracking
         string name = gameManager.CurrentPassport?.Name?.Trim() ?? "";
-        if (string.Equals(name, "Radek Kral", StringComparison.OrdinalIgnoreCase))
+        string docId = gameManager.CurrentPassport?.DocumentId?.Trim() ?? "";
+        if (!string.IsNullOrEmpty(docId) && _seenDocumentIds.TryGetValue(docId, out string firstHolder)
+            && !string.Equals(firstHolder, name, StringComparison.OrdinalIgnoreCase))
         {
-            OverrideNpcBoothVisual(gameManager, "res://Assets/Sprites/Characters/arthur_pendelton.png");
+            CurrentNpcHasClonedId = true;
+            CurrentNpcClonedIdSource = firstHolder;
         }
 
-        // Red Alert Finale ở 3 NPC cuối (#14-#16, index 13..15)
-        if (npcIndex == 13)
+        // Prepare Weight Scale & X-Ray luggage for this entrant
+        _pendingWeight = NpcExtraData.GetWeight(gameManager);
+        _scalePanel?.SetWaiting();
+
+        if (_xrayPanel != null)
         {
-            SetRedAlertMode(true);
-            ShowEmergencyBulletin("[!] RED ALERT FINALE: RIOTS AT OUTER GATE — 3 ENTRANTS REMAINING!", new Color(1f, 0.30f, 0.25f), 5.0f);
+            _xrayPanel.Setup(NpcExtraData.GetLuggage(gameManager), ContrabandList);
+            _xrayPanel.SetToolEnabled(false);
         }
 
-        // Đúng lúc tên Truy nã ẩn danh #15 (index 14) bước vào -> mất điện 4s!
-        if (npcIndex == 14)
+        _npcActive = true;
+        _npcAtBooth = false;
+        _arrivalTimer = 0.0f;
+
+        // Guarantee a dramatic blackout during the heavy-luggage check at NPC #7
+        if (npcIndex == 6)
         {
-            TriggerBlackout(4.0f);
+            TriggerBlackout(5.0f);
+        }
+    }
+
+    public override void _Process(double delta)
+    {
+        base._Process(delta);
+
+        if (!_npcActive || _npcAtBooth)
+            return;
+
+        _arrivalTimer += (float)delta;
+        bool passportVisible = _passportDoc != null && _passportDoc.Visible;
+        if (passportVisible || _arrivalTimer > 2.2f)
+        {
+            _npcAtBooth = true;
+            _scalePanel?.ShowWeight(_pendingWeight);
+            _xrayPanel?.SetToolEnabled(true);
         }
     }
 
@@ -109,96 +155,52 @@ public partial class Day14Level : LateGameDayLevel
         ValidateSecondaryExpiriesAndChronology(gameManager, discrepancies, checkIssueDate: true);
         ValidateDiplomatMinimumAge(gameManager, discrepancies, minAge: 25);
         ValidateFirstClassRule(gameManager, discrepancies, banEvenForDiplomats: false);
-        ValidateCountryEmbargo(gameManager, discrepancies, "Eldoria", allowDiplomat: false, allowAsylum: false);
         ValidateDiplomatSealAndImmunity(gameManager, discrepancies, requireFullImmunity: true);
         ValidateAsylumDeepCheck(gameManager, discrepancies);
 
-        if (CurrentNpcHasFaceMismatch)
-            AddUnique(discrepancies, "Mạo danh nhân dạng: Khuôn mặt NPC tại quầy KHÔNG khớp ảnh trên Hộ chiếu.");
+        if (CurrentNpcHasClonedId)
+        {
+            AddUnique(discrepancies, $"Cloned Document ID: already used earlier today by '{CurrentNpcClonedIdSource}'.");
+        }
 
-        if (IsAliasFugitive(gameManager))
-            AddUnique(discrepancies, $"KẺ ĐÁNH BOM TRUY NÃ ẨN DANH (Vân tay {AliasFugitiveFingerprint})!");
+        // Suitcase X-Ray contraband check
+        var bannedSet = new HashSet<string>(ContrabandList, StringComparer.OrdinalIgnoreCase);
+        foreach (LuggageItem item in NpcExtraData.GetLuggage(gameManager))
+        {
+            if (bannedSet.Contains(item.Name.Trim()))
+            {
+                AddUnique(discrepancies, $"Contraband detected in X-Ray: {item.Name}.");
+            }
+        }
     }
 
     public override void OnNpcProcessed(GameManager gameManager, int npcIndex, bool playerApproved, bool wasCorrect)
     {
         string name = gameManager.CurrentPassport?.Name?.Trim() ?? "";
-
-        // 1. Lọt tên Truy nã ẩn danh -> Game Over ngay lập tức!
-        if (playerApproved && IsAliasFugitive(gameManager))
+        string docId = gameManager.CurrentPassport?.DocumentId?.Trim() ?? "";
+        if (!string.IsNullOrEmpty(docId) && !_seenDocumentIds.ContainsKey(docId))
         {
-            TriggerEndgameOverlay(
-                "GAME OVER — BORDER BOMBING",
-                $"ALIAS FUGITIVE ({AliasFugitiveFingerprint}) PASSED UNDER NAME '{name.ToUpperInvariant()}'",
-                "The wanted saboteur bypassed inspection under a forged alias and detonated charges inside Kusetan Terminal.\nThe checkpoint has fallen.",
-                isVictory: false
-            );
-            return;
+            _seenDocumentIds[docId] = name;
         }
 
-        // 2. Xử lý lựa chọn Đặc vụ Kháng chiến (Aria Dawn)
-        if (string.Equals(name, ResistanceAgentName, StringComparison.OrdinalIgnoreCase))
-        {
-            if (playerApproved)
-            {
-                _helpedResistance = true;
-                ShowEmergencyBulletin("[RESISTANCE]: Agent Aria Dawn cleared! (Regime issued a citation, Ending B unlocked)", new Color(0.58f, 0.92f, 0.65f), 5.0f);
-                return; // Không tính vào giới hạn 2 lỗi sa thải để người chơi vẫn hoàn thành được Ending B
-            }
-            else
-            {
-                ShowEmergencyBulletin("[REGIME]: Undercover rebel turned away. Border Command commends your loyalty.", new Color(0.88f, 0.85f, 0.75f), 4.0f);
-            }
-        }
+        _npcActive = false;
+        _npcAtBooth = false;
+        _pendingWeight = null;
+        _scalePanel?.SetWaiting();
+        _xrayPanel?.ResetState();
 
-        // 3. Kiểm tra giới hạn tối đa 2 lỗi thường
         if (!wasCorrect)
         {
             _dayMistakeCount++;
             if (_maxAllowedMistakes > 0 && _dayMistakeCount > _maxAllowedMistakes)
             {
                 TriggerEndgameOverlay(
-                    "GAME OVER — TERMINATED",
+                    "GAME OVER — SUSPENDED",
                     $"CRITICAL INSPECTION FAILURE ({_dayMistakeCount}/{_maxAllowedMistakes} ERRORS)",
-                    "During Martial Law on Day 14, exceeding 2 inspection errors results in immediate dismissal.\nYour border post has been locked.",
+                    "On the Eve of the Riot (Day 14), exceeding 3 inspection errors results in immediate suspension.",
                     isVictory: false
                 );
-                return;
             }
         }
-
-        // 4. Hoàn tất NPC cuối cùng (#16) -> Hiển thị màn hình Ending rẽ nhánh!
-        if (npcIndex >= GetNpcFolders().Length - 1 && !_shiftEnded)
-        {
-            ShowFinalEnding();
-        }
-    }
-
-    private void ShowFinalEnding()
-    {
-        if (_helpedResistance)
-        {
-            TriggerEndgameOverlay(
-                "ENDING B — LIGHT BEYOND THE WALL",
-                "DAY 14 COMPLETE (RESISTANCE ROUTE)",
-                $"You survived the Border Collapse and secretly smuggled Resistance Agent Aria Dawn past the blockade.\nHours later, the emergency lockdown crumbled from within.\n\nMistakes: {_dayMistakeCount}/{_maxAllowedMistakes} | Credits Earned Today: {DayManager.NetDayCredits} CR",
-                isVictory: true
-            );
-        }
-        else
-        {
-            TriggerEndgameOverlay(
-                "ENDING A — THE LOYAL GATEKEEPER",
-                "DAY 14 COMPLETE (REGIME ROUTE)",
-                $"You held Kusetan Border Control against master forgers, blackouts, and an alias bomber with iron discipline.\nThe Ministry of Admissions has promoted you to Chief Border Auditor.\n\nMistakes: {_dayMistakeCount}/{_maxAllowedMistakes} | Credits Earned Today: {DayManager.NetDayCredits} CR",
-                isVictory: true
-            );
-        }
-    }
-
-    private static bool IsAliasFugitive(GameManager gm)
-    {
-        string fp = gm?.CurrentAsylumPaper?.fingerprint_id?.Trim() ?? "";
-        return string.Equals(fp, AliasFugitiveFingerprint, StringComparison.OrdinalIgnoreCase);
     }
 }

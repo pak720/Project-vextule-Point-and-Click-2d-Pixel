@@ -5,8 +5,9 @@ using Game.Core;
 using Game.Levels.Day6To8;
 
 /// <summary>
-/// Day 8: Red Alert Climax — adds Live Shortwave Radio mid-shift rule changes
-/// and scripted Moral Dilemmas / Bribes with power flicker pressure.
+/// Day 8 (Chapter 2-3) — Intel & Espionage (2130-01-08).
+/// Combines Chapter 1 Core Rules, Weight Scale & Suitcase X-Ray, Exact Ticket Date,
+/// Wanted / BOLO Corkboard, and Cultural Shibboleth Spy Quiz.
 /// </summary>
 public partial class Day8Level : Day6to8LevelBase
 {
@@ -22,16 +23,14 @@ public partial class Day8Level : Day6to8LevelBase
     {
         _configJsonPath = "res://Levels/Day8/day_config.json";
         _fallbackDayNumber = 8;
-        _fallbackGameDate = "2134-11-08";
-        _fallbackNextNpcDelay = 2.0f;
+        _fallbackGameDate = "2130-01-08";
+        _fallbackNextNpcDelay = 2.2f;
     }
 
     protected override bool UseWeightScale => true;
     protected override bool UseXRay => true;
     protected override bool UseBoloBoard => true;
     protected override bool UseSpyQuiz => true;
-    protected override bool UseRadio => true;
-    protected override bool UseDilemmas => true;
     protected override bool CheckTicketDate => true;
     protected override string[] BannedItems => ContrabandList;
 
@@ -39,39 +38,26 @@ public partial class Day8Level : Day6to8LevelBase
     {
         yield return new BoloEntry
         {
-            Title = "Wanted Rebel Courier",
-            Clue = "DENY any Human from Kuseropia Repubationtopia born in 2092.",
-            MatchSpecies = "human",
-            MatchCountry = "Kuseropia Repubationtopia",
-            MatchBirthYear = "2092"
+            Title = "Stolen Passport Batch #74",
+            Clue = "DENY any passport whose ID starts with 'SYL-74'.",
+            MatchIdPrefix = "SYL-74"
         };
-    }
-
-    protected override IEnumerable<RadioBroadcast> GetRadioBroadcasts()
-    {
-        yield return new RadioBroadcast
+        yield return new BoloEntry
         {
-            TriggerNpcIndex = 3,
-            Headline = "TRAIN EXPRESS-14 COMPROMISED",
-            Detail = "Effective immediately: DENY all passengers arriving on train EXPRESS-14.",
-            BanTrainId = "EXPRESS-14",
-            TriggerPowerFlicker = true
-        };
-        yield return new RadioBroadcast
-        {
-            TriggerNpcIndex = 8,
-            Headline = "KUSESTAN QUARANTINE LOCKDOWN",
-            Detail = "Effective immediately: DENY all entrants with Kusestan passports.",
-            BanCountry = "Kusestan",
-            TriggerPowerFlicker = true
+            Title = "Fugitive: Sylvarian Elf (Born 2085)",
+            Clue = "DENY any Elf from Sylvaria born in 2085 — wanted for border smuggling.",
+            MatchSpecies = "elf",
+            MatchCountry = "Sylvaria",
+            MatchBirthYear = "2085"
         };
     }
 
     protected override IEnumerable<(string text, bool isNew)> GetBulletinRules()
     {
-        yield return ("All Day 6 & Day 7 protocols active (Scale, X-Ray, BOLO, Spy Quiz, Ticket Date).", false);
-        yield return ("Watch the RADIO tab: urgent mid-shift broadcasts will add new bans while you work!", true);
-        yield return ("Booth EVENT encounters: bribes and pleas for mercy test your integrity vs. protocol.", true);
+        yield return ("Core document audits + Booth Scale & Suitcase X-Ray remain active.", false);
+        yield return ("Train ticket travel date must be TODAY (2130-01-08).", false);
+        yield return ("Check the BOLO corkboard: deny fugitives or stolen IDs even if their papers look valid.", true);
+        yield return ("Use QUIZ: ask a homeland question and compare against the Nations Gazetteer to catch spies.", true);
     }
 
     public override void OnValidateNpc(GameManager gameManager, List<string> discrepancies)

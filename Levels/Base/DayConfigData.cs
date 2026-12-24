@@ -11,6 +11,15 @@ public class DayConfigData
     [JsonPropertyName("day_number")]
     public int DayNumber { get; set; } = 1;
 
+    [JsonPropertyName("chapter_number")]
+    public int ChapterNumber { get; set; } = 0;
+
+    [JsonPropertyName("stage_in_chapter")]
+    public int StageInChapter { get; set; } = 0;
+
+    [JsonPropertyName("chapter_title")]
+    public string ChapterTitle { get; set; } = "";
+
     [JsonPropertyName("day_title")]
     public string DayTitle { get; set; } = "DAY 1";
 

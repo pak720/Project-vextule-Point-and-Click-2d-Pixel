@@ -1,0 +1,11 @@
+{
+    "document_type":  "train_ticket",
+    "document_id":  "ELD-9802-R",
+    "passenger_name":  "Lila Moonwhisper",
+    "train_id":  "EXPRESS-02",
+    "travel_date":  "2130-01-14",
+    "class":  "First",
+    "seat":  "A-04",
+    "is_valid":  "true",
+    "error_note":  ""
+}

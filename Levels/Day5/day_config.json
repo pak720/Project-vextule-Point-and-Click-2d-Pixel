@@ -1,9 +1,12 @@
 {
   "day_number": 5,
+  "chapter_number": 1,
+  "stage_in_chapter": 5,
+  "chapter_title": "FRAGILE ORDER",
   "day_title": "DAY 5",
-  "theme_title": "State of Emergency - Red Lockdown",
-  "difficulty_label": "SUPER HARD",
-  "description": "Red Alert lockdown is in effect with zero free warnings (03:30 timer). Admitting any Wanted fugitive triggers immediate Game Over. Asylum code REBEL-041-BOOT is revoked, Kusestan entrants require supporting papers, and deep Seal/Fingerprint audits are mandatory.",
+  "theme_title": "Chapter 1 Finale - Red Lockdown",
+  "difficulty_label": "CH.1 BOSS",
+  "description": "Chapter 1 Climax: Red Alert lockdown is in effect (03:30 timer, 1 Free Warning). Admitting any Wanted fugitive triggers immediate Game Over. Asylum code REBEL-041-BOOT is revoked, Kusestan border-zone entrants require supporting papers, and deep Seal/Fingerprint audits are mandatory.",
   "game_date": "2130-01-05",
   "next_npc_delay": 1.2,
   "npc_walk_duration": 1.25,
@@ -12,14 +15,14 @@
   "enforce_time_limit": true,
   "clock_warning_seconds": 60.0,
   "credits_per_npc": 8,
-  "free_warning_count": 0,
+  "free_warning_count": 1,
   "penalty_per_mistake": 10,
   "directive_lines": [
     "REVOKED CODE: Asylum code REBEL-041-BOOT is INVALID today (overrides RuleBook).",
-    "KUSESTAN QUARANTINE: Kusestan entrants REQUIRE valid Asylum OR Diplomat paper.",
+    "KUSESTAN ZONE QUARANTINE: Kusestan entrants REQUIRE valid Asylum OR Diplomat paper.",
     "DEEP AUDIT: Verify Diplomat Seal (MOFA-XXX-NN), Fingerprint species & ECO class.",
     "CHECK ALL DATES (>= 2130-01-05) & ALL DOC IDs (Khanate embargo is LIFTED).",
-    "LOCKDOWN: 03:30 Timer | 0 Warnings (Zero Tolerance) | +8 CR Pay / -10 CR Fine."
+    "CH.1 FINALE: 03:30 Timer | 1 Free Warning | +8 CR Pay / -10 CR Fine."
   ],
   "wanted_names": [
     "Kaelen Frost",

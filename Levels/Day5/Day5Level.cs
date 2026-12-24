@@ -75,7 +75,7 @@ public partial class Day5Level : BaseDayLevel
             GD.PrintErr($"[Day5Level]: CẢNH BÁO ĐỎ — Người chơi vừa đóng dấu APPROVE cho tội phạm truy nã '{npcName}'! Kích hoạt GAME OVER!");
             gameManager.TriggerImmediateGameOver(
                 title: "GAME OVER — SECURITY BREACH",
-                reason: $"You admitted WANTED FUGITIVE '{npcName.ToUpperInvariant()}' through Kusetan Border Control.\nAn emergency arrest warrant has been issued and your inspector license has been revoked.",
+                reason: $"You admitted WANTED FUGITIVE '{npcName.ToUpperInvariant()}' through Kusestan Border Control.\nAn emergency arrest warrant has been issued and your inspector license has been revoked.",
                 offenderName: npcName
             );
         }

@@ -1,0 +1,11 @@
+{
+    "document_type":  "train_ticket",
+    "document_id":  "KUS-0268-J",
+    "passenger_name":  "Elena Vasquez",
+    "train_id":  "EXPRESS-21",
+    "travel_date":  "2130-01-14",
+    "class":  "ECO",
+    "seat":  "B-15",
+    "is_valid":  "true",
+    "error_note":  ""
+}

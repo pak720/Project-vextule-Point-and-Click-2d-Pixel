@@ -1,0 +1,11 @@
+{
+    "document_type":  "train_ticket",
+    "document_id":  "KUS-4920-N",
+    "passenger_name":  "Nadia Al-Mansoor",
+    "train_id":  "EXPRESS-12",
+    "travel_date":  "2130-01-14",
+    "class":  "ECO",
+    "seat":  "C-08",
+    "is_valid":  "false",
+    "error_note":  "Contraband: Detonator Core in suitcase"
+}

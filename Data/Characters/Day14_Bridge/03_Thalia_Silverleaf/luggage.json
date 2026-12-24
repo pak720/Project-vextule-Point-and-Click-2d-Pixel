@@ -1,0 +1,17 @@
+{
+    "document_type":  "luggage",
+    "items":  [
+                  {
+                      "y":  0.55,
+                      "name":  "Sculpting Stone",
+                      "shape":  "box",
+                      "x":  0.35
+                  },
+                  {
+                      "y":  0.4,
+                      "name":  "Sketchbook",
+                      "shape":  "small",
+                      "x":  0.68
+                  }
+              ]
+}

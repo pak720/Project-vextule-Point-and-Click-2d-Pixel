@@ -231,7 +231,13 @@ public partial class Day6to8LevelBase : BaseDayLevel
 
     public override void OnValidateNpc(GameManager gameManager, List<string> discrepancies)
     {
-        // Normalize GameManager's built-in Vietnamese citation reasons to English for Days 6-8
+        // Carry over Chapter 1 Core Rules so inspections stay consistent across chapters
+        ValidateRecognizedNation(gameManager, discrepancies);
+        ValidateMandatoryTrainTicket(gameManager, discrepancies);
+        ValidateAllDocumentIds(gameManager, discrepancies, requireCountryPrefix: false);
+        ValidateFirstClassRequiresDiplomat(gameManager, discrepancies);
+
+        // Normalize GameManager's built-in Vietnamese citation reasons to English for Chapter 2 toolkit levels
         TranslateCoreDiscrepanciesToEnglish(discrepancies);
 
         bool hasGameDate = NpcExtraData.TryParseDate(gameManager.CurrentGameDate, out DateTime gameDate);

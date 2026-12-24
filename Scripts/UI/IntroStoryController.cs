@@ -19,13 +19,13 @@ public partial class IntroStoryController : Control
     private readonly string[] _storyLines = new string[]
     {
         // [ẢNH 1 - Index 0] Bối cảnh thế giới (Câu 0, 1)
-        "Năm 2167, Khu vực biên giới Kusetan quân sự hóa nghiêm ngặt.",
+        "Năm 2130, Khu vực biên giới Kusestan quân sự hóa nghiêm ngặt.",
         "Trật tự cũ sụp đổ, các thành phố giờ đây ngập tràn trong khói đạn và những đống đổ nát lạnh lẽo.",
         
         // [ẢNH 2 - Index 1] Hoàn cảnh nhân vật chính (Câu 2, 3, 4, 5)
         "Bạn — một cựu binh may mắn sống sót, đang phải chật vật từng ngày nuôi sống gia đình trong một căn hầm tối tăm tại thủ đô.",
         "Giữa cái đói và sự kiểm soát gắt gao của chính quyền mới, cơ hội duy nhất đến từ 'Cuộc xổ số việc làm lao động quốc gia'.",
-        "Tên của bạn được xướng lên. Bạn được bổ nhiệm làm Thanh tra kiểm soát nhập cảnh tại Trạm biên giới Kusetan.",
+        "Tên của bạn được xướng lên. Bạn được bổ nhiệm làm Thanh tra kiểm soát nhập cảnh tại Trạm biên giới Kusestan.",
         "Một công việc có thể mang lại thức ăn, sưởi ấm cho gia đình, nhưng cái giá phải trả là sự phục tùng tuyệt đối.",
 
         // [ẢNH 3 - Index 2] Nhiệm vụ bắt đầu (Câu 6, 7)

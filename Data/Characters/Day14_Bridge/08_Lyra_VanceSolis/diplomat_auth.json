@@ -1,0 +1,12 @@
+{
+    "document_type":  "diplomat_auth",
+    "document_id":  "ELD-8512-L",
+    "diplomat_name":  "Lyra Vance-Solis",
+    "issuing_authority":  "Eldoria Foreign Ministry",
+    "seal_code":  "MOFA-ELD-04",
+    "immunity_level":  "FULL IMMUNITY",
+    "issue_date":  "2129-12-10",
+    "expiry_date":  "2131-12-10",
+    "is_valid":  "false",
+    "error_note":  "Diplomat under minimum age 25 (born 2108)"
+}

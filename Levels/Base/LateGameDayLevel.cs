@@ -216,17 +216,17 @@ public abstract partial class LateGameDayLevel : BaseDayLevel
             MouseFilter = Control.MouseFilterEnum.Ignore
         };
         if (_titleFont != null) _headerLabel.AddThemeFontOverride("font", _titleFont);
-        _headerLabel.AddThemeFontSizeOverride("font_size", 14);
+        _headerLabel.AddThemeFontSizeOverride("font_size", 15);
         _headerLabel.AddThemeColorOverride("font_color", highAlert ? LateAlertCrimson : LateInkDark);
         headerRow.AddChild(_headerLabel);
 
-        _queueLabel = MakePixelLabel($"0/{GetNpcFolders().Length}", 12, LateInkMuted);
+        _queueLabel = MakePixelLabel($"ENTRANTS: 0/{GetNpcFolders().Length}", 12, LateInkMuted);
         headerRow.AddChild(_queueLabel);
 
         var sep = MakePixelLabel("|", 12, LateBorderInner);
         headerRow.AddChild(sep);
 
-        _timerLabel = MakePixelLabel(FormatClock(_shiftTimeRemaining), 13, badgeColor);
+        _timerLabel = MakePixelLabel(FormatClock(_shiftTimeRemaining), 12, badgeColor);
         headerRow.AddChild(_timerLabel);
         leftCol.AddChild(headerRow);
 
@@ -237,14 +237,29 @@ public abstract partial class LateGameDayLevel : BaseDayLevel
             MouseFilter = Control.MouseFilterEnum.Ignore
         });
 
-        // Dải mã tiền tố 6 quốc gia (khớp chuẩn Day 9–11)
-        var prefixStrip = MakePixelLabel("ID CODES: KUP(Kuseropia)  KUS(Kusestan)  ELD(Eldoria)  KHA(Khanate)  OTH(Othrys)  SYL(Sylvaria)", 10, LateInkMuted);
-        leftCol.AddChild(prefixStrip);
-
         _directivesBox = new VBoxContainer { MouseFilter = Control.MouseFilterEnum.Ignore };
-        _directivesBox.AddThemeConstantOverride("separation", 3);
+        _directivesBox.AddThemeConstantOverride("separation", 4);
+        _directivesBox.SizeFlagsVertical = Control.SizeFlags.ExpandFill;
         leftCol.AddChild(_directivesBox);
         UpdateWallDirectives(initialDirectives);
+
+        // Dải mã tiền tố 6 quốc gia (khớp chuẩn panel + font Day 9–11)
+        var refBox = new PanelContainer
+        {
+            MouseFilter = Control.MouseFilterEnum.Ignore,
+            SizeFlagsVertical = Control.SizeFlags.ShrinkEnd
+        };
+        refBox.AddThemeStyleboxOverride("panel", new StyleBoxFlat
+        {
+            BgColor = new Color(0.84f, 0.77f, 0.63f, 0.95f),
+            BorderColor = LateBorderInner,
+            BorderWidthLeft = 1, BorderWidthRight = 1, BorderWidthTop = 1, BorderWidthBottom = 1,
+            ContentMarginLeft = 6, ContentMarginRight = 6, ContentMarginTop = 2, ContentMarginBottom = 2
+        });
+        var prefixStrip = MakePixelLabel("ID PREFIXES: KUP=Kuseropia | SYL=Sylvaria | KUS=Kusestan | KHA=Khanate | ELD=Eldoria | OTH=Othrys", 10, LateInkMuted);
+        prefixStrip.HorizontalAlignment = HorizontalAlignment.Center;
+        refBox.AddChild(prefixStrip);
+        leftCol.AddChild(refBox);
 
         // Thẻ Truy nã kèm ảnh (dùng cho Day 14 Alias Fugitive — đồng bộ viền đỏ & nền giấy parchment)
         if (!string.IsNullOrEmpty(wantedPhotoPath))
@@ -288,7 +303,7 @@ public abstract partial class LateGameDayLevel : BaseDayLevel
         }
 
         // 3. Banner thông báo khẩn (ẩn mặc định, đặt ngay dưới bảng parchment chuẩn)
-        _bulletinBanner = MakePixelLabel("", 14, new Color(1f, 0.92f, 0.75f));
+        _bulletinBanner = MakePixelLabel("", 14, new Color(1f, 0.92f, 0.75f), outlineSize: 2);
         _bulletinBanner.HorizontalAlignment = HorizontalAlignment.Center;
         _bulletinBanner.VerticalAlignment = VerticalAlignment.Center;
         _bulletinBanner.Position = new Vector2(496f, 358f);
@@ -369,10 +384,12 @@ void fragment() {
         foreach (Node child in _directivesBox.GetChildren())
             child.QueueFree();
 
-        foreach (string line in lines)
+        var lineList = new List<string>(lines);
+        int fontSize = lineList.Count >= 5 ? 11 : 12;
+        foreach (string line in lineList)
         {
             bool isAlert = line.StartsWith("[!]") || line.Contains("EMERGENCY") || line.Contains("WANTED") || line.Contains("AMENDMENT");
-            var l = MakePixelLabel($"- {line}", 11, isAlert ? LateAlertCrimson : LateInkDark);
+            var l = MakePixelLabel($"• {line}", fontSize, isAlert ? LateAlertCrimson : LateInkDark);
             l.AutowrapMode = TextServer.AutowrapMode.WordSmart;
             _directivesBox.AddChild(l);
         }
@@ -381,7 +398,7 @@ void fragment() {
     protected void UpdateQueueLabel(int current1Based)
     {
         if (_queueLabel != null)
-            _queueLabel.Text = $"{current1Based}/{GetNpcFolders().Length}";
+            _queueLabel.Text = $"ENTRANTS: {current1Based}/{GetNpcFolders().Length}";
     }
 
     protected void ShowEmergencyBulletin(string text, Color? color = null, float duration = 5.0f)
@@ -571,8 +588,8 @@ void fragment() {
                 bool warning = _shiftTimeRemaining <= 45.0;
                 bool blink = ((int)(_shiftTimeRemaining * 4)) % 2 == 0;
                 _timerLabel.AddThemeColorOverride("font_color",
-                    warning ? (blink ? new Color(1f, 0.30f, 0.25f) : new Color(1f, 0.72f, 0.65f))
-                            : new Color(0.75f, 0.95f, 0.72f));
+                    warning ? (blink ? LateAlertCrimson : LateAlertAmber)
+                            : new Color(0.165f, 0.416f, 0.212f));
             }
 
             if (_shiftTimeRemaining <= 0.01)
@@ -630,7 +647,7 @@ void fragment() {
         col.AddThemeConstantOverride("separation", 14);
         panel.AddChild(col);
 
-        var tLbl = MakePixelLabel(title, 28, isVictory ? new Color(0.95f, 0.86f, 0.56f) : new Color(1f, 0.34f, 0.28f));
+        var tLbl = MakePixelLabel(title, 28, isVictory ? new Color(0.95f, 0.86f, 0.56f) : new Color(1f, 0.34f, 0.28f), useTitleFont: true);
         tLbl.HorizontalAlignment = HorizontalAlignment.Center;
         col.AddChild(tLbl);
 
@@ -872,14 +889,22 @@ void fragment() {
     // HELPERS
     // =========================================================================
 
-    protected Label MakePixelLabel(string text, int size, Color color)
+    protected Label MakePixelLabel(string text, int size, Color color, int outlineSize = 0, bool useTitleFont = false)
     {
-        var l = new Label { Text = text };
-        l.AddThemeFontOverride("font", _font ?? ThemeDB.FallbackFont);
+        var l = new Label
+        {
+            Text = text,
+            MouseFilter = Control.MouseFilterEnum.Ignore
+        };
+        Font targetFont = useTitleFont ? (_titleFont ?? _font ?? ThemeDB.FallbackFont) : (_font ?? ThemeDB.FallbackFont);
+        l.AddThemeFontOverride("font", targetFont);
         l.AddThemeFontSizeOverride("font_size", size);
         l.AddThemeColorOverride("font_color", color);
-        l.AddThemeColorOverride("font_outline_color", new Color(0.06f, 0.04f, 0.04f));
-        l.AddThemeConstantOverride("outline_size", 4);
+        if (outlineSize > 0)
+        {
+            l.AddThemeColorOverride("font_outline_color", new Color(0.06f, 0.04f, 0.04f));
+            l.AddThemeConstantOverride("outline_size", outlineSize);
+        }
         return l;
     }
 

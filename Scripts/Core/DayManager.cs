@@ -8,10 +8,25 @@ public partial class DayManager : Node
     public const int CreditsPerProcessedNpc = 5;
     public const int FreeWarningCount = 2;
     public const int PenaltyPerExtraMistake = 5;
+    public const int StagesPerChapter = 5;
+    public const int TotalChapters = 3;
 
     public static event Action StatsUpdated;
 
     public static int CurrentDay { get; private set; } = 1;
+    public static int CurrentChapter => ((Math.Max(1, CurrentDay) - 1) / StagesPerChapter) + 1;
+    public static int StageInChapter => ((Math.Max(1, CurrentDay) - 1) % StagesPerChapter) + 1;
+    public static bool IsChapterFinale => StageInChapter == StagesPerChapter;
+
+    public static string GetChapterTitle(int chapterNumber) => chapterNumber switch
+    {
+        1 => "FRAGILE ORDER",
+        2 => "UNDERGROUND NETWORK",
+        3 => "MARTIAL LAW",
+        _ => $"CHAPTER {chapterNumber}"
+    };
+
+    public static string CurrentChapterTitle => GetChapterTitle(CurrentChapter);
     public static int TotalCredits { get; private set; } = 0;
     public static int CreditsBeforeToday { get; private set; } = 0;
 

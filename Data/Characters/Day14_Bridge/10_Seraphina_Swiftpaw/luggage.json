@@ -1,0 +1,17 @@
+{
+    "document_type":  "luggage",
+    "items":  [
+                  {
+                      "y":  0.52,
+                      "name":  "Mana Crystal",
+                      "shape":  "round",
+                      "x":  0.58
+                  },
+                  {
+                      "y":  0.44,
+                      "name":  "Wool Blanket",
+                      "shape":  "box",
+                      "x":  0.3
+                  }
+              ]
+}

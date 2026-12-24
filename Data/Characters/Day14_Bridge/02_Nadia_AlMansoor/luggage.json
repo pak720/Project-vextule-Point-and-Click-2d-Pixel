@@ -1,0 +1,17 @@
+{
+    "document_type":  "luggage",
+    "items":  [
+                  {
+                      "y":  0.52,
+                      "name":  "Detonator Core",
+                      "shape":  "round",
+                      "x":  0.42
+                  },
+                  {
+                      "y":  0.36,
+                      "name":  "Spare Boots",
+                      "shape":  "box",
+                      "x":  0.74
+                  }
+              ]
+}

@@ -16,7 +16,7 @@ public partial class MainMenuController : Control
 
     [ExportGroup("Công cụ Test (Dev Skip Day)")]
     [Export] private bool _enableDevDaySkip = true;
-    [Export] private int _devMaxDay = 14;
+    [Export] private int _devMaxDay = 15;
 
     public override void _Ready()
     {
@@ -99,33 +99,57 @@ public partial class MainMenuController : Control
         };
         panel.AddThemeStyleboxOverride("panel", panelStyle);
 
-        var hbox = new HBoxContainer();
-        hbox.AddThemeConstantOverride("separation", 6);
-        panel.AddChild(hbox);
+        var vbox = new VBoxContainer();
+        vbox.AddThemeConstantOverride("separation", 4);
+        panel.AddChild(vbox);
 
-        var label = new Label
+        var header = new Label
         {
-            Text = "DEV SKIP:",
+            Text = "CHAPTER SELECT (DEV SKIP)",
             VerticalAlignment = VerticalAlignment.Center
         };
-        if (font != null) label.AddThemeFontOverride("font", font);
-        label.AddThemeFontSizeOverride("font_size", 13);
-        label.AddThemeColorOverride("font_color", new Color(0.92f, 0.82f, 0.56f, 1.0f));
-        hbox.AddChild(label);
+        if (font != null) header.AddThemeFontOverride("font", font);
+        header.AddThemeFontSizeOverride("font_size", 12);
+        header.AddThemeColorOverride("font_color", new Color(0.92f, 0.82f, 0.56f, 1.0f));
+        vbox.AddChild(header);
 
-        int[] availableDays = LevelRegistry.GetAvailableDays();
-        foreach (int day in availableDays)
+        int[] availableDays = LevelRegistry.GetAvailableDays(_devMaxDay);
+        var daySet = new System.Collections.Generic.HashSet<int>(availableDays);
+
+        for (int ch = 1; ch <= DayManager.TotalChapters; ch++)
         {
-            int capturedDay = day;
-            var btn = new Button
+            var row = new HBoxContainer();
+            row.AddThemeConstantOverride("separation", 5);
+            vbox.AddChild(row);
+
+            var chLabel = new Label
             {
-                Text = $"DAY {day}",
-                CustomMinimumSize = new Vector2(54.0f, 30.0f)
+                Text = $"CH {ch}:",
+                CustomMinimumSize = new Vector2(44.0f, 26.0f),
+                VerticalAlignment = VerticalAlignment.Center
             };
-            if (font != null) btn.AddThemeFontOverride("font", font);
-            btn.AddThemeFontSizeOverride("font_size", 12);
-            btn.Pressed += () => JumpDirectlyToDay(capturedDay);
-            hbox.AddChild(btn);
+            if (font != null) chLabel.AddThemeFontOverride("font", font);
+            chLabel.AddThemeFontSizeOverride("font_size", 11);
+            chLabel.AddThemeColorOverride("font_color", new Color(0.84f, 0.74f, 0.52f, 1.0f));
+            row.AddChild(chLabel);
+
+            int startDay = (ch - 1) * DayManager.StagesPerChapter + 1;
+            int endDay = ch * DayManager.StagesPerChapter;
+            for (int day = startDay; day <= endDay; day++)
+            {
+                if (!daySet.Contains(day)) continue;
+                int capturedDay = day;
+                int stageInCh = day - startDay + 1;
+                var btn = new Button
+                {
+                    Text = $"{ch}-{stageInCh} (D{day})",
+                    CustomMinimumSize = new Vector2(68.0f, 26.0f)
+                };
+                if (font != null) btn.AddThemeFontOverride("font", font);
+                btn.AddThemeFontSizeOverride("font_size", 11);
+                btn.Pressed += () => JumpDirectlyToDay(capturedDay);
+                row.AddChild(btn);
+            }
         }
 
         AddChild(panel);

@@ -25,7 +25,10 @@ public partial class DayTransitionController : Control
         if (_dayLabel != null)
         {
             int currentDay = DayManager.CurrentDay;
-            _dayLabel.Text = $"DAY {currentDay}";
+            int chapter = DayManager.CurrentChapter;
+            int stage = DayManager.StageInChapter;
+            string chapterTitle = DayManager.CurrentChapterTitle;
+            _dayLabel.Text = $"CHAPTER {chapter}: {chapterTitle}\nSTAGE {chapter}-{stage}  |  DAY {currentDay}";
             _dayLabel.Modulate = new Color(1, 1, 1, 0);
         }
 

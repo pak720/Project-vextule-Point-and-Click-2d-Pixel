@@ -107,7 +107,17 @@ public partial class DayResultController : Control
         int totalBalance = DayManager.TotalCredits;
 
         if (_titleLabel != null)
-            _titleLabel.Text = $"Result: Day {day}";
+            _titleLabel.Text = $"Ch.{DayManager.CurrentChapter}-{DayManager.StageInChapter} | Result: Day {day}";
+
+        if (_nextDayButton != null)
+        {
+            if (day >= DayManager.StagesPerChapter * DayManager.TotalChapters)
+                _nextDayButton.Text = "REPLAY CAMPAIGN";
+            else if (DayManager.IsChapterFinale)
+                _nextDayButton.Text = $"CHAPTER {DayManager.CurrentChapter + 1} >";
+            else
+                _nextDayButton.Text = $"NEXT DAY ({day + 1})";
+        }
 
         if (_processedValueLabel != null)
         {
@@ -218,6 +228,13 @@ public partial class DayResultController : Control
         if (_isTransitioning)
             return;
         _isTransitioning = true;
+
+        if (DayManager.CurrentDay >= DayManager.StagesPerChapter * DayManager.TotalChapters)
+        {
+            DayManager.ResetGame();
+            TransitionToScene(_mainMenuScenePath);
+            return;
+        }
 
         DayManager.AdvanceToNextDay();
         TransitionToScene(_dayTransitionScenePath);

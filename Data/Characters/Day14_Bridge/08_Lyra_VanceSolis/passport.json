@@ -1,0 +1,13 @@
+{
+    "document_type":  "passport",
+    "document_id":  "ELD-8512-L",
+    "name":  "Lyra Vance-Solis",
+    "gender":  "F",
+    "birth_date":  "2108-05-10",
+    "species":  "elf",
+    "issuing_country":  "Eldoria",
+    "expiry_date":  "2138-11-30",
+    "avatar_file":  "res://Assets/Sprites/Characters/lyra_vance_solis_avatar.png",
+    "is_valid":  "false",
+    "error_note":  "Diplomat under minimum age 25 (born 2108)"
+}

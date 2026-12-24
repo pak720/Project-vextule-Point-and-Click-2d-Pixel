@@ -1,0 +1,17 @@
+{
+    "document_type":  "luggage",
+    "items":  [
+                  {
+                      "y":  0.5,
+                      "name":  "Herb Pouch",
+                      "shape":  "small",
+                      "x":  0.4
+                  },
+                  {
+                      "y":  0.52,
+                      "name":  "Shawl",
+                      "shape":  "box",
+                      "x":  0.7
+                  }
+              ]
+}

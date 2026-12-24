@@ -1,0 +1,13 @@
+{
+    "document_type":  "passport",
+    "document_id":  "ELD-9802-R",
+    "name":  "Lila Moonwhisper",
+    "gender":  "F",
+    "birth_date":  "2097-04-27",
+    "species":  "human",
+    "issuing_country":  "Eldoria",
+    "expiry_date":  "2138-08-15",
+    "avatar_file":  "res://Assets/Sprites/Characters/lila_moonwhisper_avatar.png",
+    "is_valid":  "true",
+    "error_note":  ""
+}

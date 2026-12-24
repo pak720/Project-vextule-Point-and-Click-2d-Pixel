@@ -1,0 +1,11 @@
+{
+    "document_type":  "train_ticket",
+    "document_id":  "KHA-8831-R",
+    "passenger_name":  "Ragnar Bloodtusk",
+    "train_id":  "EXPRESS-16",
+    "travel_date":  "2130-01-14",
+    "class":  "ECO",
+    "seat":  "B-22",
+    "is_valid":  "false",
+    "error_note":  "Contraband: Flintlock Pistol"
+}

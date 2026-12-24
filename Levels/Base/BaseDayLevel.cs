@@ -51,6 +51,9 @@ public partial class BaseDayLevel : Node2D
     public DayConfigData Config { get; private set; }
 
     public int DayNumber => Config?.DayNumber ?? _fallbackDayNumber;
+    public int ChapterNumber => (Config != null && Config.ChapterNumber > 0) ? Config.ChapterNumber : ((Math.Max(1, DayNumber) - 1) / DayManager.StagesPerChapter) + 1;
+    public int StageInChapter => (Config != null && Config.StageInChapter > 0) ? Config.StageInChapter : ((Math.Max(1, DayNumber) - 1) % DayManager.StagesPerChapter) + 1;
+    public string ChapterTitle => !string.IsNullOrWhiteSpace(Config?.ChapterTitle) ? Config.ChapterTitle : DayManager.GetChapterTitle(ChapterNumber);
     public string DayTitle => !string.IsNullOrWhiteSpace(Config?.DayTitle) ? Config.DayTitle : $"DAY {DayNumber}";
     public string ThemeTitle => Config?.ThemeTitle ?? "";
     public string DifficultyLabel => Config?.DifficultyLabel ?? "";
@@ -81,7 +84,7 @@ public partial class BaseDayLevel : Node2D
     /// Cho biết ngày hiện tại có dùng giao diện Báo Động Đỏ (High Alert) trong Intro Briefing hay không.
     /// </summary>
     protected virtual bool IsHighAlertDay =>
-        DayNumber == 5 || DayNumber == 11 || DayNumber >= 14 || (WantedNames != null && WantedNames.Length > 0);
+        DayNumber == 5 || DayNumber == 10 || DayNumber == 11 || DayNumber >= 14 || (WantedNames != null && WantedNames.Length > 0);
 
     private Label _queueProgressLabel;
     private PanelContainer _directiveOuter;

@@ -6,5 +6,5 @@
 script = ExtResource("1_day8")
 _configJsonPath = "res://Levels/Day8/day_config.json"
 _fallbackDayNumber = 8
-_fallbackGameDate = "2134-11-08"
-_fallbackNextNpcDelay = 2.0
+_fallbackGameDate = "2130-01-08"
+_fallbackNextNpcDelay = 2.2

@@ -1,33 +1,26 @@
-# Cấu trúc thư mục `Levels/` (Tổ chức theo từng Ngày)
+# Cấu trúc thư mục `Levels/` (3 Chapter × 5 Màn = 15 Ngày)
 
-Mỗi ngày chơi được đóng gói độc lập trong `Levels/Day{N}/` để dễ dàng chỉnh sửa dữ liệu, thêm luật kiểm tra hoặc sự kiện riêng mà không ảnh hưởng các ngày khác hay phải sửa `GameManager.cs`.
+Mỗi ngày chơi được đóng gói trong `Levels/Day{N}/` (`day_config.json`, `Day{N}Level.cs`, `Day{N}Level.tscn`) và gắn metadata `chapter_number`, `stage_in_chapter`, `chapter_title` với dòng thời gian thống nhất **`2130-01-01` → `2130-01-15`**.
 
-## Cấu trúc hiện có (Day 1 → Day 5)
-```text
-Levels/
-├── Base/
-│   ├── BaseDayLevel.cs      # Lớp nền chứa hook lifecycle, Bảng Chỉ Thị tường & bộ hàm kiểm tra luật biên giới
-│   ├── DayConfigData.cs     # Cấu trúc dữ liệu cho day_config.json (NPC, ngày, tốc độ, timer, phạt/thưởng, chỉ thị...)
-│   └── LevelRegistry.cs     # Tự động nạp res://Levels/Day{N}/Day{N}Level.tscn
-├── Day1/                    # Cơ bản (5 NPC, 3.0s) — Hộ chiếu, Vé tàu, Đơn tị nạn
-├── Day2/                    # Bình thường (8 NPC, 3.0s) — Bổ sung Giấy ủy quyền ngoại giao
-├── Day3/                    # Khó hơn nhẹ / Elevated (10 NPC, 2.5s) — Bắt buộc Vé tàu, 6 quốc gia, chuẩn & khớp Document ID
-├── Day4/                    # Khó vừa / Medium Hard (12 NPC, 1.6s, đi nhanh 1.45s, Timer 03:30, 1 Warning, +6/-8 CR) — Cấm vận Khanate (trừ Ngoại giao), dân thường chỉ đi hạng ECO, hạn giấy tờ phụ, tiền tố mã quốc gia
-├── Day5/                    # Siêu khó / Super Hard Lockdown (14 NPC, 1.2s, đi nhanh 1.25s, Timer 03:30, 0 Warning, +8/-10 CR) — Cho lọt tội phạm truy nã = GAME OVER ngay, đình chỉ REBEL-041-BOOT, cách ly Kusestan, kiểm tra Seal Code & Vân tay chủng tộc
-├── Day9/                    # Hard / Schedule Audit (12 NPC, 1.5s, Timer 03:30, 1 Warning, +7/-8 CR) — Đúng ngày khởi hành, khớp ghế A=First/BC=ECO, đình chỉ tuyến TRANS-04, ngày cấp & tuổi >= 18, poster TrainNotice
-├── Day10/                   # Very Hard / Diplomatic Crisis (14 NPC, 1.35s, Timer 03:30, 1 Warning, +8/-10 CR) — Phân cấp FULL IMMUNITY, lọc lý do tị nạn & nước hòa bình, 2 ca mạo danh mặt, Lệnh khẩn giữa ca (NPC #6) chặn EXPRESS-25
-└── Day11/                   # Extreme / Final Lockdown (15 NPC, 1.15s, Timer 03:30, 0 Warning, +10/-12 CR, KPI >= +40 CR) — Truy nã kép (2 Wanted mới + Stolen ID KRP-4012-Z = GAME OVER ngay), checksum ký tự cuối Document ID, cấm vận Othrys, poster Wanted
-```
+## Lộ trình 3 Chapter × 5 Màn
 
-## Cách thêm một ngày mới (ví dụ `Day6`)
-1. Copy thư mục `Levels/Day5/` thành `Levels/Day6/`.
-2. Đổi tên `Day5Level.cs` → `Day6Level.cs` (`Day6Level : BaseDayLevel`) và `Day5Level.tscn` → `Day6Level.tscn` (trỏ script sang `Day6Level.cs`).
-3. Sửa `Levels/Day6/day_config.json` (`day_number: 6`, `game_date`, `shift_duration_seconds`, `enforce_time_limit`, `directive_lines`, `wanted_names`, `npc_folders`, ...).
-4. Override các hook trong `Day6Level.cs` và kết hợp các hàm helper có sẵn trong `BaseDayLevel`:
-   - `OnDayStart(GameManager)`
-   - `OnBeforeNpcEnter(GameManager, int npcIndex, string folderPath)`
-   - `OnValidateNpc(GameManager, List<string> discrepancies)`
-   - `OnNpcProcessed(GameManager, int npcIndex, bool playerApproved, bool wasCorrect)` (có thể gọi `gameManager.TriggerImmediateGameOver(...)`)
-   - `OnDayEnd(GameManager)`
+### Chapter 1 — `FRAGILE ORDER` (Day 1 → Day 5 | `2130-01-01` → `2130-01-05`)
+- **1-1 (Day 1):** Cơ bản — Hộ chiếu, Vé tàu, Đơn tị nạn, 6 mã RuleBook.
+- **1-2 (Day 2):** Ngoại giao — Bổ sung Giấy ủy quyền ngoại giao (`Diplomatic Auth`).
+- **1-3 (Day 3):** Kiểm toán nâng cao — Bắt buộc Vé tàu, 6 quốc gia, chuẩn & khớp Document ID.
+- **1-4 (Day 4):** Cấm vận `Khanate` (trừ Ngoại giao), dân thường hạng ECO, hạn giấy phụ, tiền tố mã quốc gia, Timer `03:30`.
+- **1-5 (Day 5 — Boss Ch.1):** Red Lockdown — Truy nã = GAME OVER, thu hồi `REBEL-041-BOOT`, cách ly vùng biên giới `Kusestan`, Seal Code & Vân tay chủng tộc.
 
-`LevelRegistry` sẽ tự động nhận diện `Day6` khi `DayManager.CurrentDay == 6` mà không cần sửa `GameManager.cs`.
+### Chapter 2 — `UNDERGROUND NETWORK` (Day 6 → Day 10 | `2130-01-06` → `2130-01-10`)
+- **2-1 (Day 6):** Kiểm tra Thực địa — **Booth Weight Scale + Suitcase X-Ray** (kế thừa Core Rules từ Chap 1).
+- **2-2 (Day 7):** Kiểm toán Đường sắt — Đúng ngày khởi hành, ghế `A=First / B,C=ECO`, đình chỉ tuyến `TRANS-04`, ngày cấp & tuổi >= 18, `TrainNoticePoster`.
+- **2-3 (Day 8):** Phản gián — **BOLO Corkboard + Cultural Spy Quiz** + X-Ray + đúng ngày vé.
+- **2-4 (Day 9):** Khủng hoảng Ngoại giao — Phân cấp `FULL IMMUNITY`, lọc lý do tị nạn, soi Tráo mặt (Impostor), **Lệnh khẩn giữa ca (NPC #6) chặn `EXPRESS-25`**.
+- **2-5 (Day 10 — Boss Ch.2):** Cao trào Sóng ngắn — **Live Shortwave Radio** (cấm `EXPRESS-14` & phong tỏa biên giới giữa ca) + **Moral Dilemmas / Bribes** + toàn bộ công cụ Chap 2.
+
+### Chapter 3 — `MARTIAL LAW` (Day 11 → Day 15 | `2130-01-11` → `2130-01-15`)
+- **3-1 (Day 11):** Thiết quân luật — Truy nã kép + Stolen ID `KRP-4012-Z` (= GAME OVER), Checksum ký tự cuối ID, cấm vận `Othrys`, thu hồi `CYBER-009-RAW`, KPI >= `+40 CR`.
+- **3-2 (Day 12):** Đổi luật & Nhân bản — Tiếp nối lệnh chặn `EXPRESS-25` từ Day 9 rồi mở lại giữa ca (cấm toàn bộ FIRST), **Cloned ID** + Face Swap.
+- **3-3 (Day 13):** Phá hoại & Tham nhũng — **Mất điện định kỳ (Blackout + Đèn pin)**, tuổi Ngoại giao >= 25, logic ngày cấp, Bẫy Hối lộ (2 lần = GAME OVER).
+- **3-4 (Day 14 — Bridge):** Đêm trước Bạo loạn — Tái kích hoạt **Weight Scale + Suitcase X-Ray** trong điều kiện **Blackout** (quét `Detonator Core` & hàng cấm quân sự) + Cloned ID + Mật thư cảnh báo Kháng chiến.
+- **3-5 (Day 15 — Finale):** Border Collapse — Cấm vận toàn phần `Eldoria`, thu hồi `SHIELD-553-SAFE`, **Alias Bomber** (`FP_ORC_99` + Ảnh truy nã + Blackout), lựa chọn **Aria Dawn** mở khóa **Ending A / Ending B**.

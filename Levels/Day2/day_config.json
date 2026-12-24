@@ -1,10 +1,13 @@
 {
   "day_number": 2,
+  "chapter_number": 1,
+  "stage_in_chapter": 2,
+  "chapter_title": "FRAGILE ORDER",
   "day_title": "DAY 2",
   "theme_title": "Foreign Delegations & Diplomatic Pass",
   "difficulty_label": "NORMAL",
   "description": "International traffic is expanding with foreign diplomats arriving today. Inspect multi-nation Passport covers, verify Diplomatic Authorization papers against issuing nations, and reject any expired passports, name mismatches, or forged Asylum codes.",
-  "game_date": "2130-01-01",
+  "game_date": "2130-01-02",
   "next_npc_delay": 3.0,
   "shift_duration_seconds": 300.0,
   "enforce_time_limit": false,
@@ -14,7 +17,7 @@
   "penalty_per_mistake": 5,
   "directive_lines": [
     "DIPLOMATIC AUTH: Match diplomat_name & issuing_authority country to Passport.",
-    "PASSPORT VALIDITY: DENY any Passport expired before 2130-01-01.",
+    "PASSPORT VALIDITY: DENY any Passport expired before 2130-01-02.",
     "NAME CROSS-CHECK: Verify exact spelling across Passport, Ticket, Asylum & Diplomat.",
     "ASYLUM AUDIT: Validate approval_code against the 6 authorized RuleBook codes.",
     "NORMAL SHIFT (8 Entrants): 2 Free Warnings | +5 CR Pay / -5 CR Fine."
