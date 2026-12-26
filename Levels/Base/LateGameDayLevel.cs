@@ -73,6 +73,23 @@ public abstract partial class LateGameDayLevel : BaseDayLevel
     protected Label _wantedCaption;
     protected Label _bulletinBanner;
 
+    private readonly List<string> _currentWallDirectives = new();
+    private string _wallSubtitle = "M.O.I. DIRECTIVE";
+    private bool _wallHighAlert = false;
+
+    protected override PanelContainer ActiveDirectiveBulletin => _wallBoard;
+    protected override string GetZoomBulletinHeader() => $"{DayTitle} — {_wallSubtitle}";
+    protected override IReadOnlyList<string> GetZoomDirectiveLines() => _currentWallDirectives;
+    protected override bool IsZoomHighAlert() => _wallHighAlert;
+    protected override (Texture2D Photo, string Caption)? GetExtraWantedPhotoForZoom()
+    {
+        if (_wantedPhoto != null && GodotObject.IsInstanceValid(_wantedPhoto) && _wantedPhoto.Texture != null)
+        {
+            return (_wantedPhoto.Texture, _wantedCaption?.Text ?? "ALIAS TARGET");
+        }
+        return null;
+    }
+
     // Blackout / Flashlight
     private CanvasLayer _blackoutLayer;
     private ColorRect _blackoutRect;
@@ -148,6 +165,8 @@ public abstract partial class LateGameDayLevel : BaseDayLevel
         _enforceTimer = enforceTimer;
         _shiftEnded = false;
         _dayMistakeCount = 0;
+        _wallSubtitle = string.IsNullOrWhiteSpace(subtitle) ? "M.O.I. DIRECTIVE" : subtitle;
+        _wallHighAlert = highAlert;
 
         _hudLayer = new CanvasLayer { Layer = 15 };
         AddChild(_hudLayer);
@@ -243,23 +262,11 @@ public abstract partial class LateGameDayLevel : BaseDayLevel
         leftCol.AddChild(_directivesBox);
         UpdateWallDirectives(initialDirectives);
 
-        // Dải mã tiền tố 6 quốc gia (khớp chuẩn panel + font Day 9–11)
-        var refBox = new PanelContainer
-        {
-            MouseFilter = Control.MouseFilterEnum.Ignore,
-            SizeFlagsVertical = Control.SizeFlags.ShrinkEnd
-        };
-        refBox.AddThemeStyleboxOverride("panel", new StyleBoxFlat
-        {
-            BgColor = new Color(0.84f, 0.77f, 0.63f, 0.95f),
-            BorderColor = LateBorderInner,
-            BorderWidthLeft = 1, BorderWidthRight = 1, BorderWidthTop = 1, BorderWidthBottom = 1,
-            ContentMarginLeft = 6, ContentMarginRight = 6, ContentMarginTop = 2, ContentMarginBottom = 2
-        });
-        var prefixStrip = MakePixelLabel("ID PREFIXES: KUP=Kuseropia | SYL=Sylvaria | KUS=Kusestan | KHA=Khanate | ELD=Eldoria | OTH=Othrys", 10, LateInkMuted);
-        prefixStrip.HorizontalAlignment = HorizontalAlignment.Center;
-        refBox.AddChild(prefixStrip);
-        leftCol.AddChild(refBox);
+        // Gợi ý bấm để phóng to bảng luật (bỏ dòng ID PREFIXES theo yêu cầu)
+        var zoomHint = MakePixelLabel("[CLICK TO ZOOM]", 10, LateInkMuted);
+        zoomHint.HorizontalAlignment = HorizontalAlignment.Right;
+        zoomHint.SizeFlagsVertical = Control.SizeFlags.ShrinkEnd;
+        leftCol.AddChild(zoomHint);
 
         // Thẻ Truy nã kèm ảnh (dùng cho Day 14 Alias Fugitive — đồng bộ viền đỏ & nền giấy parchment)
         if (!string.IsNullOrEmpty(wantedPhotoPath))
@@ -380,13 +387,16 @@ void fragment() {
 
     protected void UpdateWallDirectives(IEnumerable<string> lines)
     {
+        _currentWallDirectives.Clear();
+        if (lines != null)
+            _currentWallDirectives.AddRange(lines);
+
         if (_directivesBox == null) return;
         foreach (Node child in _directivesBox.GetChildren())
             child.QueueFree();
 
-        var lineList = new List<string>(lines);
-        int fontSize = lineList.Count >= 5 ? 11 : 12;
-        foreach (string line in lineList)
+        int fontSize = _currentWallDirectives.Count >= 5 ? 11 : 12;
+        foreach (string line in _currentWallDirectives)
         {
             bool isAlert = line.StartsWith("[!]") || line.Contains("EMERGENCY") || line.Contains("WANTED") || line.Contains("AMENDMENT");
             var l = MakePixelLabel($"• {line}", fontSize, isAlert ? LateAlertCrimson : LateInkDark);

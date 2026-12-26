@@ -6,6 +6,8 @@ using System.Collections.Generic;
 using System.Text.Json;
 using System.Text.RegularExpressions;
 using Game.Core;
+using Game.Entities;
+using Game.UI;
 
 /// <summary>
 /// Lớp nền (Base) cho từng ngày chơi (Day1Level, Day2Level, Day3Level, Day4Level, Day5Level...).
@@ -90,7 +92,17 @@ public partial class BaseDayLevel : Node2D
     private PanelContainer _directiveOuter;
     private VBoxContainer _directiveVBox;
     private PanelContainer _midShiftAlertPanel;
+    private string _activeMidShiftAlertText = "";
+    private CanvasLayer _directiveZoomLayer;
+    private bool _isDirectiveZoomed = false;
+    private bool _isBulletinHovered = false;
     private int _totalNpcCount = 0;
+
+    protected virtual PanelContainer ActiveDirectiveBulletin => _directiveOuter;
+    protected virtual string GetZoomBulletinHeader() => $"{DayTitle} — M.O.I. DIRECTIVE";
+    protected virtual IReadOnlyList<string> GetZoomDirectiveLines() => DirectiveLines;
+    protected virtual bool IsZoomHighAlert() => IsHighAlertDay;
+    protected virtual (Texture2D Photo, string Caption)? GetExtraWantedPhotoForZoom() => null;
 
     /// <summary>
     /// Nạp day_config.json của màn chơi. Được gọi bởi LevelRegistry ngay sau khi khởi tạo.
@@ -1021,45 +1033,565 @@ public partial class BaseDayLevel : Node2D
             }
         }
 
-        // --- Compact Country Prefix Reference Strip (Day 4 & Day 5) ---
-        if (showCountryCodesStrip)
+        // --- Nhãn gợi ý bấm để phóng to (bỏ dòng ID PREFIXES theo yêu cầu) ---
+        var zoomHintLabel = new Label
         {
-            var refBox = new PanelContainer
-            {
-                MouseFilter = Control.MouseFilterEnum.Ignore,
-                SizeFlagsVertical = Control.SizeFlags.ShrinkEnd
-            };
-            var refStyle = new StyleBoxFlat
-            {
-                BgColor = new Color(0.84f, 0.77f, 0.63f, 0.95f),
-                BorderColor = BorderInner,
-                BorderWidthLeft = 1,
-                BorderWidthTop = 1,
-                BorderWidthRight = 1,
-                BorderWidthBottom = 1,
-                ContentMarginLeft = 6,
-                ContentMarginRight = 6,
-                ContentMarginTop = 2,
-                ContentMarginBottom = 2
-            };
-            refBox.AddThemeStyleboxOverride("panel", refStyle);
-
-            var refLabel = new Label
-            {
-                Text = "ID PREFIXES: KRP=Kuseropia | SYL=Sylvaria | KUS=Kusestan | KHA=Khanate | ELD=Eldoria | OTH=Othrys",
-                HorizontalAlignment = HorizontalAlignment.Center,
-                MouseFilter = Control.MouseFilterEnum.Ignore
-            };
-            if (bodyFont != null) refLabel.AddThemeFontOverride("font", bodyFont);
-            refLabel.AddThemeFontSizeOverride("font_size", 10);
-            refLabel.AddThemeColorOverride("font_color", InkMuted);
-            refBox.AddChild(refLabel);
-            vbox.AddChild(refBox);
-        }
+            Text = "[CLICK TO ZOOM]",
+            HorizontalAlignment = HorizontalAlignment.Right,
+            SizeFlagsVertical = Control.SizeFlags.ShrinkEnd,
+            MouseFilter = Control.MouseFilterEnum.Ignore
+        };
+        if (bodyFont != null) zoomHintLabel.AddThemeFontOverride("font", bodyFont);
+        zoomHintLabel.AddThemeFontSizeOverride("font_size", 10);
+        zoomHintLabel.AddThemeColorOverride("font_color", InkMuted);
+        vbox.AddChild(zoomHintLabel);
 
         AddChild(outer);
         _directiveOuter = outer;
         _directiveVBox = vbox;
+    }
+
+    public override void _Input(InputEvent @event)
+    {
+        if (!_isDirectiveZoomed)
+            return;
+
+        if (@event is InputEventKey key && key.Pressed && !key.Echo && key.Keycode == Key.Escape)
+        {
+            CloseDirectiveZoomOverlay();
+            GetViewport().SetInputAsHandled();
+        }
+        else if (@event is InputEventMouseButton mb && mb.Pressed && mb.ButtonIndex == MouseButton.Right)
+        {
+            CloseDirectiveZoomOverlay();
+            GetViewport().SetInputAsHandled();
+        }
+    }
+
+    public override void _UnhandledInput(InputEvent @event)
+    {
+        if (_isDirectiveZoomed || IsBriefingActive || DiscrepancyInspector.IsInspectModeActive)
+            return;
+
+        PanelContainer bulletin = ActiveDirectiveBulletin;
+        if (bulletin == null || !GodotObject.IsInstanceValid(bulletin) || !bulletin.IsVisibleInTree())
+            return;
+
+        if (@event is InputEventMouseMotion)
+        {
+            bool hovering = Document2D.CurrentDraggedDocument == null
+                            && GetViewport().GuiGetHoveredControl() == null
+                            && bulletin.GetGlobalRect().HasPoint(GetViewport().GetMousePosition())
+                            && !IsInteractiveDocumentAtPosition(GetGlobalMousePosition());
+
+            if (hovering != _isBulletinHovered)
+            {
+                _isBulletinHovered = hovering;
+                bulletin.Modulate = hovering ? new Color(1.06f, 1.04f, 0.98f, 1.0f) : Colors.White;
+            }
+            return;
+        }
+
+        if (@event is InputEventMouseButton mb && mb.Pressed && mb.ButtonIndex == MouseButton.Left)
+        {
+            if (Document2D.CurrentDraggedDocument != null || GetViewport().GuiGetHoveredControl() != null)
+                return;
+
+            Vector2 screenMouse = GetViewport().GetMousePosition();
+            if (!bulletin.GetGlobalRect().HasPoint(screenMouse))
+                return;
+
+            if (IsInteractiveDocumentAtPosition(GetGlobalMousePosition()))
+                return;
+
+            OpenDirectiveZoomOverlay();
+            GetViewport().SetInputAsHandled();
+        }
+    }
+
+    private bool IsInteractiveDocumentAtPosition(Vector2 worldPos)
+    {
+        var world = GetWorld2D();
+        if (world == null)
+            return false;
+
+        var query = new PhysicsPointQueryParameters2D
+        {
+            Position = worldPos,
+            CollideWithAreas = true,
+            CollideWithBodies = false
+        };
+
+        var hits = world.DirectSpaceState.IntersectPoint(query, 8);
+        foreach (var hit in hits)
+        {
+            if (hit.TryGetValue("collider", out Variant colVar) && colVar.AsGodotObject() is Area2D area)
+            {
+                if (!area.IsVisibleInTree())
+                    continue;
+                if (area.Name == "BoothTableArea")
+                    continue;
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    /// <summary>
+    /// Phóng to Bảng Chỉ Thị Ngày (Day Rule) ra giữa màn hình với cỡ chữ lớn để người chơi đọc rõ ràng.
+    /// </summary>
+    public void OpenDirectiveZoomOverlay()
+    {
+        var lines = new List<(string text, bool isAlert)>();
+        IReadOnlyList<string> rawLines = GetZoomDirectiveLines();
+        if (rawLines != null)
+        {
+            foreach (string line in rawLines)
+            {
+                bool isAlert = line.StartsWith("[!]") || line.Contains("EMERGENCY") || line.Contains("WANTED") || line.Contains("AMENDMENT") || line.Contains("REVOKED");
+                lines.Add((line, isAlert));
+            }
+        }
+
+        OpenDirectiveZoomModal(
+            headerTitle: GetZoomBulletinHeader(),
+            lines: lines,
+            highAlertTheme: IsZoomHighAlert(),
+            includeWantedNames: true,
+            extraWantedPhoto: GetExtraWantedPhotoForZoom()
+        );
+    }
+
+    /// <summary>
+    /// Cho phép các panel luật riêng (như BulletinPanel của Day 6 & Day 8) dùng chung cửa sổ phóng to luật ngày.
+    /// </summary>
+    public void OpenCustomDirectiveZoomOverlay(string headerTitle, IEnumerable<(string text, bool isNew)> rules)
+    {
+        var lines = new List<(string text, bool isAlert)>();
+        if (rules != null)
+        {
+            foreach (var (text, isNew) in rules)
+            {
+                lines.Add(((isNew ? "[NEW] " : "") + text, isNew));
+            }
+        }
+
+        OpenDirectiveZoomModal(
+            headerTitle: string.IsNullOrWhiteSpace(headerTitle) ? $"{DayTitle} — BORDER DIRECTIVES" : headerTitle,
+            lines: lines,
+            highAlertTheme: IsHighAlertDay,
+            includeWantedNames: false,
+            extraWantedPhoto: null
+        );
+    }
+
+    private void OpenDirectiveZoomModal(
+        string headerTitle,
+        List<(string text, bool isAlert)> lines,
+        bool highAlertTheme,
+        bool includeWantedNames,
+        (Texture2D Photo, string Caption)? extraWantedPhoto)
+    {
+        if (_isDirectiveZoomed)
+            return;
+
+        _isDirectiveZoomed = true;
+        _isBulletinHovered = false;
+        PanelContainer wallBulletin = ActiveDirectiveBulletin;
+        if (wallBulletin != null && GodotObject.IsInstanceValid(wallBulletin))
+        {
+            wallBulletin.Modulate = Colors.White;
+        }
+
+        FontFile bodyFont = GD.Load<FontFile>("res://Assets/Fonts/Font2.ttf");
+        FontFile titleFont = GD.Load<FontFile>("res://Assets/Fonts/fonts.ttf") ?? bodyFont;
+        Color frameBorder = highAlertTheme ? AlertCrimson : BorderDark;
+        Color badgeColor = highAlertTheme ? AlertCrimson : (EnforceTimeLimit ? AlertAmber : InkMuted);
+
+        var layer = new CanvasLayer
+        {
+            Name = "DirectiveZoomOverlayLayer",
+            Layer = 95
+        };
+
+        var dimBg = new ColorRect
+        {
+            Color = new Color(0.03f, 0.025f, 0.02f, 0.0f),
+            MouseFilter = Control.MouseFilterEnum.Stop
+        };
+        dimBg.SetAnchorsPreset(Control.LayoutPreset.FullRect);
+        dimBg.GuiInput += (InputEvent ev) =>
+        {
+            if (ev is InputEventMouseButton mb && mb.Pressed && (mb.ButtonIndex == MouseButton.Left || mb.ButtonIndex == MouseButton.Right))
+            {
+                CloseDirectiveZoomOverlay();
+            }
+        };
+        layer.AddChild(dimBg);
+
+        var center = new CenterContainer
+        {
+            MouseFilter = Control.MouseFilterEnum.Ignore
+        };
+        center.SetAnchorsPreset(Control.LayoutPreset.FullRect);
+        layer.AddChild(center);
+
+        var card = new PanelContainer
+        {
+            CustomMinimumSize = new Vector2(900.0f, 0.0f),
+            Modulate = new Color(1, 1, 1, 0),
+            Scale = new Vector2(0.88f, 0.88f),
+            MouseFilter = Control.MouseFilterEnum.Stop
+        };
+        card.AddThemeStyleboxOverride("panel", new StyleBoxFlat
+        {
+            BgColor = PaperBg,
+            BorderColor = frameBorder,
+            BorderWidthLeft = 5,
+            BorderWidthTop = 5,
+            BorderWidthRight = 5,
+            BorderWidthBottom = 5,
+            ShadowColor = new Color(0.0f, 0.0f, 0.0f, 0.72f),
+            ShadowSize = 18,
+            ShadowOffset = new Vector2(0.0f, 8.0f),
+            ContentMarginLeft = 10,
+            ContentMarginRight = 10,
+            ContentMarginTop = 10,
+            ContentMarginBottom = 10
+        });
+        center.AddChild(card);
+
+        var inner = new PanelContainer { MouseFilter = Control.MouseFilterEnum.Pass };
+        inner.AddThemeStyleboxOverride("panel", new StyleBoxFlat
+        {
+            BgColor = PaperInnerBg,
+            BorderColor = highAlertTheme ? new Color(0.64f, 0.24f, 0.22f, 0.88f) : BorderInner,
+            BorderWidthLeft = 2,
+            BorderWidthTop = 2,
+            BorderWidthRight = 2,
+            BorderWidthBottom = 2,
+            ContentMarginLeft = 26,
+            ContentMarginRight = 26,
+            ContentMarginTop = 20,
+            ContentMarginBottom = 18
+        });
+        card.AddChild(inner);
+
+        var rootVBox = new VBoxContainer { MouseFilter = Control.MouseFilterEnum.Pass };
+        rootVBox.AddThemeConstantOverride("separation", 12);
+        inner.AddChild(rootVBox);
+
+        // --- Header Row ---
+        var headerRow = new HBoxContainer();
+        headerRow.AddThemeConstantOverride("separation", 12);
+        rootVBox.AddChild(headerRow);
+
+        var titleLbl = new Label
+        {
+            Text = headerTitle,
+            SizeFlagsHorizontal = Control.SizeFlags.ExpandFill,
+            VerticalAlignment = VerticalAlignment.Center
+        };
+        if (titleFont != null) titleLbl.AddThemeFontOverride("font", titleFont);
+        titleLbl.AddThemeFontSizeOverride("font_size", 26);
+        titleLbl.AddThemeColorOverride("font_color", highAlertTheme ? AlertCrimson : InkDark);
+        headerRow.AddChild(titleLbl);
+
+        if (!string.IsNullOrWhiteSpace(DifficultyLabel))
+        {
+            var badgeLbl = new Label
+            {
+                Text = $"[{DifficultyLabel.ToUpperInvariant()}]",
+                VerticalAlignment = VerticalAlignment.Center
+            };
+            if (bodyFont != null) badgeLbl.AddThemeFontOverride("font", bodyFont);
+            badgeLbl.AddThemeFontSizeOverride("font_size", 16);
+            badgeLbl.AddThemeColorOverride("font_color", badgeColor);
+            headerRow.AddChild(badgeLbl);
+        }
+
+        var closeBtn = new Button
+        {
+            Text = "CLOSE [ESC]",
+            CustomMinimumSize = new Vector2(130.0f, 36.0f),
+            FocusMode = Control.FocusModeEnum.None
+        };
+        if (bodyFont != null) closeBtn.AddThemeFontOverride("font", bodyFont);
+        closeBtn.AddThemeFontSizeOverride("font_size", 14);
+        closeBtn.Pressed += CloseDirectiveZoomOverlay;
+        headerRow.AddChild(closeBtn);
+
+        if (!string.IsNullOrWhiteSpace(ThemeTitle))
+        {
+            var themeLbl = new Label
+            {
+                Text = $"THEME: {ThemeTitle.ToUpperInvariant()}   //   DATE: {CurrentGameDate}",
+                AutowrapMode = TextServer.AutowrapMode.WordSmart
+            };
+            if (bodyFont != null) themeLbl.AddThemeFontOverride("font", bodyFont);
+            themeLbl.AddThemeFontSizeOverride("font_size", 16);
+            themeLbl.AddThemeColorOverride("font_color", highAlertTheme ? AlertCrimson : InkMuted);
+            rootVBox.AddChild(themeLbl);
+        }
+
+        rootVBox.AddChild(new ColorRect
+        {
+            Color = highAlertTheme ? AlertCrimson : BorderDark,
+            CustomMinimumSize = new Vector2(0.0f, 3.0f)
+        });
+
+        // --- Mid-Shift Alert Banner (nếu đã kích hoạt giữa ca) ---
+        if (!string.IsNullOrWhiteSpace(_activeMidShiftAlertText))
+        {
+            var midAlertBox = new PanelContainer();
+            midAlertBox.AddThemeStyleboxOverride("panel", new StyleBoxFlat
+            {
+                BgColor = AlertCrimson,
+                BorderColor = new Color(0.98f, 0.85f, 0.55f, 1.0f),
+                BorderWidthLeft = 2,
+                BorderWidthTop = 2,
+                BorderWidthRight = 2,
+                BorderWidthBottom = 2,
+                ContentMarginLeft = 14,
+                ContentMarginRight = 14,
+                ContentMarginTop = 8,
+                ContentMarginBottom = 8
+            });
+            var midLbl = new Label
+            {
+                Text = _activeMidShiftAlertText,
+                AutowrapMode = TextServer.AutowrapMode.WordSmart
+            };
+            if (bodyFont != null) midLbl.AddThemeFontOverride("font", bodyFont);
+            midLbl.AddThemeFontSizeOverride("font_size", 17);
+            midLbl.AddThemeColorOverride("font_color", new Color(0.99f, 0.95f, 0.86f, 1.0f));
+            midAlertBox.AddChild(midLbl);
+            rootVBox.AddChild(midAlertBox);
+        }
+
+        // --- Wanted Fugitive Banner (+ ảnh Mugshot rõ nét nếu có) ---
+        if (includeWantedNames && WantedNames != null && WantedNames.Length > 0)
+        {
+            var wantedPanel = new PanelContainer();
+            wantedPanel.AddThemeStyleboxOverride("panel", new StyleBoxFlat
+            {
+                BgColor = WantedBg,
+                BorderColor = new Color(0.95f, 0.35f, 0.30f, 1.0f),
+                BorderWidthLeft = 2,
+                BorderWidthTop = 2,
+                BorderWidthRight = 2,
+                BorderWidthBottom = 2,
+                ContentMarginLeft = 14,
+                ContentMarginRight = 14,
+                ContentMarginTop = 8,
+                ContentMarginBottom = 8
+            });
+            var wantedVBox = new VBoxContainer();
+            wantedVBox.AddThemeConstantOverride("separation", 8);
+            wantedPanel.AddChild(wantedVBox);
+
+            var wantedLabel = new Label
+            {
+                Text = "WANTED (APPROVE = GAME OVER!): " + string.Join("  |  ", WantedNames).ToUpperInvariant(),
+                AutowrapMode = TextServer.AutowrapMode.WordSmart,
+                HorizontalAlignment = HorizontalAlignment.Center
+            };
+            if (bodyFont != null) wantedLabel.AddThemeFontOverride("font", bodyFont);
+            wantedLabel.AddThemeFontSizeOverride("font_size", 18);
+            wantedLabel.AddThemeColorOverride("font_color", new Color(0.99f, 0.95f, 0.86f, 1.0f));
+            wantedVBox.AddChild(wantedLabel);
+
+            var mugRow = new HBoxContainer { Alignment = BoxContainer.AlignmentMode.Center };
+            mugRow.AddThemeConstantOverride("separation", 18);
+            bool anyPhoto = false;
+            foreach (string wName in WantedNames)
+            {
+                Texture2D avTex = ResolveAvatarTextureForWanted(wName);
+                if (avTex == null) continue;
+                anyPhoto = true;
+
+                var mugCard = new PanelContainer();
+                mugCard.AddThemeStyleboxOverride("panel", new StyleBoxFlat
+                {
+                    BgColor = PaperBg,
+                    BorderColor = AlertCrimson,
+                    BorderWidthLeft = 2,
+                    BorderWidthTop = 2,
+                    BorderWidthRight = 2,
+                    BorderWidthBottom = 2,
+                    ContentMarginLeft = 6,
+                    ContentMarginRight = 10,
+                    ContentMarginTop = 5,
+                    ContentMarginBottom = 5
+                });
+                var mh = new HBoxContainer();
+                mh.AddThemeConstantOverride("separation", 10);
+                mh.AddChild(new TextureRect
+                {
+                    Texture = avTex,
+                    CustomMinimumSize = new Vector2(64.0f, 82.0f),
+                    ExpandMode = TextureRect.ExpandModeEnum.IgnoreSize,
+                    StretchMode = TextureRect.StretchModeEnum.KeepAspectCovered,
+                    TextureFilter = TextureFilterEnum.Nearest
+                });
+                var nameLbl = new Label
+                {
+                    Text = wName.ToUpperInvariant(),
+                    VerticalAlignment = VerticalAlignment.Center
+                };
+                if (titleFont != null) nameLbl.AddThemeFontOverride("font", titleFont);
+                nameLbl.AddThemeFontSizeOverride("font_size", 16);
+                nameLbl.AddThemeColorOverride("font_color", InkDark);
+                mh.AddChild(nameLbl);
+                mugCard.AddChild(mh);
+                mugRow.AddChild(mugCard);
+            }
+            if (anyPhoto)
+            {
+                wantedVBox.AddChild(mugRow);
+            }
+
+            rootVBox.AddChild(wantedPanel);
+        }
+
+        // --- Body Row: Rule List (+ optional Alias Wanted Photo for Day 14/15) ---
+        var bodyRow = new HBoxContainer();
+        bodyRow.AddThemeConstantOverride("separation", 18);
+        rootVBox.AddChild(bodyRow);
+
+        var rulesVBox = new VBoxContainer { SizeFlagsHorizontal = Control.SizeFlags.ExpandFill };
+        rulesVBox.AddThemeConstantOverride("separation", 10);
+        bodyRow.AddChild(rulesVBox);
+
+        foreach (var (text, isAlert) in lines)
+        {
+            var bullet = new Label
+            {
+                Text = $"• {text}",
+                AutowrapMode = TextServer.AutowrapMode.WordSmart
+            };
+            if (bodyFont != null) bullet.AddThemeFontOverride("font", bodyFont);
+            bullet.AddThemeFontSizeOverride("font_size", 18);
+            bullet.AddThemeColorOverride("font_color", isAlert ? AlertCrimson : InkDark);
+            rulesVBox.AddChild(bullet);
+        }
+
+        if (extraWantedPhoto.HasValue && extraWantedPhoto.Value.Photo != null)
+        {
+            var photoBox = new PanelContainer { SizeFlagsVertical = Control.SizeFlags.ShrinkBegin };
+            photoBox.AddThemeStyleboxOverride("panel", new StyleBoxFlat
+            {
+                BgColor = WantedBg,
+                BorderColor = AlertCrimson,
+                BorderWidthLeft = 3,
+                BorderWidthTop = 3,
+                BorderWidthRight = 3,
+                BorderWidthBottom = 3,
+                ContentMarginLeft = 10,
+                ContentMarginRight = 10,
+                ContentMarginTop = 8,
+                ContentMarginBottom = 8
+            });
+            var pCol = new VBoxContainer();
+            pCol.AddThemeConstantOverride("separation", 6);
+
+            var pwTitle = new Label { Text = "WANTED", HorizontalAlignment = HorizontalAlignment.Center };
+            if (titleFont != null) pwTitle.AddThemeFontOverride("font", titleFont);
+            pwTitle.AddThemeFontSizeOverride("font_size", 16);
+            pwTitle.AddThemeColorOverride("font_color", new Color(1.0f, 0.92f, 0.80f, 1.0f));
+            pCol.AddChild(pwTitle);
+
+            pCol.AddChild(new TextureRect
+            {
+                Texture = extraWantedPhoto.Value.Photo,
+                CustomMinimumSize = new Vector2(126.0f, 144.0f),
+                ExpandMode = TextureRect.ExpandModeEnum.IgnoreSize,
+                StretchMode = TextureRect.StretchModeEnum.KeepAspectCovered,
+                TextureFilter = TextureFilterEnum.Nearest
+            });
+
+            var pwCap = new Label
+            {
+                Text = extraWantedPhoto.Value.Caption ?? "ALIAS TARGET",
+                HorizontalAlignment = HorizontalAlignment.Center,
+                AutowrapMode = TextServer.AutowrapMode.WordSmart
+            };
+            if (bodyFont != null) pwCap.AddThemeFontOverride("font", bodyFont);
+            pwCap.AddThemeFontSizeOverride("font_size", 13);
+            pwCap.AddThemeColorOverride("font_color", new Color(1.0f, 0.92f, 0.82f, 1.0f));
+            pCol.AddChild(pwCap);
+
+            photoBox.AddChild(pCol);
+            bodyRow.AddChild(photoBox);
+        }
+
+        // --- Footer: Shift Info + Close Hint ---
+        rootVBox.AddChild(new ColorRect
+        {
+            Color = BorderInner,
+            CustomMinimumSize = new Vector2(0.0f, 2.0f)
+        });
+
+        int mins = (int)(ShiftDurationSeconds / 60.0f);
+        int secs = (int)(ShiftDurationSeconds % 60.0f);
+        string timerText = EnforceTimeLimit ? $"{mins:00}:{secs:00}" : "UNTIMED";
+        var footerRow = new HBoxContainer();
+        rootVBox.AddChild(footerRow);
+
+        var statsLbl = new Label
+        {
+            Text = $"DATE: {CurrentGameDate}  |  TIMER: {timerText}  |  PAY: +{CreditsPerNpc} CR  |  WARNINGS: {FreeWarningCount}  |  FINE: -{PenaltyPerMistake} CR",
+            SizeFlagsHorizontal = Control.SizeFlags.ExpandFill
+        };
+        if (bodyFont != null) statsLbl.AddThemeFontOverride("font", bodyFont);
+        statsLbl.AddThemeFontSizeOverride("font_size", 13);
+        statsLbl.AddThemeColorOverride("font_color", InkMuted);
+        footerRow.AddChild(statsLbl);
+
+        var hintLbl = new Label
+        {
+            Text = "Click outside or press ESC to close",
+            HorizontalAlignment = HorizontalAlignment.Right
+        };
+        if (bodyFont != null) hintLbl.AddThemeFontOverride("font", bodyFont);
+        hintLbl.AddThemeFontSizeOverride("font_size", 12);
+        hintLbl.AddThemeColorOverride("font_color", InkMuted);
+        footerRow.AddChild(hintLbl);
+
+        AddChild(layer);
+        _directiveZoomLayer = layer;
+
+        // Đặt pivot sau layout để scale bung mượt từ đúng tâm thẻ
+        Callable.From(() =>
+        {
+            if (GodotObject.IsInstanceValid(card))
+            {
+                card.PivotOffset = card.Size * 0.5f;
+            }
+        }).CallDeferred();
+
+        Tween openTween = CreateTween();
+        openTween.SetParallel(true);
+        openTween.TweenProperty(dimBg, "color:a", 0.78f, 0.16f)
+                 .SetTrans(Tween.TransitionType.Quad).SetEase(Tween.EaseType.Out);
+        openTween.TweenProperty(card, "modulate:a", 1.0f, 0.16f)
+                 .SetTrans(Tween.TransitionType.Quad).SetEase(Tween.EaseType.Out);
+        openTween.TweenProperty(card, "scale", Vector2.One, 0.20f)
+                 .SetTrans(Tween.TransitionType.Back).SetEase(Tween.EaseType.Out);
+    }
+
+    public void CloseDirectiveZoomOverlay()
+    {
+        if (!_isDirectiveZoomed)
+            return;
+
+        _isDirectiveZoomed = false;
+        if (_directiveZoomLayer != null && GodotObject.IsInstanceValid(_directiveZoomLayer))
+        {
+            _directiveZoomLayer.QueueFree();
+        }
+        _directiveZoomLayer = null;
     }
 
     /// <summary>
@@ -1070,6 +1602,8 @@ public partial class BaseDayLevel : Node2D
     {
         if (string.IsNullOrWhiteSpace(alertText) || _directiveVBox == null || !GodotObject.IsInstanceValid(_directiveVBox))
             return;
+
+        _activeMidShiftAlertText = alertText.Trim();
 
         if (_midShiftAlertPanel != null && GodotObject.IsInstanceValid(_midShiftAlertPanel))
         {

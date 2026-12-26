@@ -21,6 +21,7 @@ public partial class DiscrepancyInspector : Node2D
 
     public static event Action<ReportResult, string> InspectionResolved;
     public static event Action<string> ActionChosen;
+    public static bool IsInspectModeActive { get; private set; }
 
     private const string AssetDir = "res://Assets/Sprites/UI/Discrepancy/";
     private const string FontPath = "res://Assets/Fonts/fonts.ttf";
@@ -226,9 +227,15 @@ public partial class DiscrepancyInspector : Node2D
         }
     }
 
+    public override void _ExitTree()
+    {
+        IsInspectModeActive = false;
+    }
+
     private void SetInspectMode(bool on)
     {
         _inspectMode = on;
+        IsInspectModeActive = on;
         _first = null;
         _second = null;
         _hovered = null;

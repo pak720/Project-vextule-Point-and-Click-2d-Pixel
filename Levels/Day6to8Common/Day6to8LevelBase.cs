@@ -85,7 +85,9 @@ public partial class Day6to8LevelBase : BaseDayLevel
         }
 
         _bulletinPanel = new BulletinPanel();
-        _bulletinPanel.SetContent($"{DayTitle} - BORDER DIRECTIVES ({CurrentGameDate})", GetBulletinRules());
+        string bulletinHeader = $"{DayTitle} - BORDER DIRECTIVES ({CurrentGameDate})";
+        _bulletinPanel.SetContent(bulletinHeader, GetBulletinRules());
+        _bulletinPanel.ZoomRequested += () => OpenCustomDirectiveZoomOverlay(bulletinHeader, GetBulletinRules());
         _toolkit.AddTab("BULLETIN", _bulletinPanel);
 
         if (UseXRay)
