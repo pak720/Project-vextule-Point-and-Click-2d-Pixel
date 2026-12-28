@@ -27,7 +27,7 @@ public partial class TrainTicket2D : Area2D
     [Export] private Vector2 _normalScale = new Vector2(1.0f, 1.0f);   // Kích thước thật trên bàn làm việc
 
     [ExportGroup("Ranh giới & Vùng bàn quầy (Area2D)")]
-    [Export] private float _deskBoundaryX = 640.0f;
+    [Export] private float _deskBoundaryX = 460.0f;
     [Export] private Area2D _boothTableArea;
     [Export] private float _dropOffsetBelowMouse = 20.0f;
 
@@ -46,6 +46,7 @@ public partial class TrainTicket2D : Area2D
     private Vector2 _dragOffset = Vector2.Zero;
     private Tween _dropTween;
     private Tween _scaleTween;
+    private readonly PaperDragFeel _dragFeel = new();
 
     public override void _Ready()
     {
@@ -66,6 +67,8 @@ public partial class TrainTicket2D : Area2D
         }
 
         InputEvent += OnTicketInput;
+        _dragFeel.AttachHoverCursor(this);
+        _dragFeel.AttachDropShadow(_ticketSprite);
         Visible = false;
     }
 
@@ -106,11 +109,16 @@ public partial class TrainTicket2D : Area2D
     {
         Visible = true;
         GlobalPosition = startPos;
+        Rotation = 0.0f;
         SetExpandedState(false, animate: false);
 
         _dropTween?.Kill();
         _dropTween = CreateTween();
+        _dropTween.SetParallel(true);
         _dropTween.TweenProperty(this, "global_position", dropTargetPos, 0.35f)
+                  .SetTrans(Tween.TransitionType.Quad)
+                  .SetEase(Tween.EaseType.Out);
+        _dropTween.TweenProperty(this, "rotation", PaperDragFeel.GetRandomHandoverRotation(), 0.35f)
                   .SetTrans(Tween.TransitionType.Quad)
                   .SetEase(Tween.EaseType.Out);
     }
@@ -126,6 +134,11 @@ public partial class TrainTicket2D : Area2D
             _isDragging = true;
             Document2D.CurrentDraggedDocument = this;
             _dragOffset = GlobalPosition - GetGlobalMousePosition();
+            _dragFeel.BeginDrag(this);
+            Vector2 liftScale = (_isExpanded ? _normalScale : _smallScale) * PaperDragFeel.LiftScaleMultiplier;
+            _scaleTween?.Kill();
+            _scaleTween = CreateTween();
+            _scaleTween.TweenProperty(this, "scale", liftScale, 0.09f).SetTrans(Tween.TransitionType.Quad).SetEase(Tween.EaseType.Out);
 
             GetParent()?.MoveChild(this, GetParent().GetChildCount() - 1);
             GetViewport().SetInputAsHandled();
@@ -149,6 +162,13 @@ public partial class TrainTicket2D : Area2D
             Document2D.CurrentDraggedDocument = null;
         }
 
+        _dragFeel.EndDrag(
+            this,
+            applyDeskGlideAndClamp: _isExpanded,
+            baseTargetScale: _isExpanded ? _normalScale : _smallScale,
+            targetRotation: _isExpanded ? 0.0f : PaperDragFeel.GetRandomHandoverRotation()
+        );
+
         if (!_isExpanded)
         {
             DropToBoothTableAreaUnderMouse();
@@ -159,9 +179,9 @@ public partial class TrainTicket2D : Area2D
     {
         if (_isDragging)
         {
-            GlobalPosition = GetGlobalMousePosition() + _dragOffset;
+            _dragFeel.UpdateDrag(this, GetGlobalMousePosition() + _dragOffset, delta);
 
-            bool shouldBeExpanded = GlobalPosition.X >= _deskBoundaryX;
+            bool shouldBeExpanded = PaperDragFeel.EvaluateExpandedWithHysteresis(GlobalPosition.X, _isExpanded, _deskBoundaryX);
             if (shouldBeExpanded != _isExpanded)
             {
                 SetExpandedState(shouldBeExpanded, animate: true);
@@ -172,21 +192,20 @@ public partial class TrainTicket2D : Area2D
     private void SetExpandedState(bool expanded, bool animate)
     {
         _isExpanded = expanded;
-        Vector2 targetScale = expanded ? _normalScale : _smallScale;
+        Vector2 baseScale = expanded ? _normalScale : _smallScale;
+        Vector2 targetScale = _isDragging ? baseScale * PaperDragFeel.LiftScaleMultiplier : baseScale;
 
-        // Bù trừ offset khi co giãn để điểm nắm chuột không bị trôi lệch tâm
-        if (_isDragging && Scale.X > 0 && Scale.Y > 0)
+        if (_isDragging && Scale.X > 0.001f && Scale.Y > 0.001f)
         {
             Vector2 scaleRatio = new Vector2(targetScale.X / Scale.X, targetScale.Y / Scale.Y);
-            _dragOffset *= scaleRatio;
-            GlobalPosition = GetGlobalMousePosition() + _dragOffset;
+            _dragOffset = _dragOffset.Lerp(_dragOffset * scaleRatio, 0.65f);
         }
 
         _scaleTween?.Kill();
         if (animate)
         {
             _scaleTween = CreateTween();
-            _scaleTween.TweenProperty(this, "scale", targetScale, 0.15f)
+            _scaleTween.TweenProperty(this, "scale", targetScale, 0.16f)
                        .SetTrans(Tween.TransitionType.Back)
                        .SetEase(Tween.EaseType.Out);
         }

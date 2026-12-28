@@ -8,6 +8,7 @@ using System.Text.Json;
 using Game.Core;
 using Game.Entities;
 using Game.Levels;
+using Game.UI;
 
 /// <summary>
 /// Shared base class for Days 6, 7 and 8.
@@ -44,10 +45,11 @@ public partial class Day6to8LevelBase : BaseDayLevel
 
     private GameManager _gameManager;
     private Document2D _passportDoc;
+    private LuggageTicket2D _luggageTicket;
     private BorderToolkit _toolkit;
     private BulletinPanel _bulletinPanel;
     private WeightScalePanel _scalePanel;
-    private XRayScannerPanel _xrayPanel;
+    private XRayWorkspaceController _xrayWorkspace;
     private BoloBoardPanel _boloPanel;
     private SpyQuizPanel _quizPanel;
     private RadioPanel _radioPanel;
@@ -75,6 +77,20 @@ public partial class Day6to8LevelBase : BaseDayLevel
         _scheduledBroadcasts.AddRange(GetRadioBroadcasts());
         _activeBroadcasts.Clear();
 
+        // Mount the exact standard parchment Daily Directive Bulletin & Dynamic Date Board used by all other days,
+        // preserving the exact rule content from GetBulletinRules() without changing any text.
+        var bulletinLines = new List<string>();
+        foreach (var (text, isNew) in GetBulletinRules())
+        {
+            bulletinLines.Add(isNew ? $"[NEW] {text}" : text);
+        }
+        if (Config != null && bulletinLines.Count > 0)
+        {
+            Config.DirectiveLines = bulletinLines.ToArray();
+        }
+        MountDailyWallUI(gameManager, showCountryCodesStrip: false, highAlertTheme: DayNumber == 10);
+        UpdateQueueCounter(0, GetNpcFolders().Length);
+
         _toolkit = new BorderToolkit();
         AddChild(_toolkit);
 
@@ -84,16 +100,17 @@ public partial class Day6to8LevelBase : BaseDayLevel
             _toolkit.AddStatusWidget(_scalePanel);
         }
 
-        _bulletinPanel = new BulletinPanel();
-        string bulletinHeader = $"{DayTitle} - BORDER DIRECTIVES ({CurrentGameDate})";
-        _bulletinPanel.SetContent(bulletinHeader, GetBulletinRules());
-        _bulletinPanel.ZoomRequested += () => OpenCustomDirectiveZoomOverlay(bulletinHeader, GetBulletinRules());
-        _toolkit.AddTab("BULLETIN", _bulletinPanel);
-
         if (UseXRay)
         {
-            _xrayPanel = new XRayScannerPanel();
-            _toolkit.AddTab("X-RAY", _xrayPanel);
+            _xrayWorkspace = new XRayWorkspaceController();
+            AddChild(_xrayWorkspace);
+
+            Node deskArea = gameManager.GetNodeOrNull<Node>("DocumentDeskArea");
+            if (deskArea != null)
+            {
+                _luggageTicket = new LuggageTicket2D { Name = "LuggageTicket2D" };
+                deskArea.AddChild(_luggageTicket);
+            }
         }
 
         if (UseBoloBoard)
@@ -123,12 +140,13 @@ public partial class Day6to8LevelBase : BaseDayLevel
             _toolkit.AddTab("EVENT", _dilemmaPanel);
         }
 
-        _toolkit.OpenTab("BULLETIN");
         GD.Print($"[{GetType().Name}]: Started {DayTitle} ({CurrentGameDate}).");
     }
 
     public override void OnBeforeNpcEnter(GameManager gameManager, int npcIndex, string folderPath)
     {
+        UpdateQueueCounter(npcIndex + 1, GetNpcFolders().Length);
+
         if (UseRadio && _radioPanel != null)
         {
             foreach (RadioBroadcast b in _scheduledBroadcasts)
@@ -150,10 +168,20 @@ public partial class Day6to8LevelBase : BaseDayLevel
         _pendingWeight = UseWeightScale ? NpcExtraData.GetWeight(gameManager) : null;
         _scalePanel?.SetWaiting();
 
-        if (_xrayPanel != null)
+        if (_xrayWorkspace != null)
         {
-            _xrayPanel.Setup(NpcExtraData.GetLuggage(gameManager), BannedItems);
-            _xrayPanel.SetToolEnabled(false);
+            _xrayWorkspace.Setup(NpcExtraData.GetLuggage(gameManager), BannedItems, _pendingWeight);
+            _xrayWorkspace.SetToolEnabled(false);
+        }
+
+        if (_luggageTicket != null)
+        {
+            _luggageTicket.Visible = false;
+            _luggageTicket.Populate(
+                gameManager.CurrentPassport?.Name,
+                gameManager.CurrentPassport?.DocumentId,
+                _pendingWeight
+            );
         }
 
         if (_quizPanel != null)
@@ -182,8 +210,13 @@ public partial class Day6to8LevelBase : BaseDayLevel
         {
             _npcAtBooth = true;
             _scalePanel?.ShowWeight(_pendingWeight);
-            _xrayPanel?.SetToolEnabled(true);
+            _xrayWorkspace?.SetToolEnabled(true);
             _quizPanel?.SetToolEnabled(true);
+
+            if (_luggageTicket != null && _pendingWeight != null)
+            {
+                _luggageTicket.SpawnAsSmallOnBooth(new Vector2(210f, 520f), new Vector2(365f, 705f));
+            }
 
             if (_pendingDilemma != null && _dilemmaPanel != null)
             {
@@ -212,7 +245,8 @@ public partial class Day6to8LevelBase : BaseDayLevel
         _pendingDilemma = null;
 
         _scalePanel?.SetWaiting();
-        _xrayPanel?.ResetState();
+        _xrayWorkspace?.ResetState();
+        _luggageTicket?.ReturnAndHide(new Vector2(210f, 520f));
         _quizPanel?.ResetState();
         _dilemmaPanel?.ResetCurrent();
         _toolkit?.SetTabAlert("EVENT", false);

@@ -43,7 +43,7 @@ public partial class Document2D : Area2D
     [Export] private Label _countryLabel;
     
     [ExportGroup("Ranh giới & Vùng bàn gỗ (Area2D)")]
-    [Export] private float _deskBoundaryX = 640.0f;
+    [Export] private float _deskBoundaryX = 460.0f;
     [Export] private Area2D _boothTableArea;
     [Export] private float _dropOffsetBelowMouse = 20.0f;
     
@@ -53,6 +53,7 @@ public partial class Document2D : Area2D
     private bool _isOpen = false;
     private Vector2 _dragOffset = Vector2.Zero;
     private Tween _dropTween;
+    private readonly PaperDragFeel _dragFeel = new();
     private Texture2D _defaultOpenTexture;
     private Texture2D _defaultCoverTexture;
 
@@ -80,6 +81,9 @@ public partial class Document2D : Area2D
         }
         
         InputEvent += OnDocumentInput;
+        _dragFeel.AttachHoverCursor(this);
+        _dragFeel.AttachDropShadow(_openSprite);
+        _dragFeel.AttachDropShadow(_coverSprite);
         Visible = false;
     }
 
@@ -101,6 +105,7 @@ public partial class Document2D : Area2D
             {
                 string folderDir = jsonFilePath.GetBaseDir();
                 PopulatePassportUI(CurrentData, folderDir);
+                _dragFeel.SyncShadows();
                 GD.Print($"[Document2D]: Đã điền thông tin hộ chiếu của '{CurrentData.Name}' lên phôi!");
             }
         }
@@ -298,11 +303,16 @@ public partial class Document2D : Area2D
     {
         Visible = true;
         GlobalPosition = startPos;
+        Rotation = 0.0f;
         SetOpenState(false, animate: false);
         
         _dropTween?.Kill();
         _dropTween = CreateTween();
+        _dropTween.SetParallel(true);
         _dropTween.TweenProperty(this, "global_position", dropTargetPos, 0.35f)
+                  .SetTrans(Tween.TransitionType.Quad)
+                  .SetEase(Tween.EaseType.Out);
+        _dropTween.TweenProperty(this, "rotation", PaperDragFeel.GetRandomHandoverRotation(), 0.35f)
                   .SetTrans(Tween.TransitionType.Quad)
                   .SetEase(Tween.EaseType.Out);
     }
@@ -319,6 +329,9 @@ public partial class Document2D : Area2D
             _isDragging = true;
             CurrentDraggedDocument = this;
             _dragOffset = GlobalPosition - GetGlobalMousePosition();
+            _dragFeel.BeginDrag(this);
+            CreateTween().TweenProperty(this, "scale", Vector2.One * PaperDragFeel.LiftScaleMultiplier, 0.09f)
+                .SetTrans(Tween.TransitionType.Quad).SetEase(Tween.EaseType.Out);
 
             // Đưa hộ chiếu lên trên cùng để không bị che khuất
             GetParent()?.MoveChild(this, GetParent().GetChildCount() - 1);
@@ -348,6 +361,13 @@ public partial class Document2D : Area2D
             CurrentDraggedDocument = null;
         }
 
+        _dragFeel.EndDrag(
+            this,
+            applyDeskGlideAndClamp: _isOpen,
+            baseTargetScale: Vector2.One,
+            targetRotation: _isOpen ? 0.0f : PaperDragFeel.GetRandomHandoverRotation()
+        );
+
         if (!_isOpen)
         {
             DropToBoothTableAreaUnderMouse();
@@ -358,8 +378,8 @@ public partial class Document2D : Area2D
     {
         if (_isDragging)
         {
-            GlobalPosition = GetGlobalMousePosition() + _dragOffset;
-            bool shouldBeOpen = GlobalPosition.X >= _deskBoundaryX;
+            _dragFeel.UpdateDrag(this, GetGlobalMousePosition() + _dragOffset, delta);
+            bool shouldBeOpen = PaperDragFeel.EvaluateExpandedWithHysteresis(GlobalPosition.X, _isOpen, _deskBoundaryX);
             if (shouldBeOpen != _isOpen)
             {
                 SetOpenState(shouldBeOpen, animate: true);

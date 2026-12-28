@@ -48,6 +48,7 @@ public partial class RuleBook2D : Area2D
     private Tween _scaleTween;
     private Tween _animTween;
     private Tween _hoverTween;
+    private readonly PaperDragFeel _dragFeel = new();
 
     public bool IsOpen => _isOpen;
     public bool IsOnDesk => _isOnDesk;
@@ -81,6 +82,8 @@ public partial class RuleBook2D : Area2D
         _currentSpreadIndex = 0;
 
         InputEvent += OnBookInputEvent;
+        _dragFeel.AttachHoverCursor(this);
+        _dragFeel.AttachDropShadow(_bookSprite);
         MouseEntered += OnMouseEntered;
         MouseExited += OnMouseExited;
     }
@@ -229,13 +232,14 @@ public partial class RuleBook2D : Area2D
         if (!_isDragging && mousePos.DistanceTo(_pressGlobalMousePos) >= _dragThreshold)
         {
             _isDragging = true;
+            _dragFeel.BeginDrag(this);
         }
 
         if (_isDragging)
         {
-            GlobalPosition = mousePos + _dragOffset;
+            _dragFeel.UpdateDrag(this, mousePos + _dragOffset, delta);
 
-            bool shouldBeOnDesk = GlobalPosition.X >= _deskBoundaryX;
+            bool shouldBeOnDesk = PaperDragFeel.EvaluateExpandedWithHysteresis(GlobalPosition.X, _isOnDesk, _deskBoundaryX);
             if (shouldBeOnDesk != _isOnDesk)
             {
                 SetOnDeskState(shouldBeOnDesk, animate: true);
@@ -256,6 +260,7 @@ public partial class RuleBook2D : Area2D
 
         if (wasDragging)
         {
+            _dragFeel.EndDrag(this, applyDeskGlideAndClamp: false, baseTargetScale: _isOnDesk ? _deskScale : _dockedScale);
             if (!_isOnDesk)
             {
                 ReturnToSlot();

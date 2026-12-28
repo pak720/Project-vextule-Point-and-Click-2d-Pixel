@@ -6,6 +6,7 @@ using System.Collections.Generic;
 using Game.Core;
 using Game.Entities;
 using Game.Levels.Day6To8;
+using Game.UI;
 
 /// <summary>
 /// Day 14 (Chapter 3-4 Bridge) — EVE OF THE RIOT: SABOTAGE & CONTRABAND (2130-01-14).
@@ -34,9 +35,10 @@ public partial class Day14Level : LateGameDayLevel
     private readonly Dictionary<string, string> _seenDocumentIds = new(StringComparer.OrdinalIgnoreCase);
 
     private Document2D _passportDoc;
+    private LuggageTicket2D _luggageTicket;
     private BorderToolkit _toolkit;
     private WeightScalePanel _scalePanel;
-    private XRayScannerPanel _xrayPanel;
+    private XRayWorkspaceController _xrayWorkspace;
 
     private WeightData _pendingWeight;
     private bool _npcActive;
@@ -75,8 +77,15 @@ public partial class Day14Level : LateGameDayLevel
         _scalePanel = new WeightScalePanel();
         _toolkit.AddStatusWidget(_scalePanel);
 
-        _xrayPanel = new XRayScannerPanel();
-        _toolkit.AddTab("X-RAY", _xrayPanel);
+        _xrayWorkspace = new XRayWorkspaceController();
+        AddChild(_xrayWorkspace);
+
+        Node deskArea = gameManager.GetNodeOrNull<Node>("DocumentDeskArea");
+        if (deskArea != null)
+        {
+            _luggageTicket = new LuggageTicket2D { Name = "LuggageTicket2D" };
+            deskArea.AddChild(_luggageTicket);
+        }
 
         EnablePeriodicBlackouts(minInterval: 28f, maxInterval: 40f, duration: 5.0f);
         GD.Print("[Day14Level]: Started Chapter 3-4 Bridge (Day 14: X-Ray + Blackout + Cloned IDs + Resistance Warning).");
@@ -112,10 +121,20 @@ public partial class Day14Level : LateGameDayLevel
         _pendingWeight = NpcExtraData.GetWeight(gameManager);
         _scalePanel?.SetWaiting();
 
-        if (_xrayPanel != null)
+        if (_xrayWorkspace != null)
         {
-            _xrayPanel.Setup(NpcExtraData.GetLuggage(gameManager), ContrabandList);
-            _xrayPanel.SetToolEnabled(false);
+            _xrayWorkspace.Setup(NpcExtraData.GetLuggage(gameManager), ContrabandList, _pendingWeight);
+            _xrayWorkspace.SetToolEnabled(false);
+        }
+
+        if (_luggageTicket != null)
+        {
+            _luggageTicket.Visible = false;
+            _luggageTicket.Populate(
+                gameManager.CurrentPassport?.Name,
+                gameManager.CurrentPassport?.DocumentId,
+                _pendingWeight
+            );
         }
 
         _npcActive = true;
@@ -142,7 +161,12 @@ public partial class Day14Level : LateGameDayLevel
         {
             _npcAtBooth = true;
             _scalePanel?.ShowWeight(_pendingWeight);
-            _xrayPanel?.SetToolEnabled(true);
+            _xrayWorkspace?.SetToolEnabled(true);
+
+            if (_luggageTicket != null && _pendingWeight != null)
+            {
+                _luggageTicket.SpawnAsSmallOnBooth(new Vector2(210f, 520f), new Vector2(365f, 705f));
+            }
         }
     }
 
@@ -187,7 +211,8 @@ public partial class Day14Level : LateGameDayLevel
         _npcAtBooth = false;
         _pendingWeight = null;
         _scalePanel?.SetWaiting();
-        _xrayPanel?.ResetState();
+        _xrayWorkspace?.ResetState();
+        _luggageTicket?.ReturnAndHide(new Vector2(210f, 520f));
 
         if (!wasCorrect)
         {

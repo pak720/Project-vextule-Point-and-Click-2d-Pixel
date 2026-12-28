@@ -23,11 +23,14 @@ public partial class Stamper : Area2D
     private Vector2 _dragOffset = Vector2.Zero;
     private Vector2 _originalLocalPosition;
     private Vector2 _exactDropGlobalPos;
+    private readonly PaperDragFeel _dragFeel = new();
 
     public override void _Ready()
     {
         _originalLocalPosition = Position;
         InputEvent += OnStamperInput;
+        _dragFeel.AttachHoverCursor(this);
+        _dragFeel.AttachDropShadowToAllSprites(this);
     }
 
     private void OnStamperInput(Node viewport, InputEvent @event, long shapeIdx)
@@ -41,6 +44,7 @@ public partial class Stamper : Area2D
 
             _isDragging = true;
             _dragOffset = GlobalPosition - GetGlobalMousePosition();
+            _dragFeel.BeginDrag(this);
             GetViewport().SetInputAsHandled();
         }
     }
@@ -60,6 +64,7 @@ public partial class Stamper : Area2D
     {
         _isDragging = false;
         _exactDropGlobalPos = GlobalPosition;
+        _dragFeel.EndDrag(this, applyDeskGlideAndClamp: false, baseTargetScale: Vector2.One);
         PlayStampAnimation();
     }
 
@@ -67,7 +72,7 @@ public partial class Stamper : Area2D
     {
         if (_isDragging && !_isStamping)
         {
-            GlobalPosition = GetGlobalMousePosition() + _dragOffset;
+            _dragFeel.UpdateDrag(this, GetGlobalMousePosition() + _dragOffset, delta);
         }
     }
 

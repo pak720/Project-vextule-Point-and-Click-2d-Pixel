@@ -15,15 +15,16 @@ public class LuggageItem
     public float Y { get; set; } = -1.0f;
 }
 
-/// <summary>Entrant weight measurement and expected species range from scale.json.</summary>
+/// <summary>Entrant weight measurement and expected/declared weight from scale.json.</summary>
 public class WeightData
 {
     public int MeasuredKg { get; set; } = 70;
+    public int DeclaredKg { get; set; } = 70;
     public int ExpectedMinKg { get; set; } = 60;
     public int ExpectedMaxKg { get; set; } = 85;
     public string SpeciesLabel { get; set; } = "Human";
-    public bool IsHeavy => MeasuredKg > ExpectedMaxKg;
-    public int ExcessKg => Math.Max(0, MeasuredKg - ExpectedMaxKg);
+    public bool IsHeavy => MeasuredKg > ExpectedMaxKg || MeasuredKg > DeclaredKg;
+    public int ExcessKg => Math.Max(0, MeasuredKg - DeclaredKg);
 }
 
 /// <summary>Cultural shibboleth / spy verification question from quiz.json.</summary>
@@ -158,11 +159,18 @@ public static class NpcExtraData
         if (!TryGetDoc(gm, "scale.json", out JsonElement root) || root.ValueKind != JsonValueKind.Object)
             return null;
 
+        int measured = GetInt(root, "measured_kg", 70);
+        int expMin = GetInt(root, "expected_min_kg", 60);
+        int expMax = GetInt(root, "expected_max_kg", 85);
+        int defaultDeclared = measured > expMax ? expMax : measured;
+        int declared = GetInt(root, "declared_kg", defaultDeclared);
+
         return new WeightData
         {
-            MeasuredKg = GetInt(root, "measured_kg", 70),
-            ExpectedMinKg = GetInt(root, "expected_min_kg", 60),
-            ExpectedMaxKg = GetInt(root, "expected_max_kg", 85),
+            MeasuredKg = measured,
+            DeclaredKg = declared,
+            ExpectedMinKg = expMin,
+            ExpectedMaxKg = expMax,
             SpeciesLabel = GetString(root, "species_label") ?? gm?.CurrentPassport?.Species ?? "Unknown"
         };
     }
