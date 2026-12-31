@@ -10,8 +10,15 @@ public partial class DayManager : Node
     public const int PenaltyPerExtraMistake = 5;
     public const int StagesPerChapter = 5;
     public const int TotalChapters = 3;
+    private const string SaveFilePath = "user://vexatule_progress.cfg";
 
     public static event Action StatsUpdated;
+
+    private static bool _progressLoaded = false;
+    public static bool HasSavedProgress { get; private set; } = false;
+    public static int SavedDay { get; private set; } = 1;
+    public static int SavedTotalCredits { get; private set; } = 0;
+    public static int HighestUnlockedDay { get; private set; } = 1;
 
     public static int CurrentDay { get; private set; } = 1;
     public static int CurrentChapter => ((Math.Max(1, CurrentDay) - 1) / StagesPerChapter) + 1;
@@ -55,8 +62,79 @@ public partial class DayManager : Node
 
     private static bool _dayFinalized = false;
 
+    public static void EnsureProgressLoaded()
+    {
+        if (_progressLoaded)
+            return;
+
+        _progressLoaded = true;
+        var cfg = new ConfigFile();
+        Error err = cfg.Load(SaveFilePath);
+        if (err != Error.Ok)
+        {
+            HasSavedProgress = false;
+            SavedDay = 1;
+            SavedTotalCredits = 0;
+            HighestUnlockedDay = 1;
+            return;
+        }
+
+        HasSavedProgress = (bool)cfg.GetValue("progress", "has_save", false);
+        SavedDay = Math.Max(1, (int)cfg.GetValue("progress", "current_day", 1));
+        SavedTotalCredits = (int)cfg.GetValue("progress", "total_credits", 0);
+        HighestUnlockedDay = Math.Max(SavedDay, (int)cfg.GetValue("progress", "highest_unlocked_day", SavedDay));
+    }
+
+    public static void SaveProgress()
+    {
+        EnsureProgressLoaded();
+        HasSavedProgress = true;
+        SavedDay = Math.Max(1, CurrentDay);
+        SavedTotalCredits = TotalCredits;
+        HighestUnlockedDay = Math.Max(HighestUnlockedDay, SavedDay);
+
+        var cfg = new ConfigFile();
+        cfg.SetValue("progress", "has_save", HasSavedProgress);
+        cfg.SetValue("progress", "current_day", SavedDay);
+        cfg.SetValue("progress", "total_credits", SavedTotalCredits);
+        cfg.SetValue("progress", "highest_unlocked_day", HighestUnlockedDay);
+        cfg.Save(SaveFilePath);
+    }
+
+    public static void ClearSavedProgress()
+    {
+        _progressLoaded = true;
+        HasSavedProgress = false;
+        SavedDay = 1;
+        SavedTotalCredits = 0;
+        HighestUnlockedDay = 1;
+
+        var cfg = new ConfigFile();
+        cfg.SetValue("progress", "has_save", false);
+        cfg.SetValue("progress", "current_day", 1);
+        cfg.SetValue("progress", "total_credits", 0);
+        cfg.SetValue("progress", "highest_unlocked_day", 1);
+        cfg.Save(SaveFilePath);
+        GD.Print("[DayManager]: Cleared saved progress.");
+    }
+
+    public static bool LoadSavedProgressForContinue()
+    {
+        EnsureProgressLoaded();
+        if (!HasSavedProgress)
+            return false;
+
+        CurrentDay = Math.Max(1, SavedDay);
+        TotalCredits = SavedTotalCredits;
+        CreditsBeforeToday = TotalCredits;
+        ResetDailyCounters();
+        GD.Print($"[DayManager]: Continuing from saved Day {CurrentDay} | Balance = {TotalCredits} CR");
+        return true;
+    }
+
     public static void ResetGame()
     {
+        EnsureProgressLoaded();
         CurrentDay = 1;
         TotalCredits = 0;
         CreditsBeforeToday = 0;
@@ -85,6 +163,7 @@ public partial class DayManager : Node
         ActivePenaltyPerMistake = Math.Max(0, penaltyPerMistake);
         CreditsBeforeToday = TotalCredits;
         ResetDailyCounters();
+        SaveProgress();
         GD.Print(
             $"[DayManager]: Started Day {CurrentDay} | Balance = {CreditsBeforeToday} CR | " +
             $"Pay = +{ActiveCreditsPerNpc} CR | Free Warnings = {ActiveFreeWarningCount} | Penalty = -{ActivePenaltyPerMistake} CR"
@@ -154,6 +233,7 @@ public partial class DayManager : Node
 
         _dayFinalized = true;
         TotalCredits = CreditsBeforeToday + NetDayCredits;
+        SaveProgress();
         GD.Print(
             $"[DayManager]: Finalized Day {CurrentDay} | Processed: {ProcessedCount} | Mistakes: {MistakeCount} | " +
             $"Net: {NetDayCredits} CR | New Balance: {TotalCredits} CR | Timeout: {EndedByTimeout}"
@@ -166,6 +246,7 @@ public partial class DayManager : Node
         CurrentDay++;
         CreditsBeforeToday = TotalCredits;
         ResetDailyCounters();
+        SaveProgress();
         GD.Print($"[DayManager]: Advancing to Day {CurrentDay} | Balance: {TotalCredits} CR");
     }
 

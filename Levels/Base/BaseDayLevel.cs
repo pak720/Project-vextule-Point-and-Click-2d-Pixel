@@ -64,7 +64,7 @@ public partial class BaseDayLevel : Node2D
     public float NpcWalkDurationSeconds => (Config != null && Config.NpcWalkDuration > 0.0f) ? Config.NpcWalkDuration : 1.8f;
     public float NpcExitDurationSeconds => (Config != null && Config.NpcExitDuration > 0.0f) ? Config.NpcExitDuration : 1.8f;
     public float ShiftDurationSeconds => (Config != null && Config.ShiftDurationSeconds > 0.0f) ? Config.ShiftDurationSeconds : 300.0f;
-    public bool EnforceTimeLimit => Config?.EnforceTimeLimit ?? false;
+    public bool EnforceTimeLimit => Config?.EnforceTimeLimit ?? true;
     public float ClockWarningSeconds => (Config != null && Config.ClockWarningSeconds > 0.0f) ? Config.ClockWarningSeconds : 45.0f;
     public int CreditsPerNpc => (Config != null && Config.CreditsPerNpc > 0) ? Config.CreditsPerNpc : DayManager.CreditsPerProcessedNpc;
     public int FreeWarningCount => (Config != null && Config.FreeWarningCount >= 0) ? Config.FreeWarningCount : DayManager.FreeWarningCount;

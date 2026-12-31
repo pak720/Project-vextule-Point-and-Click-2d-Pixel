@@ -9,6 +9,9 @@
   "description": "Saboteurs are triggering periodic power blackouts across the checkpoint. Verify exact travel dates, secondary document chronology, diplomat minimum age (>= 25), and refuse illegal bribes. Exceeding 3 mistakes results in suspension.",
   "game_date": "2130-01-13",
   "next_npc_delay": 1.0,
+  "shift_duration_seconds": 180.0,
+  "enforce_time_limit": true,
+  "clock_warning_seconds": 45.0,
   "directive_lines": [
     "EXACT TRAVEL DATE: Ticket travel_date MUST equal 2130-01-13.",
     "CHRONOLOGY AUDIT: Secondary issue_date <= 2130-01-13 <= expiry_date.",

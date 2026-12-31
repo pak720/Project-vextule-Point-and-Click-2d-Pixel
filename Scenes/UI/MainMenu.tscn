@@ -36,18 +36,30 @@ anchor_left = 0.5
 anchor_top = 0.5
 anchor_right = 0.5
 anchor_bottom = 0.5
-offset_left = -20.0
-offset_top = -20.0
-offset_right = 20.0
-offset_bottom = 20.0
+offset_left = -160.0
+offset_top = -40.0
+offset_right = 160.0
+offset_bottom = 260.0
 grow_horizontal = 2
 grow_vertical = 2
-theme_override_constants/separation = 20
+theme_override_constants/separation = 16
 
-[node name="PlayButton" type="Button" parent="VBoxContainer" unique_id=945970537]
+[node name="NewGameButton" type="Button" parent="VBoxContainer" unique_id=945970537]
+custom_minimum_size = Vector2(320, 56)
 layout_mode = 2
-text = "PLAY"
+text = "NEW GAME"
+
+[node name="ContinueButton" type="Button" parent="VBoxContainer" unique_id=1429518705]
+custom_minimum_size = Vector2(320, 56)
+layout_mode = 2
+text = "CONTINUE"
+
+[node name="SelectLevelButton" type="Button" parent="VBoxContainer" unique_id=1429518706]
+custom_minimum_size = Vector2(320, 56)
+layout_mode = 2
+text = "SELECT LEVEL"
 
 [node name="SettingButton" type="Button" parent="VBoxContainer" unique_id=1429518704]
+custom_minimum_size = Vector2(320, 56)
 layout_mode = 2
 text = "SETTINGS"

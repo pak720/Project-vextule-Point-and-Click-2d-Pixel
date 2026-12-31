@@ -108,6 +108,7 @@ public abstract partial class LateGameDayLevel : BaseDayLevel
     private bool _noteExpanded = true;
 
     // Timer & End state
+    protected ShiftClock _shiftClock;
     protected double _shiftTimeRemaining;
     protected bool _enforceTimer;
     protected bool _shiftEnded;
@@ -161,7 +162,10 @@ public abstract partial class LateGameDayLevel : BaseDayLevel
         ResetSharedStaticState();
         _font = ResourceLoader.Exists(FontPath) ? GD.Load<Font>(FontPath) : ThemeDB.FallbackFont;
         _titleFont = ResourceLoader.Exists(TitleFontPath) ? GD.Load<Font>(TitleFontPath) : _font;
-        _shiftTimeRemaining = shiftDurationSeconds;
+        _shiftClock = gm?.GetNodeOrNull<ShiftClock>("ShiftClock");
+        _shiftTimeRemaining = (_shiftClock != null && GodotObject.IsInstanceValid(_shiftClock))
+            ? _shiftClock.DisplayedRemainingSeconds
+            : shiftDurationSeconds;
         _enforceTimer = enforceTimer;
         _shiftEnded = false;
         _dayMistakeCount = 0;
@@ -588,21 +592,30 @@ void fragment() {
             _redAlertOverlay.Color = new Color(0.85f, 0.08f, 0.06f, a);
         }
 
-        // Đồng hồ đếm ngược ca trực
-        if (_enforceTimer && _shiftTimeRemaining > 0)
+        // Đồng hồ đếm ngược ca trực (đồng bộ trực tiếp với ShiftClock treo tường)
+        if (_enforceTimer)
         {
-            _shiftTimeRemaining = Math.Max(0, _shiftTimeRemaining - delta);
+            bool hasClock = _shiftClock != null && GodotObject.IsInstanceValid(_shiftClock);
+            if (hasClock)
+            {
+                _shiftTimeRemaining = _shiftClock.DisplayedRemainingSeconds;
+            }
+            else if (_shiftTimeRemaining > 0)
+            {
+                _shiftTimeRemaining = Math.Max(0, _shiftTimeRemaining - delta);
+            }
+
             if (_timerLabel != null)
             {
                 _timerLabel.Text = FormatClock(_shiftTimeRemaining);
-                bool warning = _shiftTimeRemaining <= 45.0;
-                bool blink = ((int)(_shiftTimeRemaining * 4)) % 2 == 0;
+                bool warning = _shiftTimeRemaining <= ClockWarningSeconds;
+                bool blink = ((int)(Time.GetTicksMsec() / 250)) % 2 == 0;
                 _timerLabel.AddThemeColorOverride("font_color",
                     warning ? (blink ? LateAlertCrimson : LateAlertAmber)
                             : new Color(0.165f, 0.416f, 0.212f));
             }
 
-            if (_shiftTimeRemaining <= 0.01)
+            if (_shiftTimeRemaining <= 0.01 && (!hasClock || !_shiftClock.IsRunning))
             {
                 TriggerEndgameOverlay(
                     "GAME OVER — SHIFT EXPIRED",

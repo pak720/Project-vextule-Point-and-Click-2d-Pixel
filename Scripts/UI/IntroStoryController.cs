@@ -37,6 +37,22 @@ public partial class IntroStoryController : Control
         "Cánh cổng sắt đã mở. Những người đầu tiên đang tiến đến quầy của bạn..."
     };
 
+    private readonly string[] _storyLinesEn = new string[]
+    {
+        "Year 2130. The Kusestan border zone is under strict military lockdown.",
+        "The old order has collapsed; cities now lie buried in smoke and cold rubble.",
+        "You — a surviving veteran — struggle each day to feed your family in a dark basement in the capital.",
+        "Amid hunger and tight state surveillance, your only chance arrives through the 'National Labor Lottery'.",
+        "Your name is called. You are appointed Border Control Inspector at the Kusestan Checkpoint.",
+        "A job that can bring food and warmth to your family — at the price of absolute obedience.",
+        "Standing on the dividing line, the world awaits decisions that could reshape history.",
+        "Your shift begins today. Be careful with every stamp you make.",
+        "The border divides not only nations, but the hopes and lives of everyone who crosses it.",
+        "The iron gate opens. The first entrants are approaching your booth..."
+    };
+
+    private string[] ActiveStoryLines => Game.Core.SettingsManager.IsVietnamese ? _storyLines : _storyLinesEn;
+
     private int _currentLineIndex = 0;
     private bool _isTransitioning = false;
 
@@ -79,9 +95,9 @@ public partial class IntroStoryController : Control
     {
         if (_dialogLabel == null) return;
 
-        if (_currentLineIndex < _storyLines.Length)
+        if (_currentLineIndex < ActiveStoryLines.Length)
         {
-            _dialogLabel.Text = _storyLines[_currentLineIndex];
+            _dialogLabel.Text = ActiveStoryLines[_currentLineIndex];
 
             // LOGIC CHUYỂN ẢNH ĐÃ ĐƯỢC CẬP NHẬT CHO 4 ẢNH
             if (_backgroundRect != null && _backgroundTextures != null && _backgroundTextures.Length > 0)
@@ -119,7 +135,7 @@ public partial class IntroStoryController : Control
     {
         _currentLineIndex++;
 
-        if (_currentLineIndex < _storyLines.Length)
+        if (_currentLineIndex < ActiveStoryLines.Length)
         {
             ShowCurrentLine();
         }

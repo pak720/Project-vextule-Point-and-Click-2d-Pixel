@@ -89,12 +89,14 @@ public class PaperDragFeel
             RegionEnabled = sourceSprite.RegionEnabled,
             RegionRect = sourceSprite.RegionRect,
             ShowBehindParent = true,
+            Visible = Game.Core.SettingsManager.VisualFxEnabled,
             Position = RestingShadowOffset,
             Material = mat,
             TextureFilter = sourceSprite.TextureFilter
         };
         sourceSprite.AddChild(shadow);
         _shadows.Add((sourceSprite, shadow, mat));
+        Game.Core.SettingsManager.SettingsChanged += SyncShadows;
     }
 
     /// <summary>
@@ -112,10 +114,12 @@ public class PaperDragFeel
 
     public void SyncShadows()
     {
+        bool fxEnabled = Game.Core.SettingsManager.VisualFxEnabled;
         foreach (var (source, shadow, _) in _shadows)
         {
             if (!GodotObject.IsInstanceValid(source) || !GodotObject.IsInstanceValid(shadow))
                 continue;
+            if (shadow.Visible != fxEnabled) shadow.Visible = fxEnabled;
             if (shadow.Texture != source.Texture) shadow.Texture = source.Texture;
             if (shadow.Frame != source.Frame) shadow.Frame = source.Frame;
             if (shadow.FlipH != source.FlipH) shadow.FlipH = source.FlipH;

@@ -69,14 +69,32 @@ public partial class GameManager : Node2D
     private bool _hasReturnedCurrentNpc = false;
     private bool _isDayEnding = false;
     private Control _devToolsPanel;
+    private Game.UI.SettingsOverlay _pauseSettingsOverlay;
 
     public override void _EnterTree()
     {
         Instance = this;
     }
+
+    public override void _UnhandledInput(InputEvent @event)
+    {
+        if (@event is InputEventKey key && key.Pressed && !key.Echo && key.Keycode == Key.Escape)
+        {
+            if (_pauseSettingsOverlay != null && GodotObject.IsInstanceValid(_pauseSettingsOverlay))
+                return;
+            if (Game.UI.DiscrepancyInspector.IsInspectModeActive)
+                return;
+
+            _pauseSettingsOverlay = new Game.UI.SettingsOverlay(inGameMode: true);
+            _pauseSettingsOverlay.Closed += () => _pauseSettingsOverlay = null;
+            AddChild(_pauseSettingsOverlay);
+            GetViewport().SetInputAsHandled();
+        }
+    }
     
     public override void _Ready()
     {
+        SettingsManager.EnsureLoaded();
         // 1. Tự động tìm kiếm các Node nếu chưa kéo thả trên Inspector
         if (_npcVisual == null) 
             _npcVisual = GetNodeOrNull<Sprite2D>("TEST3");

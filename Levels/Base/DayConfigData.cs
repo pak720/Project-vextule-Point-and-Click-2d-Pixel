@@ -48,7 +48,7 @@ public class DayConfigData
     public float ShiftDurationSeconds { get; set; } = 300.0f;
 
     [JsonPropertyName("enforce_time_limit")]
-    public bool EnforceTimeLimit { get; set; } = false;
+    public bool EnforceTimeLimit { get; set; } = true;
 
     [JsonPropertyName("clock_warning_seconds")]
     public float ClockWarningSeconds { get; set; } = 45.0f;

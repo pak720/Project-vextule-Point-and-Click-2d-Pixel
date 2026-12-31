@@ -1184,9 +1184,12 @@ public partial class XRayWorkspaceController : CanvasLayer
             };
             DrawRect(new Rect2(0, 0, s.X, s.Y), screenBg);
 
-            // Subtle CRT scanlines
-            for (float y = 0; y < s.Y; y += 4f)
-                DrawLine(new Vector2(0, y), new Vector2(s.X, y), new Color(0f, 0f, 0f, 0.22f), 1f);
+            // Subtle CRT scanlines (toggled by Visual FX setting)
+            if (Game.Core.SettingsManager.VisualFxEnabled)
+            {
+                for (float y = 0; y < s.Y; y += 4f)
+                    DrawLine(new Vector2(0, y), new Vector2(s.X, y), new Color(0f, 0f, 0f, 0.22f), 1f);
+            }
 
             Rect2 bag = GetBagRect();
 

@@ -41,12 +41,14 @@ public partial class ShiftClock : Node2D
     public float ElapsedSeconds { get; private set; } = 0.0f;
     public float FullRotationSeconds => _fullRotationSeconds;
     public float RemainingSeconds => Mathf.Max(0.0f, _fullRotationSeconds - ElapsedSeconds);
+    public int DisplayedRemainingSeconds { get; private set; } = 300;
     public float NormalizedProgress => _fullRotationSeconds > 0.0f ? Mathf.Clamp(ElapsedSeconds / _fullRotationSeconds, 0.0f, 1.0f) : 0.0f;
     public bool IsRunning { get; private set; } = false;
 
     private int _lastTickSecond = -1;
     private float _warningPulseTime = 0.0f;
     private Tween _tickTween;
+    private PanelContainer _timerBadgePanel;
     private Label _timerSubLabel;
 
     public override void _Ready()
@@ -69,6 +71,7 @@ public partial class ShiftClock : Node2D
             _hourHand.Rotation = 0.0f;
         }
 
+        EnsureTimerSubLabel();
         ResetClock();
 
         if (_autoStart)
@@ -79,7 +82,8 @@ public partial class ShiftClock : Node2D
 
     /// <summary>
     /// Cấu hình đồng hồ cho từng ngày chơi từ DayConfigData.
-    /// Khi enforceTimeLimit = true, đồng hồ sẽ dừng khi hết vòng, hiện nhãn đếm ngược nhỏ bên dưới và phát tín hiệu RotationCompleted.
+    /// Luôn hiển thị đồng hồ số (style chuẩn Day 11) bên dưới đồng hồ kim và đồng bộ theo từng nhịp kim phút.
+    /// Khi enforceTimeLimit = true, đồng hồ sẽ dừng khi hết vòng, bật cảnh báo đỏ và phát tín hiệu RotationCompleted.
     /// </summary>
     public void ConfigureForShift(float fullRotationSeconds, bool enforceTimeLimit, float warningSeconds = 45.0f)
     {
@@ -92,22 +96,18 @@ public partial class ShiftClock : Node2D
         _enableUrgencyPulse = enforceTimeLimit;
         _warningThresholdSeconds = Mathf.Max(5.0f, warningSeconds);
 
-        if (enforceTimeLimit)
+        EnsureTimerSubLabel();
+        if (_timerBadgePanel != null)
         {
-            EnsureTimerSubLabel();
-            if (_timerSubLabel != null)
-            {
-                _timerSubLabel.Visible = true;
-            }
+            _timerBadgePanel.Visible = true;
         }
-        else if (_timerSubLabel != null)
+        if (_timerSubLabel != null)
         {
-            _timerSubLabel.Visible = false;
+            _timerSubLabel.Visible = true;
         }
 
         ResetClock();
         StartClock();
-        UpdateTimerSubLabel();
     }
 
     public override void _Process(double delta)
@@ -133,23 +133,36 @@ public partial class ShiftClock : Node2D
             }
         }
 
+        int totalDurationSeconds = Mathf.Max(1, Mathf.RoundToInt(_fullRotationSeconds));
+
         if (_useSecondTicks)
         {
-            int currentSecond = Mathf.FloorToInt(ElapsedSeconds);
+            int currentSecond = completedCycle && !_loopShowcase
+                ? totalDurationSeconds
+                : Mathf.Clamp(Mathf.FloorToInt(ElapsedSeconds), 0, totalDurationSeconds);
+
             if (currentSecond != _lastTickSecond)
             {
                 _lastTickSecond = currentSecond;
                 float targetAngle = (currentSecond / _fullRotationSeconds) * Mathf.Tau;
                 AnimateMinuteHandTick(targetAngle, completedCycle);
+
+                DisplayedRemainingSeconds = Mathf.Clamp(totalDurationSeconds - currentSecond, 0, totalDurationSeconds);
+                UpdateTimerSubLabel();
             }
         }
         else
         {
             _minuteHand.Rotation = (ElapsedSeconds / _fullRotationSeconds) * Mathf.Tau;
+            int remaining = Mathf.Clamp(Mathf.CeilToInt(RemainingSeconds), 0, totalDurationSeconds);
+            if (remaining != DisplayedRemainingSeconds)
+            {
+                DisplayedRemainingSeconds = remaining;
+                UpdateTimerSubLabel();
+            }
         }
 
         UpdateUrgencyVisual((float)delta);
-        UpdateTimerSubLabel();
 
         if (completedCycle)
         {
@@ -172,8 +185,13 @@ public partial class ShiftClock : Node2D
         _tickTween?.Kill();
         ElapsedSeconds = 0.0f;
         _lastTickSecond = 0;
+        DisplayedRemainingSeconds = Mathf.Max(1, Mathf.RoundToInt(_fullRotationSeconds));
         _warningPulseTime = 0.0f;
         Modulate = Colors.White;
+        if (_mountSprite != null)
+        {
+            _mountSprite.Modulate = Colors.White;
+        }
 
         if (_hourHand != null)
         {
@@ -210,7 +228,7 @@ public partial class ShiftClock : Node2D
         if (_timerSubLabel != null && GodotObject.IsInstanceValid(_timerSubLabel))
             return;
 
-        var badgePanel = new PanelContainer
+        _timerBadgePanel = new PanelContainer
         {
             Name = "ShiftTimerBadge",
             MouseFilter = Control.MouseFilterEnum.Ignore,
@@ -231,7 +249,7 @@ public partial class ShiftClock : Node2D
             CornerRadiusBottomLeft = 2,
             CornerRadiusBottomRight = 2
         };
-        badgePanel.AddThemeStyleboxOverride("panel", style);
+        _timerBadgePanel.AddThemeStyleboxOverride("panel", style);
 
         _timerSubLabel = new Label
         {
@@ -248,21 +266,21 @@ public partial class ShiftClock : Node2D
         _timerSubLabel.AddThemeFontSizeOverride("font_size", 15);
         _timerSubLabel.AddThemeColorOverride("font_color", new Color(0.92f, 0.87f, 0.72f, 1.0f));
 
-        badgePanel.AddChild(_timerSubLabel);
-        AddChild(badgePanel);
+        _timerBadgePanel.AddChild(_timerSubLabel);
+        AddChild(_timerBadgePanel);
     }
 
     private void UpdateTimerSubLabel()
     {
-        if (_timerSubLabel == null || !_timerSubLabel.Visible)
+        if (_timerSubLabel == null || !GodotObject.IsInstanceValid(_timerSubLabel) || !_timerSubLabel.Visible)
             return;
 
-        int totalSec = Mathf.CeilToInt(RemainingSeconds);
+        int totalSec = Mathf.Max(0, DisplayedRemainingSeconds);
         int mins = totalSec / 60;
         int secs = totalSec % 60;
         _timerSubLabel.Text = $"{mins:00}:{secs:00}";
 
-        bool isUrgent = RemainingSeconds <= _warningThresholdSeconds;
+        bool isUrgent = _enableUrgencyPulse && totalSec <= Mathf.CeilToInt(_warningThresholdSeconds);
         _timerSubLabel.AddThemeColorOverride(
             "font_color",
             isUrgent ? new Color(0.98f, 0.36f, 0.30f, 1.0f) : new Color(0.92f, 0.87f, 0.72f, 1.0f)
